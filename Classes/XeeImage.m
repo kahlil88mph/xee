@@ -135,6 +135,11 @@
 
 - (void)dealloc
 {
+	// Release the coroutine first: if loading was interrupted, this unwinds
+	// the loader's thread, which may still touch the ivars released below.
+	[coro release];
+	coro = nil;
+
 	if (nextselector) {
 		[self deallocLoader];
 	}
@@ -142,8 +147,6 @@
 	[handle release];
 	[ref release];
 	[attrs release];
-
-	[coro release];
 
 	[format release];
 	[depth release];

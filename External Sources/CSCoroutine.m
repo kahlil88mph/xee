@@ -1,28 +1,19 @@
-#include <Availability.h>
-#import <Foundation/Foundation.h>
-#ifndef MAC_OS_X_VERSION_MIN_REQUIRED
-#define MAC_OS_X_VERSION_MIN_REQUIRED MAC_OS_X_VERSION_10_1
-#endif
-#ifndef MAC_OS_X_VERSION_MAX_ALLOWED
-#define MAC_OS_X_VERSION_MAX_ALLOWED MAC_OS_X_VERSION_10_4
-#endif
 #import "CSCoroutine.h"
 #include <pthread.h>
-#include <objc/runtime.h>
-#include <objc/message.h>
+#include <unistd.h>
 
-@interface NSProxy (Hidden)
-- (void)doesNotRecognizeSelector:(SEL)sel;
-@end
+// This file is compiled without ARC.
+
+static NSString *const CSCoroutineCancelledException = @"CSCoroutineCancelledException";
 
 static pthread_key_t currkey, mainkey;
 
-static void CSCoroutineFreeMain(CSCoroutine *main)
+static void CSCoroutineFreeMain(void *main)
 {
-	[main release];
+	[(CSCoroutine *)main release];
 }
 
-static CSCoroutine *CSMainCoroutine()
+static CSCoroutine *CSMainCoroutine(void)
 {
 	CSCoroutine *main = (CSCoroutine *)pthread_getspecific(mainkey);
 	if (!main) {
@@ -32,7 +23,7 @@ static CSCoroutine *CSMainCoroutine()
 	return main;
 }
 
-static CSCoroutine *CSCurrentCoroutine()
+static CSCoroutine *CSCurrentCoroutine(void)
 {
 	CSCoroutine *curr = (CSCoroutine *)pthread_getspecific(currkey);
 	if (curr) {
@@ -42,36 +33,31 @@ static CSCoroutine *CSCurrentCoroutine()
 	}
 }
 
-static CSCoroutine *CSSetCurrentCoroutine(CSCoroutine *new)
-{
-	CSCoroutine *curr = CSCurrentCoroutine();
-	pthread_setspecific(currkey, new);
-	return curr;
-}
+@interface CSCoroutine ()
+- (void)runOnThread;
+@end
 
-static void CSSetEntryPoint(jmp_buf env, void (*entry)(), void *stack, long stacksize)
+static void *CSCoroutineThreadMain(void *arg)
 {
-#if defined(__i386__)
-	env[9] = (((int)stack + stacksize) & ~15) - 4; // -4 to pretend that a return address has just been pushed onto the stack
-	env[12] = (int)entry;
-#elif defined(__x86_64__)
-#warning TODO: implement!
-#elif defined(__ppc__)
-	env[0] = ((int)stack + stacksize - 64) & ~3;
-	env[21] = (int)entry;
-#elif defined(__aarch64__)
-#warning TODO: implement!
-#else
-#error unknown architecture
-#endif
+	[(CSCoroutine *)arg runOnThread];
+	return NULL;
 }
 
 @implementation CSCoroutine
 
 + (void)initialize
 {
+	if (self != [CSCoroutine class]) {
+		return;
+	}
 	pthread_key_create(&currkey, NULL);
-	pthread_key_create(&mainkey, (void (*)())CSCoroutineFreeMain);
+	pthread_key_create(&mainkey, CSCoroutineFreeMain);
+
+	// Coroutine threads are plain pthreads; make sure Cocoa is in
+	// multithreaded mode before any of them call into it.
+	if (![NSThread isMultiThreaded]) {
+		[NSThread detachNewThreadSelector:@selector(class) toTarget:[NSObject class] withObject:nil];
+	}
 }
 
 + (CSCoroutine *)mainCoroutine
@@ -86,7 +72,13 @@ static void CSSetEntryPoint(jmp_buf env, void (*entry)(), void *stack, long stac
 
 + (void)setCurrentCoroutine:(CSCoroutine *)curr
 {
-	CSSetCurrentCoroutine(curr);
+	// Each coroutine runs on its own thread, so the current coroutine of a
+	// thread never changes; this is kept for API compatibility.
+	if (curr != CSMainCoroutine()) {
+		pthread_setspecific(currkey, curr);
+	} else {
+		pthread_setspecific(currkey, NULL);
+	}
 }
 
 + (void)returnFromCurrent
@@ -98,52 +90,114 @@ static void CSSetEntryPoint(jmp_buf env, void (*entry)(), void *stack, long stac
 {
 	target = targetobj;
 	stacksize = stackbytes;
-	if (stacksize) {
-		stack = malloc(stacksize);
-	}
 	fired = target ? NO : YES;
+	started = ended = cancelled = NO;
 
 	caller = nil;
 	inv = nil;
+	pending = nil;
+
+	resume = dispatch_semaphore_create(0);
+	exited = dispatch_semaphore_create(0);
 
 	return self;
 }
 
 - (void)dealloc
 {
-	free(stack);
+	if (started && !ended) {
+		// The coroutine is suspended inside -returnFrom. Wake it up with the
+		// cancelled flag set so it unwinds and its thread exits, and wait for
+		// that to finish before freeing anything it might still touch.
+		cancelled = YES;
+		dispatch_semaphore_signal(resume);
+		dispatch_semaphore_wait(exited, DISPATCH_TIME_FOREVER);
+	}
+
+	[pending release];
 	[inv release];
+	dispatch_release(resume);
+	dispatch_release(exited);
 	[super dealloc];
+}
+
+- (void)runOnThread
+{
+	pthread_setspecific(currkey, self);
+
+	dispatch_semaphore_wait(resume, DISPATCH_TIME_FOREVER);
+
+	@autoreleasepool {
+		@try {
+			if (!cancelled) {
+				[inv invoke];
+			}
+		}
+		@catch (NSException *e) {
+			if (![[e name] isEqualToString:CSCoroutineCancelledException]) {
+				pending = [e retain];
+			}
+		}
+	}
+
+	pthread_setspecific(currkey, NULL);
+
+	// Nothing may touch self after the last signal below: as soon as the
+	// waiting side wakes up it may release this coroutine.
+	dispatch_semaphore_t done = exited;
+	dispatch_retain(done);
+	BOOL wascancelled = cancelled;
+	CSCoroutine *returnto = caller;
+	ended = YES;
+
+	if (wascancelled) {
+		dispatch_semaphore_signal(done);
+	} else {
+		dispatch_semaphore_t callersem = returnto->resume;
+		dispatch_retain(callersem);
+		dispatch_semaphore_signal(done);
+		dispatch_semaphore_signal(callersem);
+		dispatch_release(callersem);
+	}
+	dispatch_release(done);
 }
 
 - (void)switchTo
 {
-	CSCoroutine *curr = CSSetCurrentCoroutine(self);
+	if (ended) {
+		[NSException raise:@"CSCoroutineException" format:@"Attempted to switch to a coroutine that has ended"];
+	}
+
+	CSCoroutine *curr = CSCurrentCoroutine();
 	caller = curr;
-	if (_setjmp(curr->env) == 0) {
-		_longjmp(env, 1);
+
+	dispatch_semaphore_signal(resume);
+	dispatch_semaphore_wait(curr->resume, DISPATCH_TIME_FOREVER);
+
+	if (pending) {
+		NSException *e = [pending autorelease];
+		pending = nil;
+		@throw e;
 	}
 }
 
 - (void)returnFrom
 {
-	/*CSCoroutine *curr=*/CSSetCurrentCoroutine(caller);
-	if (_setjmp(env) == 0) {
-		_longjmp(caller->env, 1);
+	if (cancelled) {
+		@throw [NSException exceptionWithName:CSCoroutineCancelledException reason:@"Coroutine was released while suspended" userInfo:nil];
+	}
+
+	dispatch_semaphore_signal(caller->resume);
+	dispatch_semaphore_wait(resume, DISPATCH_TIME_FOREVER);
+
+	if (cancelled) {
+		@throw [NSException exceptionWithName:CSCoroutineCancelledException reason:@"Coroutine was released while suspended" userInfo:nil];
 	}
 }
 
 - (NSMethodSignature *)methodSignatureForSelector:(SEL)sel
 {
 	return [target methodSignatureForSelector:sel];
-}
-
-static void CSLeopardCoroutineStart()
-{
-	CSCoroutine *coro = CSCurrentCoroutine();
-	[coro->inv invoke];
-	[coro returnFrom];
-	[NSException raise:@"CSCoroutineException" format:@"Attempted to switch to a coroutine that has ended"];
 }
 
 - (void)forwardInvocation:(NSInvocation *)invocation
@@ -153,11 +207,30 @@ static void CSLeopardCoroutineStart()
 	}
 	fired = YES;
 
+	// Don't call -retainArguments: it would also retain the target, and the
+	// target usually owns this coroutine, making a retain cycle.
 	inv = [invocation retain];
 	[inv setTarget:target];
 
-	_setjmp(env);
-	CSSetEntryPoint(env, CSLeopardCoroutineStart, stack, stacksize);
+	pthread_attr_t attr;
+	pthread_attr_init(&attr);
+	pthread_attr_setdetachstate(&attr, PTHREAD_CREATE_DETACHED);
+
+	size_t size = stacksize;
+	if (size < 512 * 1024) {
+		size = 512 * 1024;
+	}
+	size_t pagesize = (size_t)getpagesize();
+	size = (size + pagesize - 1) & ~(pagesize - 1);
+	pthread_attr_setstacksize(&attr, size);
+
+	pthread_t thread;
+	int err = pthread_create(&thread, &attr, CSCoroutineThreadMain, self);
+	pthread_attr_destroy(&attr);
+	if (err != 0) {
+		[NSException raise:@"CSCoroutineException" format:@"Could not create coroutine thread (error %d)", err];
+	}
+	started = YES;
 
 	[self switchTo];
 }
