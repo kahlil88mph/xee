@@ -1,0 +1,56 @@
+name: Big Endian Systems (Debian)
+
+on:
+  push:
+    branches: [ master ]
+    # Keep this emulated s390x job scoped to the CRC/endian code it protects.
+    # The workflow file itself stays in the filter so trigger changes can verify.
+    paths:
+      - .github/workflows/crc-big-endian.yml
+      - CRC.m
+      - CRC.h
+      - Crypto/brg_endian.h
+      - Tests/CRCFastRegression.m
+      - XADMasterTests/CRCCalculationTests.m
+  pull_request:
+    branches: [ master ]
+    # Keep this emulated s390x job scoped to the CRC/endian code it protects.
+    # The workflow file itself stays in the filter so trigger changes can verify.
+    paths:
+      - .github/workflows/crc-big-endian.yml
+      - CRC.m
+      - CRC.h
+      - Crypto/brg_endian.h
+      - Tests/CRCFastRegression.m
+      - XADMasterTests/CRCCalculationTests.m
+
+jobs:
+  crc-s390x:
+    name: CRC Regression (s390x)
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      - name: Set up QEMU
+        uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3.7.0
+        with:
+          platforms: s390x
+
+      - name: Run CRC regression on s390x
+        run: |
+          docker run --rm --platform linux/s390x \
+            -v "$GITHUB_WORKSPACE:/work" \
+            -w /work \
+            debian:trixie-slim \
+            bash -lc '
+              set -eux
+              apt-get update
+              apt-get install -y --no-install-recommends gcc gobjc libgnustep-base-dev libobjc-14-dev
+              OBJCFLAGS="-std=gnu99 -I. -I/usr/include/GNUstep -I/usr/include/$(gcc -dumpmachine)/GNUstep -fconstant-string-class=NSConstantString"
+              LDFLAGS="-lgnustep-base -lobjc"
+              gcc $OBJCFLAGS -c CRC.m -o CRC.o
+              gcc $OBJCFLAGS -c Tests/CRCFastRegression.m -o CRCFastRegression.o
+              gcc CRC.o CRCFastRegression.o -o crc-fast-regression $LDFLAGS
+              ./crc-fast-regression
+            '

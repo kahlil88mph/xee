@@ -1,0 +1,4 @@
+Vendored by Scripts/update-vendor.sh. Do not edit by hand; rerun the script.
+url: https://github.com/MacPaw/universal-detector.git
+commit: 4eb832d999628edcd3d134e46bd35357c8c99a85
+local changes: MACOSX_DEPLOYMENT_TARGET raised to 10.13 in UniversalDetector.xcodeproj

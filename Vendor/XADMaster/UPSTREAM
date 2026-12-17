@@ -1,0 +1,4 @@
+Vendored by Scripts/update-vendor.sh. Do not edit by hand; rerun the script.
+url: https://github.com/MacPaw/XADMaster.git
+commit: 2e41cd0e1f656393faf00c644ec5e296d2c432fd
+local changes: MACOSX_DEPLOYMENT_TARGET raised to 10.13 in XADMaster.xcodeproj

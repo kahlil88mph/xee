@@ -2,9 +2,10 @@
 
 #import <XADMaster/XADArchive.h>
 
-@interface XeeArchiveSource : XeeFileSource <XADArchiveParserDelegate> {
+@interface XeeArchiveSource : XeeFileSource {
 	NSString *filename;
 	XADArchiveParser *parser;
+	NSMutableArray<NSDictionary *> *subarchives;
 	NSString *tmpdir;
 	int n;
 }

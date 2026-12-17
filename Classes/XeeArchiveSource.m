@@ -13,7 +13,8 @@
 		NSMutableArray *toAdd = [NSMutableArray arrayWithCapacity:27];
 		[toAdd addObjectsFromArray:
 				   @[ @"zip", @"cbz", @"rar", @"cbr", @"7z", @"cb7", @"lha", @"lzh",
-					  @"000", @"001", @"iso", @"bin", @"alz", @"sit", @"sitx" ]];
+					  @"000", @"001", @"iso", @"bin", @"alz", @"sit", @"sitx",
+					  @"tar", @"cbt", @"tgz", @"tbz", @"tbz2", @"txz" ]];
 
 		// File types from HFS codes:
 		[toAdd addObject:NSFileTypeForHFSTypeCode('SIT!')];
@@ -89,6 +90,7 @@
 {
 	[self startListUpdates];
 
+	subarchives = [[NSMutableArray alloc] init];
 	@try {
 		n = 0;
 		[parser setDelegate:self];
@@ -97,6 +99,25 @@
 	@catch (id e) {
 		NSLog(@"Error parsing archive file %@: %@", filename, e);
 	}
+
+	// Compressed tarballs (.tar.gz, .tar.bz2, .tar.xz, ...) parse as a single
+	// .tar entry inside the compressor's archive; open those as sub-archives.
+	for (NSDictionary *entry in subarchives) {
+		@try {
+			XADArchiveParser *subparser = [XADArchiveParser archiveParserForEntryWithDictionary:entry
+																			  archiveParser:parser
+																			   wantChecksum:NO];
+			if (subparser) {
+				[subparser setDelegate:self];
+				[subparser parse];
+			}
+		}
+		@catch (id e) {
+			NSLog(@"Error parsing archive %@ inside %@: %@", [[entry objectForKey:XADFileNameKey] string], filename, e);
+		}
+	}
+	[subarchives release];
+	subarchives = nil;
 
 	[self runSorter];
 
@@ -107,7 +128,7 @@
 	parser = nil;
 }
 
-- (void)archiveParser:(XADArchiveParser *)dummy foundEntryWithDictionary:(NSDictionary *)dict
+- (void)archiveParser:(XADArchiveParser *)entryparser foundEntryWithDictionary:(NSDictionary *)dict
 {
 	NSNumber *isdir = [dict objectForKey:XADIsDirectoryKey];
 	NSNumber *islink = [dict objectForKey:XADIsLinkKey];
@@ -128,15 +149,17 @@
 	if ([filetypes indexOfObject:ext] != NSNotFound || [filetypes indexOfObject:type] != NSNotFound) {
 		NSString *realpath = [tmpdir stringByAppendingPathComponent:[NSString stringWithFormat:@"%d", n++]];
 		[self addEntry:[[[XeeArchiveEntry alloc]
-						   initWithArchiveParser:parser
+						   initWithArchiveParser:entryparser
 										   entry:dict
 										realPath:realpath] autorelease]];
+	} else if (entryparser == parser && ([ext isEqual:@"tar"] || [ext isEqual:@"cpio"])) {
+		[subarchives addObject:dict];
 	}
 }
 
-- (void)archiveParserNeedsPassword:(XADArchiveParser *)dummy
+- (void)archiveParserNeedsPassword:(XADArchiveParser *)entryparser
 {
-	[parser setPassword:[self demandPassword]];
+	[entryparser setPassword:[self demandPassword]];
 }
 
 - (NSString *)windowTitle

@@ -37,10 +37,16 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
   it jumped to address 0. Rewrote it with one thread per coroutine and a strict semaphore hand-off,
   so the 12 loaders using it are unchanged. Stress-tested: opening many large images quickly,
   including cancelled loads, with no crashes and no leaked threads or images.
-- [ ] Replace the prebuilt `XADMaster.framework` / `UniversalDetector.framework` binaries with
-  source builds: git submodules of MaddTheSane/XADMaster and UniversalDetector, or reuse `full64Bit`'s setup.
-  The prebuilt XADMaster targets 10.10 and UniversalDetector 10.9, so they load on 10.13.
-- [ ] Visual check of every format, and a 10.13 test target: a VM, or an old Mac.
+- [x] Build XADMaster and UniversalDetector from source instead of shipping prebuilt binaries. They are
+  now MacPaw's maintained versions (XADMaster gets regular fixes, including security fixes), vendored
+  under `Vendor/` by `Scripts/update-vendor.sh`, which records the upstream commit in each `UPSTREAM`
+  file and raises their minimum macOS to 10.13 (needed to link with Xcode 15). Xcode builds them as
+  subprojects of `Xee.xcodeproj`. To update: `Scripts/update-vendor.sh [xad-ref] [detector-ref]`.
+  - MacPaw's XADMaster parses `.tar.gz`/`.tar.bz2`/`.tar.xz` as a compressor holding one `.tar`;
+    `XeeArchiveSource` now opens that inner tar as a sub-archive.
+  - Fixed a crash when pasting a PICT image (`+multiHandleWithHandles:` no longer exists).
+- [x] Visual check of the common formats (JPEG, PNG, TIFF, HEIC, GIF).
+- [ ] A 10.13 test target: a VM, or an old Mac.
 
 ### M1: Fold in the unmerged branches
 - Merge `full64Bit`. A test merge conflicts in `project.pbxproj`, most xibs and the PDF sources,

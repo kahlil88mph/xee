@@ -84,10 +84,10 @@
 		1BE7D7BE0B2E4739009166F5 /* XeeTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BE7D7BD0B2E4739009166F5 /* XeeTool.m */; };
 		1BE7D7CC0B2F58F4009166F5 /* XeeMoveTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BE7D7CB0B2F58F4009166F5 /* XeeMoveTool.m */; };
 		1BE7D7D10B2F58FD009166F5 /* XeeCropTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BE7D7D00B2F58FD009166F5 /* XeeCropTool.m */; };
-		1BECC3C81082A788000385AB /* UniversalDetector.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BECC3C61082A787000385AB /* UniversalDetector.framework */; };
-		1BECC3C91082A788000385AB /* XADMaster.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 1BECC3C71082A788000385AB /* XADMaster.framework */; };
-		1BECC3FF1082A7B7000385AB /* UniversalDetector.framework in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 1BECC3C61082A787000385AB /* UniversalDetector.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
-		1BECC4001082A7B7000385AB /* XADMaster.framework in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 1BECC3C71082A788000385AB /* XADMaster.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
+		1BECC3C81082A788000385AB /* UniversalDetector.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F93B058DF0A0E1011F45CD59 /* UniversalDetector.framework */; };
+		1BECC3C91082A788000385AB /* XADMaster.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */; };
+		1BECC3FF1082A7B7000385AB /* UniversalDetector.framework in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = F93B058DF0A0E1011F45CD59 /* UniversalDetector.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		1BECC4001082A7B7000385AB /* XADMaster.framework in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		1BF142420B094404003A8D57 /* XeeEXIFParser.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BF142410B094403003A8D57 /* XeeEXIFParser.m */; };
 		1BF143370B0A6364003A8D57 /* XeePropertiesController.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BF143360B0A6364003A8D57 /* XeePropertiesController.m */; };
 		1BF144930B0B83D3003A8D57 /* PropertyPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 1BF144920B0B83D3003A8D57 /* PropertyPanel.xib */; };
@@ -222,6 +222,34 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		5D4A9F0578FDAC921DA39A63 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 009C69C7E82217C2A9061645 /* XADMaster.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 8DC2EF5B0486A6940098B216;
+			remoteInfo = XADMaster;
+		};
+		747E583B9869412AD2C9039D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 009C69C7E82217C2A9061645 /* XADMaster.xcodeproj */;
+			proxyType = 1;
+			remoteGlobalIDString = 8DC2EF4F0486A6940098B216;
+			remoteInfo = XADMaster;
+		};
+		93759D328647E28F92D5B512 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C9D870511DEF2CEFC5B3D273 /* UniversalDetector.xcodeproj */;
+			proxyType = 2;
+			remoteGlobalIDString = 8DC2EF5B0486A6940098B216;
+			remoteInfo = UniversalDetector;
+		};
+		2F4C56DD22841E3D2EDDFD79 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C9D870511DEF2CEFC5B3D273 /* UniversalDetector.xcodeproj */;
+			proxyType = 1;
+			remoteGlobalIDString = 8DC2EF4F0486A6940098B216;
+			remoteInfo = UniversalDetector;
+		};
 		557CBAC21E8AC3D4008A96AE /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 2A37F4A9FDCFA73011CA2CEA /* Project object */;
@@ -275,6 +303,8 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		009C69C7E82217C2A9061645 /* XADMaster.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = XADMaster.xcodeproj; path = Vendor/XADMaster/XADMaster.xcodeproj; sourceTree = "<group>"; };
+		C9D870511DEF2CEFC5B3D273 /* UniversalDetector.xcodeproj */ = {isa = PBXFileReference; lastKnownFileType = "wrapper.pb-project"; name = UniversalDetector.xcodeproj; path = Vendor/UniversalDetector/UniversalDetector.xcodeproj; sourceTree = "<group>"; };
 		089C1660FE840EACC02AAC07 /* en */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		1058C7A7FEA54F5311CA2CBB /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		1B00E3570A796D980094B997 /* XeeTileImage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeTileImage.h; sourceTree = "<group>"; };
@@ -454,8 +484,6 @@
 		1BE7D7CB0B2F58F4009166F5 /* XeeMoveTool.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeMoveTool.m; sourceTree = "<group>"; };
 		1BE7D7CF0B2F58FD009166F5 /* XeeCropTool.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeCropTool.h; sourceTree = "<group>"; };
 		1BE7D7D00B2F58FD009166F5 /* XeeCropTool.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeCropTool.m; sourceTree = "<group>"; };
-		1BECC3C61082A787000385AB /* UniversalDetector.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = UniversalDetector.framework; sourceTree = "<group>"; };
-		1BECC3C71082A788000385AB /* XADMaster.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; path = XADMaster.framework; sourceTree = "<group>"; };
 		1BF1420F0B094080003A8D57 /* asahi.c */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.c; path = asahi.c; sourceTree = "<group>"; };
 		1BF142100B094080003A8D57 /* canon.c */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.c; path = canon.c; sourceTree = "<group>"; };
 		1BF142110B094080003A8D57 /* casio.c */ = {isa = PBXFileReference; fileEncoding = 30; lastKnownFileType = sourcecode.c.c; path = casio.c; sourceTree = "<group>"; };
@@ -700,6 +728,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		760451B4AB910E301FB1AE14 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		FE3A6A00C5DEE1301AE3861A /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F93B058DF0A0E1011F45CD59 /* UniversalDetector.framework */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
 		19C28FB0FE9D524F11CA2CBB /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -1006,8 +1050,8 @@
 		1BECC3C41082A779000385AB /* Local frameworks */ = {
 			isa = PBXGroup;
 			children = (
-				1BECC3C61082A787000385AB /* UniversalDetector.framework */,
-				1BECC3C71082A788000385AB /* XADMaster.framework */,
+				009C69C7E82217C2A9061645 /* XADMaster.xcodeproj */,
+				C9D870511DEF2CEFC5B3D273 /* UniversalDetector.xcodeproj */,
 			);
 			name = "Local frameworks";
 			sourceTree = "<group>";
@@ -1359,6 +1403,8 @@
 			buildRules = (
 			);
 			dependencies = (
+				1CFF101ADB24E721F78C653C /* PBXTargetDependency */,
+				0C5CFE37741E730E48C63A28 /* PBXTargetDependency */,
 				558A1F6B1E70E74300C41ADA /* PBXTargetDependency */,
 				558A1F591E70E6F500C41ADA /* PBXTargetDependency */,
 				558A1F3D1E70E6CE00C41ADA /* PBXTargetDependency */,
@@ -1421,6 +1467,16 @@
 			);
 			mainGroup = 2A37F4AAFDCFA73011CA2CEA /* Xee */;
 			projectDirPath = "";
+			projectReferences = (
+				{
+					ProductGroup = 760451B4AB910E301FB1AE14 /* Products */;
+					ProjectRef = 009C69C7E82217C2A9061645 /* XADMaster.xcodeproj */;
+				},
+				{
+					ProductGroup = FE3A6A00C5DEE1301AE3861A /* Products */;
+					ProjectRef = C9D870511DEF2CEFC5B3D273 /* UniversalDetector.xcodeproj */;
+				},
+			);
 			projectRoot = "";
 			targets = (
 				8D15AC270486D014006FF6A4 /* Xee */,
@@ -1432,6 +1488,23 @@
 			);
 		};
 /* End PBXProject section */
+
+/* Begin PBXReferenceProxy section */
+		9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = XADMaster.framework;
+			remoteRef = 5D4A9F0578FDAC921DA39A63 /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+		F93B058DF0A0E1011F45CD59 /* UniversalDetector.framework */ = {
+			isa = PBXReferenceProxy;
+			fileType = wrapper.framework;
+			path = UniversalDetector.framework;
+			remoteRef = 93759D328647E28F92D5B512 /* PBXContainerItemProxy */;
+			sourceTree = BUILT_PRODUCTS_DIR;
+		};
+/* End PBXReferenceProxy section */
 
 /* Begin PBXResourcesBuildPhase section */
 		557CBABB1E8AC3D4008A96AE /* Resources */ = {
@@ -1676,6 +1749,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		1CFF101ADB24E721F78C653C /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = XADMaster;
+			targetProxy = 747E583B9869412AD2C9039D /* PBXContainerItemProxy */;
+		};
+		0C5CFE37741E730E48C63A28 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			name = UniversalDetector;
+			targetProxy = 2F4C56DD22841E3D2EDDFD79 /* PBXContainerItemProxy */;
+		};
 		557CBAC31E8AC3D4008A96AE /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
 			target = 8D15AC270486D014006FF6A4 /* Xee */;
@@ -1867,11 +1950,6 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = NO;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1)",
-				);
-				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_ENABLE_OBJC_EXCEPTIONS = YES;
@@ -1898,11 +1976,6 @@
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
 				COPY_PHASE_STRIP = YES;
-				FRAMEWORK_SEARCH_PATHS = (
-					"$(inherited)",
-					"$(FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1)",
-				);
-				FRAMEWORK_SEARCH_PATHS_QUOTED_FOR_TARGET_1 = "\"$(SRCROOT)\"";
 				GCC_C_LANGUAGE_STANDARD = gnu99;
 				GCC_ENABLE_OBJC_EXCEPTIONS = YES;
 				GCC_GENERATE_DEBUGGING_SYMBOLS = NO;
