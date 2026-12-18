@@ -6,6 +6,9 @@
 
 static CSKeyboardShortcuts *defaultshortcuts = nil;
 
+// Pasteboard type for a shortcut key dragged within the shortcut editor.
+static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
+
 @implementation CSKeyboardShortcuts
 @synthesize actions;
 
@@ -830,7 +833,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		keyboardShortcuts = [CSKeyboardShortcuts defaultShortcuts];
 	}
 
-	[self registerForDraggedTypes:@[ @"CSKeyStroke" ]];
+	[self registerForDraggedTypes:@[ CSKeyStrokePboardType ]];
 
 	[self setDelegate:self];
 	[self setDataSource:self];
@@ -919,11 +922,9 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 															 dequeue:YES];
 
 			if (newevent && [newevent type] == NSEventTypeLeftMouseDragged) {
-				NSPasteboard *pboard = [NSPasteboard pasteboardWithName:NSPasteboardNameDrag];
-				[pboard declareTypes:@[ @"CSKeyStroke" ] owner:self];
-				[pboard setPropertyList:[clicked dictionary] forType:@"CSKeyStroke"];
+				NSPasteboardItem *item = [[NSPasteboardItem alloc] init];
+				[item setPropertyList:[clicked dictionary] forType:CSKeyStrokePboardType];
 
-				NSPoint newpoint = [self convertPoint:[newevent locationInWindow] fromView:nil];
 				NSPoint imgpoint = [action findLocationOfKey:clicked offset:cellframe.origin];
 
 				NSMutableArray *newshortcuts = [[action shortcuts] mutableCopy];
@@ -932,32 +933,25 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 				NSImage *keyimage = [clicked image];
 				NSSize keysize = [keyimage size];
-				NSImage *dragimage = [[NSImage alloc] initWithSize:keysize];
+				NSImage *dragimage = [NSImage imageWithSize:keysize
+													flipped:NO
+											 drawingHandler:^BOOL(NSRect rect) {
+												 [keyimage drawAtPoint:NSZeroPoint
+															  fromRect:NSZeroRect
+															 operation:NSCompositingOperationSourceOver
+															  fraction:0.66];
+												 return YES;
+											 }];
 
-				[dragimage lockFocus];
-				[keyimage drawAtPoint:NSMakePoint(0, 0)
-							 fromRect:NSMakeRect(0, 0, keysize.width, keysize.height)
-							operation:NSCompositingOperationSourceOver
-							 fraction:0.66];
-				[dragimage unlockFocus];
-
-				imgpoint.y += keysize.height;
+				NSDraggingItem *dragitem = [[NSDraggingItem alloc] initWithPasteboardWriter:item];
+				[dragitem setDraggingFrame:NSMakeRect(imgpoint.x, imgpoint.y, keysize.width, keysize.height) contents:dragimage];
 
 				selected = nil;
 				[self updateButtons];
 
+				NSDraggingSession *session = [self beginDraggingSessionWithItems:@[ dragitem ] event:event source:self];
+				[session setAnimatesToStartingPositionsOnCancelOrFail:NO];
 				[[NSCursor arrowCursor] push];
-
-				//TODO: [self beginDraggingSessionWithItems:(nonnull NSArray<NSDraggingItem *> *) event:event source:self];
-				[self dragImage:dragimage
-							 at:imgpoint
-						 offset:NSMakeSize(newpoint.x - clickpoint.x, newpoint.y - clickpoint.y)
-						  event:event
-					 pasteboard:pboard
-						 source:self
-					  slideBack:NO];
-
-				[NSCursor pop];
 			}
 			return;
 		}
@@ -973,6 +967,8 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 - (void)draggingSession:(NSDraggingSession *)session endedAtPoint:(NSPoint)screenPoint operation:(NSDragOperation)operation
 {
+	[NSCursor pop];
+
 	if (operation != NSDragOperationMove) {
 		NSRect ourRect;
 		ourRect.origin = [[self window] mouseLocationOutsideOfEventStream];
@@ -994,7 +990,8 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	dropaction = [self getActionForLocation:[self convertPoint:[sender draggingLocation] fromView:nil] hasFrame:&cellframe];
 
 	if (dropaction) {
-		dropsize = [[sender draggedImage] size];
+		CSKeyStroke *dragged = [CSKeyStroke keyFromDictionary:[[sender draggingPasteboard] propertyListForType:CSKeyStrokePboardType]];
+		dropsize = [[dragged image] size];
 		dropbefore = [dropaction findKeyAfterDropPoint:[self convertPoint:[sender draggedImageLocation] fromView:nil] offset:cellframe.origin];
 
 		[[NSCursor arrowCursor] set];
@@ -1024,8 +1021,8 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 - (BOOL)performDragOperation:(id<NSDraggingInfo>)sender
 {
 	NSPasteboard *pboard = [sender draggingPasteboard];
-	if (dropaction && [[pboard types] containsObject:@"CSKeyStroke"]) {
-		CSKeyStroke *stroke = [CSKeyStroke keyFromDictionary:[pboard propertyListForType:@"CSKeyStroke"]];
+	if (dropaction && [[pboard types] containsObject:CSKeyStrokePboardType]) {
+		CSKeyStroke *stroke = [CSKeyStroke keyFromDictionary:[pboard propertyListForType:CSKeyStrokePboardType]];
 		NSMutableArray *newshortcuts = [NSMutableArray arrayWithArray:[dropaction shortcuts]];
 
 		if (dropbefore) {

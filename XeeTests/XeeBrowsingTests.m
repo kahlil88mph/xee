@@ -52,6 +52,29 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 	}
 }
 
+// Stands in for AppKit's dragging info when a test drops a pasteboard onto a view.
+@interface XeeFakeDrop : NSObject {
+@public
+	NSPasteboard *pboard;
+	NSPoint location;
+}
+@end
+
+@implementation XeeFakeDrop
+- (NSPasteboard *)draggingPasteboard
+{
+	return pboard;
+}
+- (NSPoint)draggingLocation
+{
+	return location;
+}
+- (NSPoint)draggedImageLocation
+{
+	return location;
+}
+@end
+
 @interface XeeBrowsingTests : XCTestCase {
 	NSString *folder;
 }
@@ -194,6 +217,77 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 	[controller cancel:nil];
 
 	[self closeController:controller];
+}
+
+- (void)testDroppingFoldersOnTheDestinationList
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	id saveddefaults = [[defaults objectForKey:@"destinations"] retain];
+	NSArray *savedlist = [[XeeDestinationView defaultArray] copy];
+
+	XeeController *controller = [self openImageNamed:@"drop.png" size:NSMakeSize(300, 300)];
+	if (!controller) {
+		[saveddefaults release];
+		[savedlist release];
+		return;
+	}
+	[controller copyFile:nil];
+	XeeDestinationView *table = [controller valueForKey:@"destinationtable"];
+
+	NSString *a = [folder stringByAppendingPathComponent:@"Folder A"];
+	NSString *b = [folder stringByAppendingPathComponent:@"Folder B"];
+	[[NSFileManager defaultManager] createDirectoryAtPath:a withIntermediateDirectories:NO attributes:nil error:NULL];
+	[[NSFileManager defaultManager] createDirectoryAtPath:b withIntermediateDirectories:NO attributes:nil error:NULL];
+
+	XeeFakeDrop *drop = [[[XeeFakeDrop alloc] init] autorelease];
+	drop->pboard = [NSPasteboard pasteboardWithUniqueName];
+	drop->location = [table convertPoint:NSMakePoint(10, NSMidY([table rectOfRow:0])) toView:nil];
+
+	// A plain file is refused: only folders can be destinations.
+	[drop->pboard clearContents];
+	[drop->pboard writeObjects:@[ [NSURL fileURLWithPath:[folder stringByAppendingPathComponent:@"drop.png"]] ]];
+	XCTAssertEqual([table draggingEntered:(id)drop], NSDragOperationNone);
+	[table draggingExited:(id)drop];
+
+	// Two folders from the Finder go to the top of the list, in order.
+	[drop->pboard clearContents];
+	[drop->pboard writeObjects:@[ [NSURL fileURLWithPath:a], [NSURL fileURLWithPath:b] ]];
+	XCTAssertEqual([table draggingEntered:(id)drop], NSDragOperationMove);
+	XCTAssertTrue([table performDragOperation:(id)drop]);
+	NSInteger ai = [XeeDestinationView findDestination:a];
+	NSInteger bi = [XeeDestinationView findDestination:b];
+	XCTAssertNotEqual(ai, NSNotFound);
+	XCTAssertEqual(bi, ai + 1);
+	XCTAssertEqualObjects([[defaults objectForKey:@"destinations"] objectAtIndex:ai], a);
+
+	// A destination dragged within the list moves to where it is dropped: here, the end.
+	[drop->pboard clearContents];
+	[drop->pboard setString:a forType:@"cx.c3.xee.destination-path"];
+	drop->location = [table convertPoint:NSMakePoint(10, NSMaxY([table bounds]) - 1) toView:nil];
+	XCTAssertEqual([table draggingEntered:(id)drop], NSDragOperationMove);
+	XCTAssertTrue([table performDragOperation:(id)drop]);
+	XCTAssertEqual([XeeDestinationView findDestination:a], (NSInteger)[[XeeDestinationView defaultArray] count] - 1);
+	XCTAssertLessThan([XeeDestinationView findDestination:b], [XeeDestinationView findDestination:a]);
+
+	// The saved list loads back in the same order.
+	NSArray *before = [[[XeeDestinationView defaultArray] valueForKey:@"path"] copy];
+	[[XeeDestinationView defaultArray] removeAllObjects];
+	[XeeDestinationView loadArray];
+	XCTAssertEqualObjects([[XeeDestinationView defaultArray] valueForKey:@"path"], before);
+	[before release];
+
+	[drop->pboard releaseGlobally];
+	[controller cancel:nil];
+	[self closeController:controller];
+
+	[[XeeDestinationView defaultArray] setArray:savedlist];
+	if (saveddefaults)
+		[defaults setObject:saveddefaults forKey:@"destinations"];
+	else
+		[defaults removeObjectForKey:@"destinations"];
+	[XeeDestinationView updateTables];
+	[saveddefaults release];
+	[savedlist release];
 }
 
 @end

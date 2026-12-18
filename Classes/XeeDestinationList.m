@@ -9,6 +9,30 @@ NSString *const XeeDestinationUpdateNotification = @"XeeDestinationUpdate";
 
 void XeePlayPoof(NSWindow *somewindow);
 
+// Pasteboard type for a destination dragged within or between destination lists.
+static NSPasteboardType const XeeDestinationPathType = @"cx.c3.xee.destination-path";
+
+// The folders among the file URLs on a pasteboard, as paths; nil if anything else is there.
+static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
+{
+	NSArray<NSURL *> *urls = [pboard readObjectsForClasses:@[ [NSURL class] ]
+												   options:@{NSPasteboardURLReadingFileURLsOnlyKey : @YES}];
+	if (![urls count]) {
+		return nil;
+	}
+
+	NSMutableArray<NSString *> *folders = [NSMutableArray arrayWithCapacity:[urls count]];
+	for (NSURL *url in urls) {
+		NSURL *resolved = [NSURL URLByResolvingAliasFileAtURL:url options:NSURLBookmarkResolutionWithoutUI error:NULL];
+		NSNumber *isfolder = nil;
+		if (![(resolved ?: url) getResourceValue:&isfolder forKey:NSURLIsDirectoryKey error:NULL] || ![isfolder boolValue]) {
+			return nil;
+		}
+		[folders addObject:[url path]];
+	}
+	return folders;
+}
+
 @implementation XeeDestinationView
 
 - (void)awakeFromNib
@@ -20,7 +44,7 @@ void XeePlayPoof(NSWindow *somewindow);
 
 	[self setDataSource:self];
 	[self setDelegate:self];
-	[self registerForDraggedTypes:[NSArray arrayWithObjects:@"XeeDestinationPath", NSFilenamesPboardType, nil]];
+	[self registerForDraggedTypes:@[ XeeDestinationPathType, NSPasteboardTypeFileURL ]];
 
 	[self setDoubleAction:@selector(destinationListClick:)];
 
@@ -160,48 +184,36 @@ void XeePlayPoof(NSWindow *somewindow);
 														  inMode:NSEventTrackingRunLoopMode
 														 dequeue:NO];
 
-        if (newevent && [newevent type] == NSEventTypeLeftMouseDragged) {
+		if (newevent && [newevent type] == NSEventTypeLeftMouseDragged) {
 			NSMutableDictionary *dict = [destinations objectAtIndex:index];
-            NSPasteboard *pboard = [NSPasteboard pasteboardWithName:NSPasteboardNameDrag];
-			[pboard declareTypes:[NSArray arrayWithObject:@"XeeDestinationPath"] owner:self];
-			[pboard setString:[dict objectForKey:@"path"] forType:@"XeeDestinationPath"];
-
-			NSPoint newpoint = [self convertPoint:[newevent locationInWindow] fromView:nil];
 			NSRect rowrect = [self rectOfRow:row];
 
 			if ([self selectedRow] == row)
 				[self deselectAll:self];
 
-			NSImage *dragimage = [[NSImage alloc] initWithSize:rowrect.size];
-
-			[dragimage lockFocus];
-			[[dict objectForKey:@"icon"] setFlipped:YES];
-			NSAffineTransform *trans = [NSAffineTransform transform];
-			[trans translateXBy:-rowrect.origin.x yBy:-rowrect.origin.y];
-			[trans set];
+			// Picture the row as it is drawn now, without its shortcut.
 			surpressshortcut = YES;
-			[self drawRow:row clipRect:rowrect];
+			NSBitmapImageRep *rep = [self bitmapImageRepForCachingDisplayInRect:rowrect];
+			[self cacheDisplayInRect:rowrect toBitmapImageRep:rep];
 			surpressshortcut = NO;
-			[dragimage unlockFocus];
+			NSImage *dragimage = [[NSImage alloc] initWithSize:rowrect.size];
+			[dragimage addRepresentation:rep];
 
-			NSPoint imgpoint = rowrect.origin;
-			imgpoint.y += rowrect.size.height;
+			NSPasteboardItem *item = [[NSPasteboardItem alloc] init];
+			[item setString:[dict objectForKey:@"path"] forType:XeeDestinationPathType];
+			NSDraggingItem *dragitem = [[NSDraggingItem alloc] initWithPasteboardWriter:item];
+			[dragitem setDraggingFrame:rowrect contents:dragimage];
 
+			// The destination leaves the list while it is dragged: dropping it back in
+			// puts it where it lands, and dropping it anywhere else removes it.
 			[destinations removeObjectAtIndex:index];
 			droprow = row;
 			dropnum = 1;
+			[self reloadData];
 
+			NSDraggingSession *session = [self beginDraggingSessionWithItems:@[ dragitem ] event:event source:self];
+			[session setAnimatesToStartingPositionsOnCancelOrFail:NO];
 			[[NSCursor arrowCursor] push];
-
-			[self dragImage:dragimage
-						 at:imgpoint
-					 offset:NSMakeSize(newpoint.x - clickpoint.x, newpoint.y - clickpoint.y)
-					  event:event
-				 pasteboard:pboard
-					 source:self
-				  slideBack:NO];
-
-			[NSCursor pop];
 
 			return;
 		}
@@ -216,8 +228,13 @@ void XeePlayPoof(NSWindow *somewindow);
 
 - (void)draggingSession:(NSDraggingSession *)session endedAtPoint:(NSPoint)screenPoint operation:(NSDragOperation)operation
 {
-	if (operation != NSDragOperationMove)
+	[NSCursor pop];
+
+	if (operation != NSDragOperationMove) {
+		[self setDropRow:0 num:0];
+		[self reloadData];
 		XeePlayPoof([self window]);
+	}
 
 	[XeeDestinationView saveArray];
 }
@@ -227,31 +244,17 @@ void XeePlayPoof(NSWindow *somewindow);
 	NSPasteboard *pboard = [sender draggingPasteboard];
 	NSInteger row = [self rowForDropPoint:[self convertPoint:[sender draggingLocation] fromView:nil]];
 
-	if ([[pboard types] containsObject:NSFilenamesPboardType]) {
-		NSArray *files = [pboard propertyListForType:NSFilenamesPboardType];
-
-		for (NSString *file in files) {
-			NSURL *fileURL = [NSURL fileURLWithPath:file];
-			NSURL *resolvedURL = [NSURL URLByResolvingAliasFileAtURL:fileURL options:NSURLBookmarkResolutionWithoutUI error:NULL];
-			if (resolvedURL) {
-				fileURL = resolvedURL;
-			}
-
-			NSNumber *isFolder = nil;
-
-			if ([fileURL getResourceValue:&isFolder forKey:NSURLIsDirectoryKey error:NULL]) {
-				if (!isFolder.boolValue) {
-					return NSDragOperationNone;
-				}
-			}
+	if ([[pboard types] containsObject:NSPasteboardTypeFileURL]) {
+		NSArray *folders = XeeDroppedFolders(pboard);
+		if (!folders) {
+			return NSDragOperationNone;
 		}
-		[self setDropRow:row
-					 num:[files count]];
+		[self setDropRow:row num:[folders count]];
 	} else {
 		[self setDropRow:row num:1];
 	}
 
-	if ([[pboard types] containsObject:@"XeeDestinationPath"])
+	if ([[pboard types] containsObject:XeeDestinationPathType])
 		[[NSCursor arrowCursor] set];
 
 	return NSDragOperationMove;
@@ -274,7 +277,7 @@ void XeePlayPoof(NSWindow *somewindow);
 
 	[self setDropRow:0 num:0];
 
-	if ([[pboard types] containsObject:@"XeeDestinationPath"])
+	if ([[pboard types] containsObject:XeeDestinationPathType])
 		[[NSCursor disappearingItemCursor] set];
 
 	[self reloadData];
@@ -294,10 +297,14 @@ void XeePlayPoof(NSWindow *somewindow);
 	NSInteger insindex = row - 1;
 
 	NSArray *files;
-	if ([[pboard types] containsObject:NSFilenamesPboardType]) {
-		files = [pboard propertyListForType:NSFilenamesPboardType];
+	if ([[pboard types] containsObject:XeeDestinationPathType]) {
+		files = @[ [pboard stringForType:XeeDestinationPathType] ];
 	} else {
-		files = [NSArray arrayWithObject:[pboard stringForType:@"XeeDestinationPath"]];
+		files = XeeDroppedFolders(pboard);
+	}
+	if (![files count]) {
+		[self reloadData];
+		return NO;
 	}
 
 	for (NSString *file in files) {
@@ -501,11 +508,13 @@ void XeePlayPoof(NSWindow *somewindow);
 		NSDictionary *dict = [NSDictionary dictionaryWithObjectsAndKeys:
 											   directory, @"path", dirname, @"filename", icon, @"icon", color, @"color", nil];
 
+		// Insert in order, so a saved list loads as it was and dropped folders keep theirs.
 		if (index < [destinations count]) {
 			[destinations insertObject:dict atIndex:index];
 		} else {
 			[destinations addObject:dict];
 		}
+		index++;
 	}
 }
 

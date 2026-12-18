@@ -59,7 +59,7 @@ static GLuint make_resize_texture(void);
 		GLint val = 1;
 		[[self openGLContext] setValues:&val forParameter:NSOpenGLCPSwapInterval];
 
-		[self registerForDraggedTypes:[NSArray arrayWithObject:NSFilenamesPboardType]];
+		[self registerForDraggedTypes:@[ NSPasteboardTypeFileURL ]];
 
 		// Retina Support
 		if ([self respondsToSelector:@selector(setWantsBestResolutionOpenGLSurface:)]) {
