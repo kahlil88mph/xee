@@ -27,6 +27,14 @@ typedef void (^XeeFileRestoredBlock)(NSString *path);
 			undo:(nullable NSUndoManager *)undo
 		   error:(NSError **)error;
 
+// Renames many files as one action: from[i] becomes to[i]. Names may be swapped or shuffled
+// among the files; anything else at a new path makes it fail, putting everything back.
++ (BOOL)renamePaths:(NSArray<NSString *> *)from
+			toPaths:(NSArray<NSString *> *)to
+		 actionName:(NSString *)name
+			   undo:(nullable NSUndoManager *)undo
+			  error:(NSError **)error;
+
 // Whether two paths name the same file, as on a case-insensitive volume.
 + (BOOL)path:(NSString *)a isSameFileAsPath:(NSString *)b;
 

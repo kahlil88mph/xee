@@ -113,6 +113,57 @@ static void XeeReportUndoError(NSError *error)
 	return YES;
 }
 
++ (BOOL)renamePaths:(NSArray<NSString *> *)from toPaths:(NSArray<NSString *> *)to actionName:(NSString *)name undo:(NSUndoManager *)undo error:(NSError **)error
+{
+	NSFileManager *fm = [NSFileManager defaultManager];
+	NSMutableArray *sources = [NSMutableArray array], *targets = [NSMutableArray array], *temps = [NSMutableArray array];
+	NSString *tag = [[NSUUID UUID] UUIDString];
+	for (NSUInteger i = 0; i < [from count]; i++) {
+		NSString *source = [from objectAtIndex:i], *target = [to objectAtIndex:i];
+		if ([source isEqual:target])
+			continue;
+		[sources addObject:source];
+		[targets addObject:target];
+		[temps addObject:[[source stringByDeletingLastPathComponent] stringByAppendingPathComponent:
+																		 [NSString stringWithFormat:@".xee-rename-%@-%lu", tag, (unsigned long)i]]];
+	}
+
+	// Through temporary names first, so files can trade names (and change only their case).
+	NSUInteger moved = 0, placed = 0;
+	BOOL ok = YES;
+	for (; moved < [sources count]; moved++)
+		if (![fm moveItemAtPath:[sources objectAtIndex:moved] toPath:[temps objectAtIndex:moved] error:error]) {
+			ok = NO;
+			break;
+		}
+	if (ok)
+		for (; placed < [sources count]; placed++)
+			if (![fm moveItemAtPath:[temps objectAtIndex:placed] toPath:[targets objectAtIndex:placed] error:error]) {
+				ok = NO;
+				break;
+			}
+	if (!ok) {
+		for (NSUInteger i = 0; i < placed; i++)
+			[fm moveItemAtPath:[targets objectAtIndex:i] toPath:[temps objectAtIndex:i] error:NULL];
+		for (NSUInteger i = 0; i < moved; i++)
+			[fm moveItemAtPath:[temps objectAtIndex:i] toPath:[sources objectAtIndex:i] error:NULL];
+		return NO;
+	}
+
+	if (undo && [sources count]) {
+		__weak NSUndoManager *weakundo = undo;
+		// Undoing renames them back, which puts the redo on the other stack.
+		[undo registerUndoWithTarget:self
+							 handler:^(id target) {
+								 NSError *err = nil;
+								 if (![target renamePaths:targets toPaths:sources actionName:name undo:weakundo error:&err])
+									 XeeReportUndoError(err);
+							 }];
+		[undo setActionName:name];
+	}
+	return YES;
+}
+
 + (BOOL)copyPath:(NSString *)from toPath:(NSString *)to undo:(NSUndoManager *)undo error:(NSError **)error
 {
 	NSFileManager *fm = [NSFileManager defaultManager];

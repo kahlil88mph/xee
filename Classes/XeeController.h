@@ -35,6 +35,7 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 	NSArray *toolbaridentifiers;
 	NSUndoManager *undo;	  // image edits, forgotten when the image changes
 	NSUndoManager *fileundo; // file operations, kept while browsing
+	id batchrenamepanel;	 // while its sheet is up
 
 	BOOL infullscreen, statusbarhiddenbeforefullscreen, thumbnailsshownbeforefullscreen;
 	XeeThumbnailStrip *thumbstrip;

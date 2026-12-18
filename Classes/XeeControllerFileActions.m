@@ -7,6 +7,8 @@
 #import "XeeDelegate.h"
 #import "XeeStringAdditions.h"
 #import "XeeView.h"
+#import "XeeBatchRename.h"
+#import "XeeFileOperations.h"
 
 @implementation XeeController (FileActions)
 
@@ -51,6 +53,46 @@
 	}
 
 	[source setActionsBlocked:NO];
+}
+
+- (NSArray<NSString *> *)pathsOfAllImages
+{
+	NSInteger count = [source numberOfImages];
+	NSMutableArray *paths = [NSMutableArray arrayWithCapacity:count];
+	for (NSInteger i = 0; i < count; i++) {
+		NSString *path = [source pathOfImageAtIndex:i];
+		if (!path)
+			return nil;
+		[paths addObject:path];
+	}
+	return paths;
+}
+
+- (IBAction)renameAllFiles:(id)sender
+{
+	NSArray *paths = [self pathsOfAllImages];
+	if (![self validateAction:_cmd] || ![paths count]) {
+		NSBeep();
+		return;
+	}
+
+	XeeBatchRenamePanel *panel = [[XeeBatchRenamePanel alloc] initWithPaths:paths];
+	batchrenamepanel = panel;
+	[source setActionsBlocked:YES];
+	[panel beginSheetForWindow:window
+					completion:^(NSArray<NSString *> *newpaths) {
+						self->batchrenamepanel = nil;
+						[self->source setActionsBlocked:NO];
+						if (!newpaths)
+							return;
+						NSError *error = nil;
+						if (![XeeFileOperations renamePaths:paths
+													toPaths:newpaths
+												 actionName:NSLocalizedString(@"Rename All", @"Name of the batch rename action in the undo list")
+													   undo:self->fileundo
+													  error:&error])
+							[self displayPossibleError:error];
+					}];
 }
 
 - (IBAction)deleteFileFromMenu:(id)sender

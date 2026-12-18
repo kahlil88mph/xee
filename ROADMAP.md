@@ -160,9 +160,26 @@ Branch `m4-browsing`.
 - [x] Fixed a crash: a folder source outliving its window messaged the freed controller when the
   folder changed (seen in three test runs that xcodebuild still reported as passing).
 
-### M5: File management
-- Extend 2.x's move/copy destinations: editable destination list, per-destination shortcuts, undo.
-- Rename (including batch), trash with undo, reveal in Finder, open-with.
+### M5: File management (done)
+Branch `m5-files`.
+- [x] Undo and redo for Move to Trash, Move, Copy and Rename, in their own history that lasts
+  while browsing (rotations and crops of the shown image still undo first). Undoing shows the
+  restored image again. A file that a move or copy replaces goes to the Trash instead of being
+  deleted, and undo brings it back.
+- [x] Rename All Files (Shift-Command-Return): every image in the window, in the order shown,
+  from a pattern (`#` a number, `###` padded to 001, `*` the old name), with a preview. It
+  refuses names that repeat or clash with other files before renaming anything, can swap names
+  among the files, puts everything back if a rename fails, and undoes as one action.
+- [x] Open With (was Open in Editor) lists every app that views or edits the file, once each
+  and by name, plus Other... for any app. The default editor (Command-E) stays.
+- [x] Destination list: destinations follow their folders when renamed or moved (by bookmark,
+  also while Xee isn't running; saved beside the path list so older versions still read it),
+  missing folders are dimmed, the Delete key removes one, and the context menu can add several.
+  Shortcuts stay with list positions, as in 2.x: the first ten rows have Command-1 to 0.
+- [x] Reveal in Finder was already there.
+- [x] Fixed: changing only the case of a file's name dropped it from the window; the background
+  loader crashed the app when the next image's file vanished just before it was opened.
+- Translations: Open With is translated; the other new menu items and sheet text are English.
 
 ### M6: Editing basics
 - Lossless JPEG rotate, flip and crop (2.x has `XeeJPEGLosslessSaving`; modernize and extend).

@@ -1300,6 +1300,8 @@ static NSMutableArray *controllers = nil;
 		return [source canMoveCurrentImage];
 	else if (action == @selector(copyFile:))
 		return [source canCopyCurrentImage];
+	else if (action == @selector(renameAllFiles:))
+		return [source canBrowse] && [source canRenameCurrentImage] && [source numberOfImages] > 0 && [source pathOfImageAtIndex:0];
 	else if (action == @selector(launchAppFromMenu:) || action == @selector(openWithOtherApplication:))
 		return currimage && [currimage filename];
 	else if (action == @selector(launchDefaultEditor:))

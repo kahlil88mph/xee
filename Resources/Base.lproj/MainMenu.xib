@@ -150,6 +150,15 @@ DQ
                                     <action selector="renameFileFromMenu:" target="-1" id="422"/>
                                 </connections>
                             </menuItem>
+                            <menuItem title="Rename All Files..." id="1097">
+                                <string key="keyEquivalent" base64-UTF8="YES">
+DQ
+</string>
+                                <modifierMask key="keyEquivalentModifierMask" shift="YES" command="YES"/>
+                                <connections>
+                                    <action selector="renameAllFiles:" target="-1" id="1098"/>
+                                </connections>
+                            </menuItem>
                             <menuItem isSeparatorItem="YES" id="420">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
