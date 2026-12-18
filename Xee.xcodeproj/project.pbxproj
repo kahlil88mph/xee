@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		EAF8A10C0D418F3BBD172C1E /* XeeAppIntegrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */; };
 		2E22731B6349E0DC294BA0E3 /* XADMaster.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */; };
 		0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */; };
 		8E3F0D9B3C0AF19C6B90A5D6 /* arm_init.c in Sources */ = {isa = PBXBuildFile; fileRef = 399B2870EEC99FAE11130234 /* arm_init.c */; };
@@ -308,6 +309,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeAppIntegrationTests.m; sourceTree = "<group>"; };
 		0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeePNGLoaderTests.m; sourceTree = "<group>"; };
 		7A06EB100098AAFEE3A49045 /* pnglibconf.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pnglibconf.h; sourceTree = "<group>"; };
 		1C3CC770620148697EC3023B /* pngdebug.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pngdebug.h; sourceTree = "<group>"; };
@@ -1219,6 +1221,7 @@
 		557CBABE1E8AC3D4008A96AE /* XeeTests */ = {
 			isa = PBXGroup;
 			children = (
+				E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */,
 				557CBABF1E8AC3D4008A96AE /* XeeCoroutineTests.m */,
 				0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */,
 				557CBAC11E8AC3D4008A96AE /* Info.plist */,
@@ -1562,6 +1565,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				EAF8A10C0D418F3BBD172C1E /* XeeAppIntegrationTests.m in Sources */,
 				557CBAC01E8AC3D4008A96AE /* XeeCoroutineTests.m in Sources */,
 				0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */,
 			);

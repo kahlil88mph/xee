@@ -155,12 +155,7 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	if ([ref isRemote]) {
 		res = [[NSFileManager defaultManager] removeItemAtURL:urlPath error:&inErr];
 	} else {
-		res = [[NSWorkspace sharedWorkspace]
-			performFileOperation:NSWorkspaceRecycleOperation
-						  source:[path stringByDeletingLastPathComponent]
-					 destination:@""
-						   files:[NSArray arrayWithObject:[path lastPathComponent]]
-							 tag:nil];
+		res = [[NSFileManager defaultManager] trashItemAtURL:urlPath resultingItemURL:NULL error:&inErr];
 	}
 
 	if (!res) {

@@ -5,6 +5,14 @@
 #import <XADMaster/CSMemoryHandle.h>
 #import <XADMaster/CSMultiHandle.h>
 
+// The UTI behind the old NSPICTPboardType name.
+static NSString *const XeePICTPasteboardType = @"com.apple.pict";
+
+static NSArray<NSString *> *XeeReadablePasteboardTypes(void)
+{
+	return @[ NSPasteboardTypeTIFF, NSPasteboardTypePNG, XeePICTPasteboardType ];
+}
+
 @implementation XeeClipboardSource
 @synthesize sizeOfCurrentImage = size;
 
@@ -12,11 +20,7 @@
 {
 	//	return [NSBitmapImageRep canInitWithPasteboard:[NSPasteboard generalPasteboard]];
 
-	if ([[pboard types] containsObject:NSTIFFPboardType])
-		return YES;
-	if ([[pboard types] containsObject:NSPICTPboardType])
-		return YES;
-	return NO;
+	return [pboard availableTypeFromArray:XeeReadablePasteboardTypes()] != nil;
 }
 
 + (BOOL)canInitWithGeneralPasteboard
@@ -29,13 +33,13 @@
 	if (self = [super init]) {
 		image = nil;
 
-		NSString *type = [pboard availableTypeFromArray:@[ NSTIFFPboardType, NSPICTPboardType ]];
+		NSString *type = [pboard availableTypeFromArray:XeeReadablePasteboardTypes()];
 		NSData *data = [pboard dataForType:type];
 
 		size = [data length];
 
 		CSHandle *handle;
-		if ([type isEqual:NSPICTPboardType]) {
+		if ([type isEqual:XeePICTPasteboardType]) {
 			NSMutableData *head = [NSMutableData dataWithLength:512];
 			handle = [CSMultiHandle handleWithHandles:
 										[CSMemoryHandle memoryHandleForReadingData:head],

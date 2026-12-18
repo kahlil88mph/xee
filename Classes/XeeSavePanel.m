@@ -14,7 +14,7 @@
 		NSAlert *alert = [[[NSAlert alloc] init] autorelease];
 		[alert setMessageText:NSLocalizedString(@"Problem Saving Image", @"Error title when failing to find an image saver module that works")];
 		[alert setInformativeText:NSLocalizedString(@"Xee is unable to save this image. Please run Xee on Mac OS X 10.4 or higher for full functionality.", @"Error text when failing to find an image saver module that works")];
-		[alert setAlertStyle:NSCriticalAlertStyle];
+		[alert setAlertStyle:NSAlertStyleCritical];
 		[alert addButtonWithTitle:NSLocalizedString(@"OK", "OK Button")];
 		[alert beginSheetModalForWindow:controller.window completionHandler:^(NSModalResponse returnCode) {
 			// do nothing
@@ -114,7 +114,7 @@
 
 - (void)savePanelDidEnd:(NSSavePanel *)sheet returnCode:(NSInteger)res contextInfo:(void *)info
 {
-	if (res == NSFileHandlingPanelOKButton) {
+	if (res == NSModalResponseOK) {
 		[controller detachBackgroundTaskWithMessage:[NSString stringWithFormat:
 																  NSLocalizedString(@"Saving as \"%@\"...", @"Message when saving an image as"),
 																  [[self URL] lastPathComponent]]

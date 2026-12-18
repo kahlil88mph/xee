@@ -57,7 +57,7 @@
 
 		XeeImage *image = nil;
 
-		int maxval;
+		int maxval = 255;
 		switch (type) {
 			case '1':
 				image = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma8 width:imgwidth height:imgheight] autorelease];

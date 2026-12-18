@@ -404,7 +404,7 @@
 		return;
 	}
 
-	NSDictionary *destinfo = [[NSFileManager defaultManager] fileAttributesAtPath:destination traverseLink:YES];
+	NSDictionary *destinfo = [[NSFileManager defaultManager] attributesOfItemAtPath:[destination stringByResolvingSymlinksInPath] error:NULL];
 	if (destinfo) {
 		if (!collisionpanel) {
 			NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"CollisionPanel" bundle:nil] autorelease];

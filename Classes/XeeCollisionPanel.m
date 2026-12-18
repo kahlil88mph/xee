@@ -42,7 +42,7 @@
 		[icon setImage:nil];
 	}
 
-	NSDictionary *destattrs = [[NSFileManager defaultManager] fileAttributesAtPath:destpath traverseLink:YES];
+	NSDictionary *destattrs = [[NSFileManager defaultManager] attributesOfItemAtPath:[destpath stringByResolvingSymlinksInPath] error:NULL];
 
 	[titlefield setStringValue:[NSString stringWithFormat:NSLocalizedString(@"The file \"%@\" already exists.",
 																			@"Title of the file exists dialog"),

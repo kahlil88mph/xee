@@ -3,7 +3,7 @@
 #import "XeeSampleSet.h"
 
 #include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
+#include <OpenGL/gl.h>
 
 typedef void (*XeeReadPixelFunction)(uint8_t *row, NSInteger x,
 									 NSInteger pixelsize, uint8_t *dest);

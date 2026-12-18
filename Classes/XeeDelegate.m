@@ -422,7 +422,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 
 	NSInteger res = [panel runModal];
 
-	if (res == NSFileHandlingPanelOKButton) {
+	if (res == NSModalResponseOK) {
 		[self application:[NSApplication sharedApplication] openFile:[[[panel URLs] objectAtIndex:0] path]];
 	}
 }
@@ -497,7 +497,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	[menu addItem:[NSMenuItem separatorItem]];
 
 	NSMenuItem *defmenuitem = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Set Default Editor", @"Title of the default editor submenu")
-														  action:@selector(launchApp:)
+														  action:NULL
 												   keyEquivalent:@""] autorelease];
 
 	[defmenuitem setSubmenu:defmenu];
@@ -612,7 +612,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 		[otherdelayitem setState:NSOnState];
 		[otherdelayitem setTitle:[NSString stringWithFormat:
 											   NSLocalizedString(@"Other (%d Seconds)...", "Menu item for other delay in slideshow menu when selected"),
-											   slidedelay]];
+											   (int)slidedelay]];
 	}
 
 	XeeController *focus = [self focusedController];
@@ -869,14 +869,14 @@ BOOL IsHoveredViewOfClass(NSEvent *event, Class class);
 
 - (void)sendEvent:(NSEvent *)event
 {
-	int type = [event type];
-	if (type == NSScrollWheel || type == NSEventTypeBeginGesture || type == NSEventTypeEndGesture ||
+	NSEventType type = [event type];
+	if (type == NSEventTypeScrollWheel || type == NSEventTypeBeginGesture || type == NSEventTypeEndGesture ||
 		type == NSEventTypeMagnify || type == NSEventTypeRotate || type == NSEventTypeSwipe) {
 		id keydelegate = [[NSApp keyWindow] delegate];
 		if (keydelegate && [keydelegate isKindOfClass:[XeeController class]]) {
 			XeeController *controller = keydelegate;
 
-			if (type == NSScrollWheel) {
+			if (type == NSEventTypeScrollWheel) {
 				if (!IsHoveredViewOfClass(event, [NSTableView class]))
 					[controller scrollWheel:event];
 			} else if (type == NSEventTypeBeginGesture) {

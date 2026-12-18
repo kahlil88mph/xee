@@ -15,7 +15,7 @@
 	dateFormatter.dateFormat = @"Y-MM-dd HH:mm";
 
 	NSMutableParagraphStyle *sectpara = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
-	[sectpara setAlignment:NSRightTextAlignment];
+	[sectpara setAlignment:NSTextAlignmentRight];
 	[sectpara setLineBreakMode:NSLineBreakByTruncatingTail];
 
 	sectionattributes = [[NSDictionary dictionaryWithObjectsAndKeys:
@@ -305,7 +305,7 @@
 		NSGraphicsContext *context = [NSGraphicsContext currentContext];
 		[context saveGraphicsState];
 
-		[context setCompositingOperation:NSCompositeCopy];
+		[context setCompositingOperation:NSCompositingOperationCopy];
 		[[NSBezierPath bezierPathWithRect:rect] addClip];
 		CGContextDrawShading((CGContextRef)[context graphicsPort], shading);
 

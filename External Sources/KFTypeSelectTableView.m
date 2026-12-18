@@ -239,7 +239,7 @@ static BOOL KFKeyEventIsCancelEvent(NSEvent *keyEvent);
 - (void)moveDown:(id)sender
 {
 	NSEvent *currentEvent = [NSApp currentEvent];
-	if ([currentEvent type] == NSKeyDown && KFKeyEventIsFindNextEvent(currentEvent)) {
+	if ([currentEvent type] == NSEventTypeKeyDown && KFKeyEventIsFindNextEvent(currentEvent)) {
 		[self findNext:self];
 	}
 }
@@ -247,7 +247,7 @@ static BOOL KFKeyEventIsCancelEvent(NSEvent *keyEvent);
 - (void)moveUp:(id)sender
 {
 	NSEvent *currentEvent = [NSApp currentEvent];
-	if ([currentEvent type] == NSKeyDown && KFKeyEventIsFindPreviousEvent(currentEvent)) {
+	if ([currentEvent type] == NSEventTypeKeyDown && KFKeyEventIsFindPreviousEvent(currentEvent)) {
 		[self findPrevious:self];
 	}
 }
@@ -497,7 +497,7 @@ static BOOL KFKeyEventIsCancelEvent(NSEvent *keyEvent)
 
 		if (!finished) {
 			NSEvent *keyEvent;
-			while ((keyEvent = [NSApp nextEventMatchingMask:NSKeyDownMask
+			while ((keyEvent = [NSApp nextEventMatchingMask:NSEventMaskKeyDown
 												  untilDate:distantPast // means grab events that have already occurred
 													 inMode:NSEventTrackingRunLoopMode
 													dequeue:YES]) != nil) {

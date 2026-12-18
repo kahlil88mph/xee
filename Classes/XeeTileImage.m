@@ -147,6 +147,18 @@ struct XeeTileImageProviderInfo {
 	}
 }
 
+// Looks for a whole name in the current context's space-separated extension list.
+static BOOL XeeHasGLExtension(const char *name)
+{
+	const char *list = (const char *)glGetString(GL_EXTENSIONS);
+	size_t length = strlen(name);
+	for (const char *p = list; p && (p = strstr(p, name)); p += length) {
+		if ((p == list || p[-1] == ' ') && (p[length] == ' ' || p[length] == 0))
+			return YES;
+	}
+	return NO;
+}
+
 - (void)drawInRect:(NSRect)rect bounds:(NSRect)bounds lowQuality:(BOOL)lowquality
 {
 	if (!data)
@@ -156,7 +168,7 @@ struct XeeTileImageProviderInfo {
 		context = [[NSOpenGLContext currentContext] retain];
 
 		if (![[NSUserDefaults standardUserDefaults] boolForKey:XeeForce2DKey] &&
-			gluCheckExtension((unsigned char *)"GL_EXT_texture_rectangle", glGetString(GL_EXTENSIONS)))
+			XeeHasGLExtension("GL_EXT_texture_rectangle"))
 			[self allocTexturesRect];
 		else
 			[self allocTextures2D];

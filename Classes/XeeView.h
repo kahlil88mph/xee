@@ -2,7 +2,7 @@
 #import "XeeImage.h"
 
 #include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
+#include <OpenGL/gl.h>
 
 @class XeeImage, XeeController, XeeTool;
 @protocol XeeViewDelegate;

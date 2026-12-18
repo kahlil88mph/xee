@@ -143,7 +143,7 @@ static uint8_t range_table[256 * 3], *range_limit;
 #define ONE_HALF (1 << 15)
 #define FIX(x) ((int)((x) * (1 << 16) + 0.5))
 
-static void XeeBuildYUVConversionTables()
+static void XeeBuildYUVConversionTables(void)
 {
 	for (int i = 0; i < 256; i++) {
 		range_table[i] = 0;

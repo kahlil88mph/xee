@@ -7,7 +7,7 @@
 #import "XeePrefKeys.h"
 
 #include <OpenGL/gl.h>
-#include <OpenGL/glu.h>
+#include <OpenGL/gl.h>
 #include <ApplicationServices/ApplicationServices.h>
 
 static GLuint make_resize_texture(void);
@@ -106,6 +106,7 @@ static GLuint make_resize_texture(void);
 
 - (void)reshape
 {
+	[super reshape];
 	[[self openGLContext] makeCurrentContext];
 	[[self openGLContext] update];
 
@@ -159,7 +160,7 @@ static GLuint make_resize_texture(void);
 	glViewport(bounds.origin.x, height - bounds.origin.y - bounds.size.height, bounds.size.width, bounds.size.height);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluOrtho2D(bounds.origin.x, bounds.origin.x + bounds.size.width, bounds.origin.y + bounds.size.height, bounds.origin.y);
+	glOrtho(bounds.origin.x, bounds.origin.x + bounds.size.width, bounds.origin.y + bounds.size.height, bounds.origin.y, -1, 1);
 	glMatrixMode(GL_MODELVIEW);
 
 	if (image)
@@ -180,7 +181,7 @@ static GLuint make_resize_texture(void);
 	glViewport(0, 0, width, height);
 	glMatrixMode(GL_PROJECTION);
 	glLoadIdentity();
-	gluOrtho2D(0, width, height, 0);
+	glOrtho(0, width, height, 0, -1, 1);
 	glMatrixMode(GL_MODELVIEW);
 
 	// draw resize handle
@@ -698,7 +699,7 @@ static const uint32_t resize_data[256] =
 		C0, C0, C0, C0, C0, C0, C0, C0, C0, C0, C0, C0, C0, C0, C0, C0,
 };
 
-GLuint make_resize_texture()
+GLuint make_resize_texture(void)
 {
 	GLuint tex;
 	glGenTextures(1, &tex);

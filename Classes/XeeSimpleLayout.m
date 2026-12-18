@@ -436,7 +436,7 @@
 		[maxfield setEditable:NO];
 		[maxfield setBezeled:NO];
 		[maxfield setDrawsBackground:NO];
-		[maxfield setAlignment:NSRightTextAlignment];
+		[maxfield setAlignment:NSTextAlignmentRight];
 		[maxfield setFont:[NSFont labelFontOfSize:9]];
 		[maxfield sizeToFit];
 	}

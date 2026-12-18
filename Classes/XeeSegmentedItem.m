@@ -160,7 +160,12 @@
 {
 	[super validate];
 
-	BOOL active = target && (BOOL)(int)[target performSelector:sel];
+	// The selector returns a BOOL, so call it directly rather than through performSelector:.
+	BOOL active = NO;
+	if (target) {
+		BOOL (*getter)(id, SEL) = (BOOL (*)(id, SEL))[target methodForSelector:sel];
+		active = getter(target, sel);
+	}
 
 	[control setSelected:active forSegment:0];
 	//	[[self menuFormRepresentation] setState:active?NSOnState:NSOffState]; // doesn't work?

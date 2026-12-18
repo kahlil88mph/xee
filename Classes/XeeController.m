@@ -810,7 +810,7 @@ static NSMutableArray *controllers = nil;
 
 	[alert setMessageText:title];
 	[alert setInformativeText:text];
-	[alert setAlertStyle:NSCriticalAlertStyle];
+	[alert setAlertStyle:NSAlertStyleCritical];
 	[alert addButtonWithTitle:NSLocalizedString(@"OK", "OK button")];
 
 	[self performSelector:@selector(displayAlert:) withObject:alert afterDelay:0];
@@ -820,7 +820,7 @@ static NSMutableArray *controllers = nil;
 {
 	if (error) {
 		NSAlert *alert = [NSAlert alertWithError:error];
-		[alert setAlertStyle:NSCriticalAlertStyle];
+		[alert setAlertStyle:NSAlertStyleCritical];
 
 		[self performSelector:@selector(displayAlert:) withObject:alert afterDelay:0];
 	}
@@ -1274,7 +1274,7 @@ static NSMutableArray *controllers = nil;
 {
 	if (!fullscreenwindow) {
 		fullscreenwindow = [[XeeFullScreenWindow alloc] initWithContentRect:[[window screen] frame]
-																  styleMask:NSBorderlessWindowMask
+																  styleMask:NSWindowStyleMaskBorderless
 																	backing:NSBackingStoreBuffered
 																	  defer:YES];
 		[fullscreenwindow setDelegate:self];

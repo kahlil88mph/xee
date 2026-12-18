@@ -318,12 +318,12 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 			item.keyEquivalent = @"\020";
 			item.keyEquivalentModifierMask = CSCmd | CSShift | CSAlt | CSCtrl;
 
-			NSEvent *keyevent = [NSEvent keyEventWithType:NSKeyDown
+			NSEvent *keyevent = [NSEvent keyEventWithType:NSEventTypeKeyDown
 												 location:[event locationInWindow]
 											modifierFlags:CSCmd | CSShift | CSAlt | CSCtrl
 												timestamp:[event timestamp]
 											 windowNumber:[event windowNumber]
-												  context:[event context]
+												  context:nil
 											   characters:@"\020"
 							  charactersIgnoringModifiers:@"\020"
 												isARepeat:[event isARepeat]
@@ -399,7 +399,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 		[[key image] drawAtPoint:point
 						fromRect:NSZeroRect
-					   operation:NSCompositeSourceOver
+					   operation:NSCompositingOperationSourceOver
 						fraction:1];
 
 		if (key == selected) {
@@ -588,11 +588,11 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 		[left drawAtPoint:NSMakePoint(0, 0)
 				 fromRect:NSZeroRect
-				operation:NSCompositeSourceOver
+				operation:NSCompositingOperationSourceOver
 				 fraction:1];
 		[right drawAtPoint:NSMakePoint(imgsize.width - [right size].width, 0)
 				  fromRect:NSZeroRect
-				 operation:NSCompositeSourceOver
+				 operation:NSCompositingOperationSourceOver
 				  fraction:1];
 
 		int x = [left size].width;
@@ -602,7 +602,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		while (totalwidth >= midwidth) {
 			[mid drawAtPoint:NSMakePoint(x, 0)
 					fromRect:NSZeroRect
-				   operation:NSCompositeSourceOver
+				   operation:NSCompositingOperationSourceOver
 					fraction:1];
 			x += midwidth;
 			totalwidth -= midwidth;
@@ -611,7 +611,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		if (totalwidth) {
 			[mid drawAtPoint:NSMakePoint(x, 0)
 					fromRect:NSMakeRect(0, 0, totalwidth, [mid size].height)
-				   operation:NSCompositeSourceOver
+				   operation:NSCompositingOperationSourceOver
 					fraction:1];
 		}
 
@@ -913,13 +913,13 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		[self updateButtons];
 
 		if (clicked) {
-			NSEvent *newevent = [[self window] nextEventMatchingMask:(NSLeftMouseDraggedMask | NSLeftMouseUpMask)
+			NSEvent *newevent = [[self window] nextEventMatchingMask:(NSEventMaskLeftMouseDragged | NSEventMaskLeftMouseUp)
 														   untilDate:[NSDate distantFuture]
 															  inMode:NSEventTrackingRunLoopMode
 															 dequeue:YES];
 
-			if (newevent && [newevent type] == NSLeftMouseDragged) {
-				NSPasteboard *pboard = [NSPasteboard pasteboardWithName:NSDragPboard];
+			if (newevent && [newevent type] == NSEventTypeLeftMouseDragged) {
+				NSPasteboard *pboard = [NSPasteboard pasteboardWithName:NSPasteboardNameDrag];
 				[pboard declareTypes:@[ @"CSKeyStroke" ] owner:self];
 				[pboard setData:[NSArchiver archivedDataWithRootObject:[clicked dictionary]] forType:@"CSKeyStroke"];
 
@@ -937,7 +937,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 				[dragimage lockFocus];
 				[keyimage drawAtPoint:NSMakePoint(0, 0)
 							 fromRect:NSMakeRect(0, 0, keysize.width, keysize.height)
-							operation:NSCompositeSourceOver
+							operation:NSCompositingOperationSourceOver
 							 fraction:0.66];
 				[dragimage unlockFocus];
 
@@ -1100,12 +1100,12 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 	[infoTextField setStringValue:NSLocalizedString(@"Press the keys you want as a shortcut for this action.", @"Text asking the user to press keys when assigning a new keyboard shortcut")];
 
-	NSEvent *event = [[self window] nextEventMatchingMask:(NSKeyDownMask | NSLeftMouseDownMask)
+	NSEvent *event = [[self window] nextEventMatchingMask:(NSEventMaskKeyDown | NSEventMaskLeftMouseDown)
 												untilDate:[NSDate dateWithTimeIntervalSinceNow:10]
 												   inMode:NSEventTrackingRunLoopMode
 												  dequeue:YES];
 
-	if (event && [event type] == NSKeyDown) {
+	if (event && [event type] == NSEventTypeKeyDown) {
 		NSInteger otherrow;
 		CSKeyStroke *other = [keyboardShortcuts findKeyStrokeForEvent:event index:&otherrow];
 
@@ -1125,11 +1125,11 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		[self reloadData];
 		[self updateButtons];
 
-		NSEvent *upevent = [[self window] nextEventMatchingMask:NSKeyUpMask
+		NSEvent *upevent = [[self window] nextEventMatchingMask:NSEventMaskKeyUp
 													  untilDate:[NSDate distantFuture]
 														 inMode:NSEventTrackingRunLoopMode
 														dequeue:YES];
-		[[self window] discardEventsMatchingMask:NSAnyEventMask beforeEvent:upevent];
+		[[self window] discardEventsMatchingMask:NSEventMaskAny beforeEvent:upevent];
 	} else {
 		[infoTextField setStringValue:@""];
 	}
@@ -1199,7 +1199,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 - (BOOL)performKeyEquivalent:(NSEvent *)event
 {
 	if (![self isKindOfClass:[NSPanel class]]) {
-		if ([event type] == NSKeyDown) { // maybe I should just use keyDown?
+		if ([event type] == NSEventTypeKeyDown) { // maybe I should just use keyDown?
 			if ([defaultshortcuts handleKeyEvent:event]) {
 				return YES;
 			}
