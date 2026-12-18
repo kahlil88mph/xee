@@ -18,35 +18,42 @@
 
 + (SWFParser *)parserWithHandle:(CSHandle *)handle
 {
-	return [[[self alloc] initWithHandle:handle] autorelease];
+	return [[self alloc] initWithHandle:handle];
 }
 
 + (SWFParser *)parserForPath:(NSString *)path
 {
 	CSFileHandle *handle = [CSFileHandle fileHandleForReadingAtPath:path];
-	return [[[self alloc] initWithHandle:handle] autorelease];
+	return [[self alloc] initWithHandle:handle];
 }
 
 - (id)initWithHandle:(CSHandle *)handle
 {
 	if (self = [super init]) {
-		fh = [handle retain];
+		fh = handle;
 
 		@try {
 			[self parseHeader];
 		}
 		@catch (NSException *e) {
-			[self release];
 			@throw;
 		}
 	}
 	return self;
 }
 
-- (void)dealloc
+- (instancetype)initWithHandle:(CSHandle *)handle error:(NSError**)error;
 {
-	[fh release];
-	[super dealloc];
+	@try {
+		self = [self initWithHandle:handle];
+	}
+	@catch (NSException *e) {
+		if (error) {
+			//*error 
+		}
+		return nil;
+	}
+	return self;
 }
 
 - (void)parseHeader
@@ -62,8 +69,7 @@
 
 	if (magic[0] == 'C') {
 		CSZlibHandle *zh = [CSZlibHandle zlibHandleWithHandle:fh];
-		[fh release];
-		fh = [zh retain];
+		fh = zh;
 	}
 
 	rect = SWFParseRect(fh);

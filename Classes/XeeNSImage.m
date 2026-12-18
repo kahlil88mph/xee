@@ -16,17 +16,10 @@
 		rep = nil;
 
 		if (![self setNSBitmapImageRep:imagerep]) {
-			[self release];
 			return nil;
 		}
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[rep release];
-	[super dealloc];
 }
 
 - (BOOL)setNSBitmapImageRep:(NSBitmapImageRep *)imagerep
@@ -93,8 +86,6 @@
 					   flags:flags])
 		return NO;
 
-	[imagerep retain];
-	[rep release];
 	rep = imagerep;
 
 	[self setCompleted];

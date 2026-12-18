@@ -16,7 +16,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 + (NSArray *)parseMenu:(NSMenu *)menu namespace:(NSMutableSet *)namespace
 {
-	NSMutableArray *array = [NSMutableArray array];
+	NSMutableArray *array = [[NSMutableArray alloc] init];
 
 	NSInteger count = [menu numberOfItems];
 	for (NSInteger i = 0; i < count; i++) {
@@ -31,7 +31,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		}
 	}
 
-	return array;
+	return [array copy];
 }
 
 + (CSKeyboardShortcuts *)defaultShortcuts
@@ -55,18 +55,9 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	return self;
 }
 
-- (void)dealloc
-{
-	[actions release];
-
-	[super dealloc];
-}
-
 - (void)addActions:(NSArray *)moreactions
 {
-	NSArray *oldActions = actions;
-	actions = [[[actions arrayByAddingObjectsFromArray:moreactions] sortedArrayUsingSelector:@selector(compare:)] retain];
-	[oldActions release];
+	actions = [[actions arrayByAddingObjectsFromArray:moreactions] sortedArrayUsingSelector:@selector(compare:)];
 }
 
 - (void)addActionsFromMenu:(NSMenu *)menu
@@ -146,27 +137,27 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 + (CSAction *)actionWithTitle:(NSString *)acttitle selector:(SEL)selector
 {
-	return [[[CSAction alloc] initWithTitle:acttitle identifier:nil selector:selector target:nil defaultShortcut:nil] autorelease];
+	return [[CSAction alloc] initWithTitle:acttitle identifier:nil selector:selector target:nil defaultShortcut:nil];
 }
 
 + (CSAction *)actionWithTitle:(NSString *)acttitle identifier:(NSString *)ident selector:(SEL)selector
 {
-	return [[[CSAction alloc] initWithTitle:acttitle identifier:ident selector:selector target:nil defaultShortcut:nil] autorelease];
+	return [[CSAction alloc] initWithTitle:acttitle identifier:ident selector:selector target:nil defaultShortcut:nil];
 }
 
 + (CSAction *)actionWithTitle:(NSString *)acttitle identifier:(NSString *)ident selector:(SEL)selector defaultShortcut:(CSKeyStroke *)defshortcut
 {
-	return [[[CSAction alloc] initWithTitle:acttitle identifier:ident selector:selector target:nil defaultShortcut:defshortcut] autorelease];
+	return [[CSAction alloc] initWithTitle:acttitle identifier:ident selector:selector target:nil defaultShortcut:defshortcut];
 }
 
 + (CSAction *)actionWithTitle:(NSString *)acttitle identifier:(NSString *)ident
 {
-	return [[[CSAction alloc] initWithTitle:acttitle identifier:ident selector:0 target:nil defaultShortcut:nil] autorelease];
+	return [[CSAction alloc] initWithTitle:acttitle identifier:ident selector:0 target:nil defaultShortcut:nil];
 }
 
 + (CSAction *)actionFromMenuItem:(NSMenuItem *)item namespace:(NSMutableSet *)namespace
 {
-	return [[[CSAction alloc] initWithMenuItem:item namespace:namespace] autorelease];
+	return [[CSAction alloc] initWithMenuItem:item namespace:namespace];
 }
 
 - (id)initWithTitle:(NSString *)acttitle identifier:(NSString *)ident selector:(SEL)selector target:(id)acttarget defaultShortcut:(CSKeyStroke *)defshortcut
@@ -176,10 +167,10 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		if (ident) {
 			identifier = [ident copy];
 		} else {
-			identifier = [NSStringFromSelector(selector) retain];
+			identifier = NSStringFromSelector(selector);
 		}
 		sel = selector;
-		target = [acttarget retain];
+		target = acttarget;
 
 		shortcuts = nil;
 		defshortcuts = [[NSMutableArray alloc] init];
@@ -220,23 +211,10 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 						  selector:[menuitem action]
 							target:[menuitem target]
 				   defaultShortcut:[CSKeyStroke keyFromMenuItem:menuitem]]) {
-		item = [menuitem retain];
+		item = menuitem;
 		[self updateMenuItem];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[title release];
-	[identifier release];
-	[target release];
-	[shortcuts release];
-	[defshortcuts release];
-	[item release];
-	[fullimage release];
-
-	[super dealloc];
 }
 
 - (BOOL)isMenuItem
@@ -268,8 +246,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 - (void)setShortcuts:(NSArray<CSKeyStroke *> *)shortcutarray
 {
-	[shortcuts autorelease];
-
 	NSString *key = [@"shortcuts." stringByAppendingString:identifier];
 	if (!shortcutarray || [shortcutarray isEqual:defshortcuts]) {
 		shortcuts = nil;
@@ -303,7 +279,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	}
 
 	if (dictionaries) {
-		[shortcuts autorelease];
 		shortcuts = [[CSKeyStroke keysFromDictionaries:dictionaries] mutableCopy];
 		[self updateMenuItem];
 		[self clearImage];
@@ -337,7 +312,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	if (item) {
 		[[item menu] update];
 		if ([item isEnabled]) {
-			NSString *keyequivalent = [[item keyEquivalent] retain];
+			NSString *keyequivalent = [item keyEquivalent];
 			NSEventModifierFlags modifiermask = [item keyEquivalentModifierMask];
 
 			item.keyEquivalent = @"\020";
@@ -356,7 +331,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 			BOOL res = [[item menu] performKeyEquivalent:keyevent];
 
-			[item setKeyEquivalent:[keyequivalent autorelease]];
+			[item setKeyEquivalent:keyequivalent];
 			[item setKeyEquivalentModifierMask:modifiermask];
 
 			return res;
@@ -385,7 +360,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 - (void)clearImage
 {
-	[fullimage release];
 	fullimage = nil;
 }
 
@@ -516,7 +490,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 + (CSKeyStroke *)keyForCharacter:(NSString *)character modifiers:(NSEventModifierFlags)modifiers
 {
-	return [[[CSKeyStroke alloc] initWithCharacter:character modifiers:modifiers] autorelease];
+	return [[CSKeyStroke alloc] initWithCharacter:character modifiers:modifiers];
 }
 
 + (CSKeyStroke *)keyForCharCode:(unichar)character modifiers:(NSEventModifierFlags)modifiers;
@@ -577,13 +551,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 		img = nil;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[chr release];
-	[img release];
-	[super dealloc];
 }
 
 - (NSDictionary *)dictionary
@@ -847,12 +814,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	return self;
 }
 
-- (void)dealloc
-{
-	[keyboardShortcuts release];
-	[super dealloc];
-}
-
 - (void)awakeFromNib
 {
 	[super awakeFromNib];
@@ -866,7 +827,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	[self setDoubleAction:@selector(addShortcut:)];
 
 	if (!keyboardShortcuts) {
-		keyboardShortcuts = [[CSKeyboardShortcuts defaultShortcuts] retain];
+		keyboardShortcuts = [CSKeyboardShortcuts defaultShortcuts];
 	}
 
 	[self registerForDraggedTypes:@[ @"CSKeyStroke" ]];
@@ -890,7 +851,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 			[image lockFocus];
 			[action drawAtPoint:NSZeroPoint selected:selected dropBefore:dropbefore dropSize:dropsize];
 			[image unlockFocus];
-			return [image autorelease];
+			return image;
 		} else if (row == [self selectedRow] && selected) {
 			if (![[action shortcuts] count]) {
 				return nil;
@@ -899,7 +860,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 			[image lockFocus];
 			[action drawAtPoint:NSZeroPoint selected:selected dropBefore:nil dropSize:NSZeroSize];
 			[image unlockFocus];
-			return [image autorelease];
+			return image;
 		} else {
 			return [action shortcutsImage];
 		}
@@ -968,7 +929,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 				NSMutableArray *newshortcuts = [[action shortcuts] mutableCopy];
 				[newshortcuts removeObject:clicked];
 				[action setShortcuts:newshortcuts];
-				[newshortcuts release];
 
 				NSImage *keyimage = [clicked image];
 				NSSize keysize = [keyimage size];
@@ -996,7 +956,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 					 pasteboard:pboard
 						 source:self
 					  slideBack:NO];
-				[dragimage release];
 
 				[NSCursor pop];
 			}
@@ -1119,8 +1078,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 
 - (void)setKeyboardShortcuts:(CSKeyboardShortcuts *)shortcuts
 {
-	[keyboardShortcuts autorelease];
-	keyboardShortcuts = [shortcuts retain];
+	keyboardShortcuts = shortcuts;
 
 	[self setDataSource:self];
 	[self reloadData];
@@ -1192,7 +1150,6 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	NSMutableArray *newshortcuts = [[action shortcuts] mutableCopy];
 	[newshortcuts removeObjectIdenticalTo:selected];
 	[action setShortcuts:newshortcuts];
-	[newshortcuts release];
 
 	selected = nil;
 
@@ -1286,8 +1243,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 	TISInputSourceRef layout;
 	const void *uchr = NULL;
 	layout = TISCopyCurrentKeyboardLayoutInputSource();
-	NSData *tmpData = (id)TISGetInputSourceProperty(layout, kTISPropertyUnicodeKeyLayoutData);
-	[[tmpData retain] autorelease];
+	NSData *tmpData = (__bridge id)TISGetInputSourceProperty(layout, kTISPropertyUnicodeKeyLayoutData);
 	uchr = [tmpData bytes];
 	CFRelease(layout);
 

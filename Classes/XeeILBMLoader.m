@@ -19,7 +19,12 @@
 
 + (NSArray *)fileTypes
 {
-	return [NSArray arrayWithObjects:@"iff", @"ilbm", @"lbm", NSFileTypeForHFSTypeCode('ILBM'), @"com.ea.iff-ilbm", nil]; //@"'PNG '",@"'PNGf'",nil];
+	static NSArray *fType;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		fType = @[@"iff", @"ilbm", @"lbm", NSFileTypeForHFSTypeCode('ILBM'), @"com.ea.iff-ilbm"];
+	});
+	return fType;
 }
 
 + (BOOL)canOpenFile:(NSString *)name firstBlock:(NSData *)block attributes:(NSDictionary *)attributes
@@ -52,17 +57,11 @@
 		free(image);
 	if (mask)
 		free(mask);
-
-	[comments release];
-	[ranges release];
-	[animationtimer release];
-
-	[super dealloc];
 }
 
 - (SEL)initLoader
 {
-	iff = [[XeeIFFHandle IFFHandleWithPath:[self filename] fileType:'ILBM'] retain];
+	iff = [XeeIFFHandle IFFHandleWithPath:[self filename] fileType:'ILBM'];
 	if (!iff) {
 		return NULL;
 	}
@@ -76,7 +75,6 @@
 
 - (void)deallocLoader
 {
-	[iff release];
 	iff = nil;
 }
 
@@ -187,7 +185,7 @@
 		case 'CRNG':
 		case 'DRNG':
 		case 'CCRT':
-			range = [[[XeeILBMRange alloc] initWithIFF:iff image:self] autorelease];
+			range = [[XeeILBMRange alloc] initWithIFF:iff image:self];
 			if (range) {
 				[ranges addObject:range];
 			}
@@ -544,8 +542,7 @@
 	}
 
 	[comments addObject:[XeePropertyItem itemWithLabel:label
-												 value:[[[NSString alloc] initWithData:commentdata encoding:NSISOLatin1StringEncoding]
-														   autorelease]]];
+												 value:[[NSString alloc] initWithData:commentdata encoding:NSISOLatin1StringEncoding]]];
 
 	[self triggerPropertyChangeAction];
 }
@@ -568,12 +565,11 @@
 
 	if (animating) {
 		if (!animationtimer) {
-			animationtimer = [[NSTimer scheduledTimerWithTimeInterval:1.0 / 60.0 target:self selector:@selector(animate:) userInfo:nil repeats:YES] retain];
+			animationtimer = [NSTimer scheduledTimerWithTimeInterval:1.0 / 60.0 target:self selector:@selector(animate:) userInfo:nil repeats:YES];
 		}
 	} else {
 		if (animationtimer) {
 			[animationtimer invalidate];
-			[animationtimer release];
 			animationtimer = nil;
 		}
 	}
@@ -693,8 +689,6 @@
 				}
 			} break;
 		}
-
-		[self release];
 	}
 	return nil;
 }
@@ -707,8 +701,6 @@
 	if (indexes) {
 		free(indexes);
 	}
-
-	[super dealloc];
 }
 
 - (BOOL)allocBuffers:(int)length

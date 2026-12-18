@@ -1,5 +1,7 @@
 #import "XeeCGImage.h"
 
+typedef struct CGAccessSession *CGAccessSessionRef;
+
 // Reverse-engineered API calls. Evil!
 
 CGAccessSessionRef CGAccessSessionCreate(CGDataProviderRef provider);
@@ -7,7 +9,10 @@ void *CGAccessSessionGetBytePointer(CGAccessSessionRef session);
 size_t CGAccessSessionGetBytes(CGAccessSessionRef session, void *buffer, size_t bytes);
 void CGAccessSessionRelease(CGAccessSessionRef session);
 
-@implementation XeeCGImage
+@implementation XeeCGImage {
+	CGImageRef imageref;
+	CGAccessSessionRef session;
+}
 
 - (id)init
 {
@@ -25,7 +30,6 @@ void CGAccessSessionRelease(CGAccessSessionRef session);
 		session = NULL;
 
 		if (![self setCGImage:cgimage]) {
-			[self release];
 			return nil;
 		}
 	}
@@ -37,8 +41,6 @@ void CGAccessSessionRelease(CGAccessSessionRef session);
 	if (session)
 		CGAccessSessionRelease(session);
 	CGImageRelease(imageref);
-
-	[super dealloc];
 }
 
 - (BOOL)setCGImage:(CGImageRef)cgimage

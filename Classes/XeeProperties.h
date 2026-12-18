@@ -21,9 +21,9 @@
 - (instancetype)init UNAVAILABLE_ATTRIBUTE;
 
 @property (readonly, copy) NSString *label;
-@property (readonly, retain) id value;
+@property (readonly, strong) id value;
 @property (readonly, copy) NSString *identifier;
-@property (readonly, retain) XeePropertyItem *heading;
+@property (readonly, strong) XeePropertyItem *heading;
 @property (readonly) int position;
 @property (readonly, getter=isSubSection) BOOL subSection;
 

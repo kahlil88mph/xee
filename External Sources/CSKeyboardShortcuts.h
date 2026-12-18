@@ -19,8 +19,7 @@ NS_ASSUME_NONNULL_BEGIN
 + (NSArray<CSAction *> *)parseMenu:(NSMenu *)menu
 						 namespace:(NSMutableSet<NSString *> *)aNamespace;
 
-@property (class, readonly, retain, nullable)
-	CSKeyboardShortcuts *defaultShortcuts;
+@property (class, readonly, strong, nullable) CSKeyboardShortcuts *defaultShortcuts;
 + (void)installWindowClass;
 
 - (instancetype)init;
@@ -155,7 +154,6 @@ NS_ASSUME_NONNULL_BEGIN
 	__unsafe_unretained CSKeyStroke *dropbefore;
 	NSSize dropsize;
 
-	CSKeyboardShortcuts *keyboardShortcuts;
 	IBOutlet NSTextField *infoTextField;
 	IBOutlet NSControl *addButton;
 	IBOutlet NSControl *removeButton;

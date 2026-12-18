@@ -9,23 +9,23 @@
 
 + (XeePropertyItem *)itemWithLabel:(NSString *)itemlabel value:(id)itemvalue
 {
-	return [[[self alloc] initWithLabel:itemlabel value:itemvalue identifier:nil heading:nil position:0] autorelease];
+	return [[self alloc] initWithLabel:itemlabel value:itemvalue identifier:nil heading:nil position:0];
 }
 
 + (XeePropertyItem *)itemWithLabel:(NSString *)itemlabel value:(id)itemvalue identifier:(NSString *)identifier
 {
-	return [[[self alloc] initWithLabel:itemlabel value:itemvalue identifier:identifier heading:nil position:0] autorelease];
+	return [[self alloc] initWithLabel:itemlabel value:itemvalue identifier:identifier heading:nil position:0];
 }
 
 + (XeePropertyItem *)itemWithLabel:(NSString *)itemlabel value:(id)itemvalue heading:(XeePropertyItem *)headingitem position:(int)position
 {
-	return [[[self alloc] initWithLabel:itemlabel value:itemvalue identifier:nil heading:headingitem position:position] autorelease];
+	return [[self alloc] initWithLabel:itemlabel value:itemvalue identifier:nil heading:headingitem position:position];
 }
 
 + (XeePropertyItem *)subSectionItemWithLabel:(NSString *)itemlabel identifier:(NSString *)identifier labelsAndValues:(id)first, ...
 {
-	NSMutableArray *array = [NSMutableArray array];
-	XeePropertyItem *item = [[[self alloc] initWithLabel:itemlabel value:array identifier:identifier heading:nil position:0] autorelease];
+	NSMutableArray *array = [[NSMutableArray alloc] init];
+	XeePropertyItem *item = [[self alloc] initWithLabel:itemlabel value:array identifier:identifier heading:nil position:0];
 
 	va_list va;
 	va_start(va, first);
@@ -57,7 +57,7 @@
 	NSMutableArray *items = [NSMutableArray arrayWithObject:heading];
 
 	for (NSInteger i = 1; i < count; i++) {
-		[items addObject:[self itemWithLabel:@"" value:[values objectAtIndex:i] heading:heading position:i]];
+		[items addObject:[self itemWithLabel:@"" value:[values objectAtIndex:i] heading:heading position:(int)i]];
 	}
 
 	return items;
@@ -102,27 +102,18 @@
 			if ([itemvalue isKindOfClass:[NSArray class]]) {
 				label = [itemlabel copy];
 			} else {
-				label = [[itemlabel stringByAppendingString:@":"] retain];
+				label = [itemlabel stringByAppendingString:@":"];
 			}
 		} else {
 			label = @"";
 		}
-		value = [itemvalue retain];
+		value = itemvalue;
 		ident = [identifier copy];
-
-		heading = [headingitem retain];
+		
+		heading = headingitem;
 		pos = position;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[label release];
-	[value release];
-	[ident release];
-	[heading release];
-	[super dealloc];
 }
 
 - (BOOL)isSubSection

@@ -9,7 +9,6 @@ static void XeeBuildYUVConversionTables(void);
 {
 	if (self = [super init]) {
 		if (![self allocWithWidth:pixelwidth height:pixelheight]) {
-			[self release];
 			return nil;
 		}
 	}

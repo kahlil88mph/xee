@@ -28,7 +28,7 @@
 		 bytesPerRow:(NSInteger)bytesperinputrow
 {
 	if (self = [super initWithHandle:fh]) {
-		pal = [palette retain];
+		pal = palette;
 		width = framewidth;
 		height = frameheight;
 		bitdepth = framedepth;
@@ -40,14 +40,13 @@
 - (void)dealloc
 {
 	free(buffer);
-	[pal release];
-	[super dealloc];
 }
 
 - (void)load
 {
-	if (!handle)
+	if (!handle) {
 		XeeImageLoaderDone(NO);
+	}
 	XeeImageLoaderHeaderDone();
 
 	if (![self allocWithType:[pal isTransparent] ? XeeBitmapTypeARGB8 : XeeBitmapTypeRGB8 width:width height:height])
@@ -87,7 +86,7 @@
 
 + (XeePalette *)palette
 {
-	return [[[self alloc] init] autorelease];
+	return [[self alloc] init];
 }
 
 - (id)init

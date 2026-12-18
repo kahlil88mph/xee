@@ -22,17 +22,11 @@ static void XeeBitmapImageReadPixel(uint8_t *row, NSInteger x, NSInteger pixelsi
 		colourmode = alphatype = modeflags = 0;
 
 		if (![self allocWithType:pixelgltype width:framewidth height:frameheight]) {
-			[self release];
 			return nil;
 		}
 	}
 
 	return self;
-}
-
-- (void)dealloc
-{
-	[super dealloc];
 }
 
 - (BOOL)setData:(uint8_t *)pixeldata freeData:(BOOL)willfree width:(NSInteger)pixelwidth height:(NSInteger)pixelheight

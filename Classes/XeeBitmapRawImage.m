@@ -12,7 +12,7 @@
 	if (self = [super initWithHandle:fh]) {
 		width = w;
 		height = h;
-		bytesperfilerow = bpr;
+		bytesperfilerow = (int)bpr;
 		zero = 255;
 		one = 0;
 		buffer = NULL;
@@ -23,7 +23,6 @@
 - (void)dealloc
 {
 	free(buffer);
-	[super dealloc];
 }
 
 - (void)setZeroPoint:(float)low onePoint:(float)high
@@ -34,8 +33,9 @@
 
 - (void)load
 {
-	if (!handle)
+	if (!handle) {
 		XeeImageLoaderDone(NO);
+	}
 	XeeImageLoaderHeaderDone();
 
 	if (![self allocWithType:XeeBitmapTypeLuma8 width:width height:height])

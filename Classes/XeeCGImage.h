@@ -1,11 +1,6 @@
 #include "XeeBitmapImage.h"
 
-typedef void *CGAccessSessionRef;
-
-@interface XeeCGImage : XeeBitmapImage {
-	CGImageRef imageref;
-	CGAccessSessionRef session;
-}
+@interface XeeCGImage : XeeBitmapImage
 
 - (instancetype)init;
 - (instancetype)initWithCGImage:(CGImageRef)cgimage;

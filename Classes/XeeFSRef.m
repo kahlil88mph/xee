@@ -4,19 +4,18 @@
 
 + (id)refForPath:(NSString *)path
 {
-	return [[[self alloc] initWithPath:path] autorelease];
+	return [[self alloc] initWithPath:path];
 }
 
 + (instancetype)refWithFileURL:(NSURL *)path
 {
-	return [[[self alloc] initWithFileURL:path] autorelease];
+	return [[self alloc] initWithFileURL:path];
 }
 
 - (id)initWithPath:(NSString *)path
 {
 	FSRef tmpRef;
 	if (FSPathMakeRef((const UInt8 *)[path fileSystemRepresentation], &tmpRef, NULL) != noErr) {
-		[self release];
 		return nil;
 	}
 
@@ -27,7 +26,6 @@
 {
 	FSRef tmpRef;
 	if (!CFURLGetFSRef((CFURLRef)path, &tmpRef)) {
-		[self release];
 		return nil;
 	}
 
@@ -52,7 +50,6 @@
 	if (iterator) {
 		FSCloseIterator(iterator);
 	}
-	[super dealloc];
 }
 
 - (FSRef *)FSRef
@@ -119,7 +116,7 @@
 	FSRef parent;
 	if (FSGetCatalogInfo(&ref, kFSCatInfoNone, NULL, NULL, NULL, &parent) != noErr)
 		return nil;
-	return [[[XeeFSRef alloc] initWithFSRef:&parent] autorelease];
+	return [[XeeFSRef alloc] initWithFSRef:&parent];
 }
 
 - (off_t)dataSize
@@ -272,7 +269,7 @@
 		return nil;
 	}
 
-	return [[[XeeFSRef alloc] initWithFSRef:&newref] autorelease];
+	return [[XeeFSRef alloc] initWithFSRef:&newref];
 }
 
 - (NSArray *)directoryContents
@@ -286,7 +283,7 @@
 		[array addObject:entry];
 	}
 
-	return array;
+	return [array copy];
 }
 
 - (BOOL)isEqual:(XeeFSRef *)other
@@ -321,7 +318,7 @@
 
 - (id)copyWithZone:(NSZone *)zone
 {
-	return [[XeeFSRef allocWithZone:zone] initWithFSRef:&ref];
+	return [[XeeFSRef alloc] initWithFSRef:&ref];
 }
 
 @end

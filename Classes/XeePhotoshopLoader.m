@@ -13,7 +13,12 @@
 
 + (NSArray *)fileTypes
 {
-	return [NSArray arrayWithObjects:@"psd", NSFileTypeForHFSTypeCode('8BPS'), nil];
+	static NSArray *fType;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		fType = [@[@"psd", NSFileTypeForHFSTypeCode('8BPS'), @"com.adobe.photoshop-image"] retain];
+	});
+	return fType;
 }
 
 + (BOOL)canOpenFile:(NSString *)name firstBlock:(NSData *)block attributes:(NSDictionary *)attributes
@@ -70,8 +75,8 @@
 
 	NSArray *metaprops = [parser propertyArrayWithPhotoshopFirst:YES];
 	BOOL hasmerged = [parser hasMergedImage];
-	int numcols = [parser numberOfIndexedColours];
-	int trans = [parser indexOfTransparentColour];
+	int numcols = (int)[parser numberOfIndexedColours];
+	int trans = (int)[parser indexOfTransparentColour];
 	if (trans >= 0)
 		[pal setTransparent:trans];
 
@@ -282,8 +287,8 @@
 			case XeePhotoshopGreyscaleMode:
 			case XeePhotoshopDuotoneMode:
 				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1 alpha:hasalpha]
-														   width:width
-														  height:height
+														   width:(int)width
+														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeGreyRawColourSpace
 														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (bitdepth == 32 ? XeeFloatingPointRawFlag : 0)]
@@ -292,8 +297,8 @@
 
 			case XeePhotoshopRGBMode:
 				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3 alpha:hasalpha]
-														   width:width
-														  height:height
+														   width:(int)width
+														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeRGBRawColourSpace
 														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (bitdepth == 32 ? XeeFloatingPointRawFlag : 0)]
@@ -302,8 +307,8 @@
 
 			case XeePhotoshopCMYKMode:
 				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:4 alpha:hasalpha]
-														   width:width
-														  height:height
+														   width:(int)width
+														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeCMYKRawColourSpace
 														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)]
@@ -317,8 +322,8 @@
 
 			case XeePhotoshopLabMode:
 				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3 alpha:hasalpha]
-														   width:width
-														  height:height
+														   width:(int)width
+														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeLabRawColourSpace
 														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)]
@@ -380,7 +385,7 @@
 
 	NSMutableArray *array = [NSMutableArray array];
 	off_t totalsize = 0;
-	int bpr = (bitdepth * width + 7) / 8;
+	int bpr = (int)((bitdepth * width + 7) / 8);
 
 	int compression = [handle readUInt16BE];
 	switch (compression) {
@@ -395,7 +400,7 @@
 		case 1:
 			for (int i = 0; i < numchannels; i++) {
 				XeePackbitsHandle *ph = [[[XeePackbitsHandle alloc] initWithHandle:[[handle copy] autorelease]
-																			  rows:height
+																			  rows:(int)height
 																	   bytesPerRow:bpr
 																		   channel:i
 																				of:channels
@@ -428,7 +433,7 @@
 
 - (id)initWithHandle:(CSHandle *)handle rows:(int)numrows bytesPerRow:(int)bpr channel:(int)channel of:(int)numchannels previousSize:(off_t)prevsize
 {
-	if (self = [super initWithParentHandle:handle]) {
+	if (self = [super initWithInputBufferForHandle:handle]) {
 		rows = numrows;
 		bytesperrow = bpr;
 
@@ -491,7 +496,7 @@
 
 - (id)initWithHandle:(CSHandle *)handle depth:(int)bitdepth columns:(int)columns
 {
-	if (self = [super initWithParentHandle:handle]) {
+	if (self = [super initWithInputBufferForHandle:handle]) {
 		depth = bitdepth;
 		cols = columns;
 	}

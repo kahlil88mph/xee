@@ -6,7 +6,12 @@
 
 + (NSArray *)fileTypes
 {
-	return @[ @"xbm", @"public.xbitmap-image" ];
+	static NSArray *fType;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		fType = [@[ @"xbm", @"public.xbitmap-image" ] retain];
+	});
+	return fType;
 }
 
 + (BOOL)canOpenFile:(NSString *)name firstBlock:(NSData *)block attributes:(NSDictionary *)attributes;
@@ -56,7 +61,7 @@
 
 	[self allocWithType:XeeBitmapTypeLuma8 width:width height:height];
 
-	int shortsperrow = (width + 15) / 16;
+	int shortsperrow = (int)((width + 15) / 16);
 	int intsperrow = shortsperrow * (shorts ? 1 : 2);
 	int pixelsperint = shorts ? 16 : 8;
 

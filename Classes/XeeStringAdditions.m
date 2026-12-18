@@ -6,14 +6,14 @@
 {
 	NSMutableString *str = [NSMutableString stringWithString:self];
 	[str replaceOccurrencesOfString:@":" withString:@"/" options:0 range:NSMakeRange(0, [self length])];
-	return [NSString stringWithString:str];
+	return [str copy];
 }
 
 - (NSString *)stringByMappingSlashToColon
 {
 	NSMutableString *str = [NSMutableString stringWithString:self];
 	[str replaceOccurrencesOfString:@"/" withString:@":" options:0 range:NSMakeRange(0, [self length])];
-	return [NSString stringWithString:str];
+	return [str copy];
 }
 
 @end

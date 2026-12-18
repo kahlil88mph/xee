@@ -6,12 +6,17 @@ int is_png_gray_palette(png_structp png, png_infop info);
 
 static void XeePNGReadData(png_structp png, png_bytep buf, png_size_t len)
 {
-	[(CSHandle *)png->io_ptr readBytes:len toBuffer:buf];
+	[(CSHandle *)png->io_ptr readBytes:(int)len toBuffer:buf];
 }
 
 + (NSArray *)fileTypes
 {
-	return @[ @"png", NSFileTypeForHFSTypeCode('PNG '), NSFileTypeForHFSTypeCode('PNGf'), (NSString *)kUTTypePNG ];
+	static NSArray *fType;
+	static dispatch_once_t onceToken;
+	dispatch_once(&onceToken, ^{
+		fType = [@[ @"png", NSFileTypeForHFSTypeCode('PNG '), NSFileTypeForHFSTypeCode('PNGf'), (NSString *)kUTTypePNG ] retain];
+	});
+	return fType;
 }
 
 + (BOOL)canOpenFile:(NSString *)name firstBlock:(NSData *)block attributes:(NSDictionary *)attributes;
