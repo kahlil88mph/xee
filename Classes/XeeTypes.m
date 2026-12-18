@@ -206,3 +206,58 @@ BOOL IsSmoothScrollEvent(NSEvent *event)
 	// Trackpads and Magic Mice report precise, pixel-based deltas; scroll wheels don't.
 	return [event type] == NSEventTypeScrollWheel && [event hasPreciseScrollingDeltas];
 }
+
+//
+// User defaults
+//
+
+NSColor *XeeColorForDefaultsKey(NSString *key)
+{
+	NSData *data = [[NSUserDefaults standardUserDefaults] dataForKey:key];
+	if (!data)
+		return nil;
+	return [NSKeyedUnarchiver unarchivedObjectOfClass:[NSColor class] fromData:data error:NULL];
+}
+
+void XeeMigrateColorDefaults(NSArray<NSString *> *keys)
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	for (NSString *key in keys) {
+		NSData *data = [defaults dataForKey:key];
+		if (!data || [NSKeyedUnarchiver unarchivedObjectOfClass:[NSColor class] fromData:data error:NULL])
+			continue;
+
+		id color = nil;
+		@try {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+			color = [NSUnarchiver unarchiveObjectWithData:data];
+#pragma clang diagnostic pop
+		} @catch (NSException *exception) {
+			color = nil;
+		}
+
+		if ([color isKindOfClass:[NSColor class]])
+			[defaults setObject:[NSKeyedArchiver archivedDataWithRootObject:color] forKey:key];
+		else
+			[defaults removeObjectForKey:key]; // unreadable: fall back to the default color
+	}
+}
+
+//
+// Nib loading
+//
+
+@implementation NSNib (XeeLoading)
+
+- (BOOL)instantiateRetainingTopLevelObjectsWithOwner:(id)owner
+{
+	NSArray *objects = nil;
+	if (![self instantiateWithOwner:owner topLevelObjects:&objects])
+		return NO;
+	for (id object in objects)
+		[object retain];
+	return YES;
+}
+
+@end

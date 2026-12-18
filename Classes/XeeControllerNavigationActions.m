@@ -1,6 +1,7 @@
 #import "XeeControllerNavigationActions.h"
 #import "XeeImageSource.h"
 #import "XeePrefKeys.h"
+#import "XeeTypes.h"
 
 #import <IOKit/pwr_mgt/IOPMLib.h>
 
@@ -111,7 +112,7 @@
 {
 	if (!delaypanel) {
 		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"SlideshowDelayPanel" bundle:nil] autorelease];
-		[nib instantiateNibWithOwner:self topLevelObjects:nil];
+		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
 	}
 
 	NSInteger delay = [[NSUserDefaults standardUserDefaults] integerForKey:XeeSlideshowCustomDelayKey];
@@ -123,7 +124,7 @@
 		[delaypanel makeKeyAndOrderFront:nil];
 		delaysheet = NO;
 	} else {
-		[NSApp beginSheet:delaypanel modalForWindow:window modalDelegate:nil didEndSelector:nil contextInfo:nil];
+		[window beginSheet:delaypanel completionHandler:nil];
 		delaysheet = YES;
 	}
 }
@@ -134,14 +135,14 @@
 	[[NSUserDefaults standardUserDefaults] setInteger:[delayfield intValue] forKey:XeeSlideshowDelayKey];
 
 	if (delaysheet)
-		[NSApp endSheet:delaypanel];
+		[window endSheet:delaypanel];
 	[delaypanel orderOut:nil];
 }
 
 - (IBAction)delayPanelCancel:(id)sender
 {
 	if (delaysheet)
-		[NSApp endSheet:delaypanel];
+		[window endSheet:delaypanel];
 	[delaypanel orderOut:nil];
 }
 

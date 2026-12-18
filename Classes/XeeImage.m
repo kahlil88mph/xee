@@ -420,12 +420,7 @@
 - (NSColor *)backgroundColor
 {
 	if (!back) {
-        NSData *tmpDat = [[NSUserDefaults standardUserDefaults] dataForKey:XeeDefaultImageBackgroundKey];
-        back = [[NSKeyedUnarchiver unarchivedObjectOfClass:[NSColor class] fromData:tmpDat error:NULL] retain];
-        if (!back) {
-            back = [[NSUnarchiver unarchiveObjectWithData:tmpDat] retain];
-
-        }
+		back = [XeeColorForDefaultsKey(XeeDefaultImageBackgroundKey) retain];
 	}
 
 	return back;

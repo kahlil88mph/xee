@@ -144,7 +144,7 @@ static GLuint make_resize_texture(void);
 		else
 			key = XeeWindowBackgroundKey;
 
-		NSColor *clear = [NSUnarchiver unarchiveObjectWithData:[[NSUserDefaults standardUserDefaults] dataForKey:key]];
+		NSColor *clear = XeeColorForDefaultsKey(key);
 		[clear glSetForClear];
 
 		glClear(GL_COLOR_BUFFER_BIT);

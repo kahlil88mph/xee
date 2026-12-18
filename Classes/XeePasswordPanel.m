@@ -8,12 +8,12 @@
 	[self makeFirstResponder:passwordfield];
 
 	if (window)
-		[NSApp beginSheet:self modalForWindow:window modalDelegate:nil didEndSelector:nil contextInfo:nil];
+		[window beginSheet:self completionHandler:nil];
 
 	NSInteger res = [NSApp runModalForWindow:self];
 
 	if (window)
-		[NSApp endSheet:self];
+		[window endSheet:self];
 	[self orderOut:nil];
 
 	if (res)

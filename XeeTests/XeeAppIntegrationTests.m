@@ -18,9 +18,12 @@
 #import "XeeDelegate.h"
 #import "XeeFileSource.h"
 #import "XeeImage.h"
+#import "XeePasswordPanel.h"
 #import "XeePrefKeys.h"
+#import "XeeRenamePanel.h"
 #import "XeeStringAdditions.h"
 #import "XeeTypes.h"
+#import "XeeControllerFileActions.h"
 
 @interface XeeController (XeeTestAccess)
 - (void)slideshowStep:(NSTimer *)timer;
@@ -68,8 +71,31 @@ static XeeController *ControllerShowingFile(NSString *name)
 	return nil;
 }
 
+static BOOL SameColor(NSColor *a, NSColor *b)
+{
+	NSColor *x = [a colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+	NSColor *y = [b colorUsingColorSpace:[NSColorSpace sRGBColorSpace]];
+	if (!x || !y)
+		return NO;
+	return fabs([x redComponent] - [y redComponent]) < 0.01 && fabs([x greenComponent] - [y greenComponent]) < 0.01 &&
+		   fabs([x blueComponent] - [y blueComponent]) < 0.01 && fabs([x alphaComponent] - [y alphaComponent]) < 0.01;
+}
+
+static void CollectColorWells(NSView *view, NSMutableArray *wells)
+{
+	if ([view isKindOfClass:[NSColorWell class]] && ![wells containsObject:view])
+		[wells addObject:view];
+	if ([view isKindOfClass:[NSTabView class]]) {
+		for (NSTabViewItem *item in [(NSTabView *)view tabViewItems])
+			CollectColorWells([item view], wells);
+	}
+	for (NSView *subview in [view subviews])
+		CollectColorWells(subview, wells);
+}
+
 @interface XeeAppIntegrationTests : XCTestCase {
 	NSString *folder;
+	BOOL passwordAnswered;
 }
 @end
 
@@ -220,6 +246,146 @@ static XeeController *ControllerShowingFile(NSString *name)
 	components.minute = 7;
 	NSDate *date = [[NSCalendar currentCalendar] dateFromComponents:components];
 	XCTAssertEqualObjects(XeeDescribeDate(date), @"2024-03-05 14:07");
+}
+
+- (void)testColorDefaultsAreKeyedArchives
+{
+	NSArray *keys = @[ XeeDefaultImageBackgroundKey, XeeWindowBackgroundKey, XeeFullScreenBackgroundKey ];
+	for (NSString *key in keys)
+		XCTAssertNotNil(XeeColorForDefaultsKey(key), @"%@", key);
+}
+
+- (void)testMigratesOldColorDefaults
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	NSString *key = XeeWindowBackgroundKey;
+	id saved = [[defaults persistentDomainForName:[[NSBundle mainBundle] bundleIdentifier]] objectForKey:key];
+
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+	NSColor *red = [NSColor colorWithCalibratedRed:1 green:0 blue:0 alpha:1]; // Xee 2.x color wells saved calibrated colors
+	[defaults setObject:[NSArchiver archivedDataWithRootObject:red] forKey:key];
+#pragma clang diagnostic pop
+	XCTAssertNil(XeeColorForDefaultsKey(key));
+	XeeMigrateColorDefaults(@[ key ]);
+	XCTAssertTrue(SameColor(XeeColorForDefaultsKey(key), red), @"migrated to %@", XeeColorForDefaultsKey(key));
+
+	[defaults setObject:[@"garbage" dataUsingEncoding:NSUTF8StringEncoding] forKey:key];
+	XeeMigrateColorDefaults(@[ key ]);
+	XCTAssertNotNil(XeeColorForDefaultsKey(key), @"unreadable data should fall back to the registered default");
+
+	if (saved)
+		[defaults setObject:saved forKey:key];
+	else
+		[defaults removeObjectForKey:key];
+}
+
+- (void)testPreferencesColorWellsShowSavedColors
+{
+	[maindelegate preferences:nil];
+	NSWindow *prefs = [maindelegate valueForKey:@"prefswindow"];
+	XCTAssertTrue([prefs isVisible]);
+
+	NSMutableArray *wells = [NSMutableArray array];
+	CollectColorWells([prefs contentView], wells);
+	XCTAssertEqual([wells count], 3);
+
+	for (NSColorWell *well in wells) {
+		NSString *keypath = [[well infoForBinding:NSValueBinding] objectForKey:NSObservedKeyPathKey];
+		NSString *key = [keypath substringFromIndex:[@"values." length]];
+		NSColor *stored = XeeColorForDefaultsKey(key);
+		XCTAssertNotNil(stored, @"%@", key);
+		XCTAssertTrue(SameColor([well color], stored), @"%@ shows %@, defaults hold %@", key, [well color], stored);
+	}
+	[prefs orderOut:nil];
+}
+
+- (void)testSlideshowDelaySheet
+{
+	XeeController *controller = [self openTestImages];
+	if (!controller)
+		return;
+
+	[controller setCustomSlideshowDelay:nil];
+	XCTAssertTrue(WaitFor(5, ^{ return (BOOL)([[controller window] attachedSheet] != nil); }));
+	[controller delayPanelCancel:nil];
+	XCTAssertTrue(WaitFor(5, ^{ return (BOOL)([[controller window] attachedSheet] == nil); }));
+
+	// A second round reuses the panel loaded from the nib the first time.
+	[controller setCustomSlideshowDelay:nil];
+	XCTAssertTrue(WaitFor(5, ^{ return (BOOL)([[controller window] attachedSheet] != nil); }));
+	[controller delayPanelCancel:nil];
+	XCTAssertTrue(WaitFor(5, ^{ return (BOOL)([[controller window] attachedSheet] == nil); }));
+
+	[self closeController:controller];
+}
+
+- (void)testRenameSheet
+{
+	XeeController *controller = [self openTestImages];
+	if (!controller)
+		return;
+
+	[controller renameFileFromMenu:nil];
+	__block XeeRenamePanel *panel = nil;
+	XCTAssertTrue(WaitFor(5, ^{
+		panel = (XeeRenamePanel *)[[controller window] attachedSheet];
+		return [panel isKindOfClass:[XeeRenamePanel class]];
+	}));
+	[[panel valueForKey:@"namefield"] setStringValue:@"renamed.png"];
+	[panel renameClick:nil];
+
+	NSString *renamed = [folder stringByAppendingPathComponent:@"renamed.png"];
+	XCTAssertTrue(WaitFor(5, ^{ return [[NSFileManager defaultManager] fileExistsAtPath:renamed]; }));
+	XCTAssertTrue(WaitFor(5, ^{ return (BOOL)([[controller window] attachedSheet] == nil); }));
+	[self closeController:controller];
+}
+
+- (void)answerPasswordPanel:(NSTimer *)timer
+{
+	for (NSWindow *window in [NSApp windows]) {
+		if ([window isKindOfClass:[XeePasswordPanel class]] && [window isVisible]) {
+			[[window valueForKey:@"passwordfield"] setStringValue:@"secret"];
+			[(XeePasswordPanel *)window openClick:nil];
+			passwordAnswered = YES;
+			[timer invalidate];
+			return;
+		}
+	}
+}
+
+- (void)testPasswordPanelOpensEncryptedArchive
+{
+	NSString *png = [folder stringByAppendingPathComponent:@"inside.png"];
+	[TestImageData(kUTTypePNG, 50, 20) writeToFile:png atomically:YES];
+	NSString *zip = [folder stringByAppendingPathComponent:@"locked.zip"];
+	NSTask *task = [NSTask launchedTaskWithLaunchPath:@"/usr/bin/zip" arguments:@[ @"-q", @"-j", @"-P", @"secret", zip, png ]];
+	[task waitUntilExit];
+	XCTAssertEqual([task terminationStatus], 0);
+	[[NSFileManager defaultManager] removeItemAtPath:png error:NULL];
+
+	passwordAnswered = NO;
+	NSTimer *timer = [NSTimer timerWithTimeInterval:0.2 target:self selector:@selector(answerPasswordPanel:) userInfo:nil repeats:YES];
+	[[NSRunLoop currentRunLoop] addTimer:timer forMode:NSRunLoopCommonModes];
+	[[NSRunLoop currentRunLoop] addTimer:timer forMode:NSModalPanelRunLoopMode];
+
+	XCTAssertTrue([(id)[NSApp delegate] application:NSApp openFile:zip]);
+	__block XeeController *controller = nil;
+	BOOL loaded = WaitFor(15, ^{
+		for (NSWindow *window in [NSApp windows]) {
+			XeeController *candidate = (XeeController *)[window delegate];
+			if ([candidate isKindOfClass:[XeeController class]] && [window isVisible] && [candidate image] &&
+				![[candidate image] needsLoading] && [[candidate image] width] == 50)
+				controller = candidate;
+		}
+		return (BOOL)(controller != nil);
+	});
+	[timer invalidate];
+
+	XCTAssertTrue(passwordAnswered, @"the password panel never appeared");
+	XCTAssertTrue(loaded, @"the encrypted image didn't load");
+	if (controller)
+		[self closeController:controller];
 }
 
 @end

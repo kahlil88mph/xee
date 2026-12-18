@@ -635,7 +635,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 {
 	if (!prefswindow) {
 		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil] autorelease];
-		[nib instantiateNibWithOwner:self topLevelObjects:nil];
+		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
 	}
 	[prefswindow makeKeyAndOrderFront:nil];
 }
@@ -653,7 +653,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 {
 	if (!properties) {
 		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PropertyPanel" bundle:nil] autorelease];
-		[nib instantiateNibWithOwner:self topLevelObjects:nil];
+		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
 	}
 	[properties toggleVisibility];
 }
@@ -662,7 +662,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 {
 	if (!prefswindow) {
 		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil] autorelease];
-		[nib instantiateNibWithOwner:self topLevelObjects:nil];
+		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
 	}
 	[prefstabs selectTabViewItemAtIndex:1];
 	[prefswindow makeKeyAndOrderFront:self];
@@ -784,7 +784,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 			browsernib = [[NSNib alloc] initWithNibNamed:@"BrowserWindow" bundle:nil];
 
 		windowcontroller = nil;
-		[browsernib instantiateNibWithOwner:self topLevelObjects:nil];
+		[browsernib instantiateRetainingTopLevelObjectsWithOwner:self];
 		controller = windowcontroller;
 
 		if (directory)

@@ -85,7 +85,7 @@
 
 	if (window) {
 		sheet = YES;
-		[NSApp beginSheet:self modalForWindow:window modalDelegate:nil didEndSelector:nil contextInfo:nil];
+		[window beginSheet:self completionHandler:nil];
 	} else {
 		sheet = NO;
 		[self makeKeyAndOrderFront:nil];
@@ -124,7 +124,7 @@
 - (void)endWithReturnCode:(int)res path:(NSString *)destination
 {
 	if (sheet)
-		[NSApp endSheet:self];
+		[[self sheetParent] endSheet:self];
 	[self orderOut:nil];
 
 	[icon setImage:nil];

@@ -279,3 +279,23 @@ NSString *XeeHexDump(const uint8_t *data, NSInteger length, NSInteger maxlen);
 //
 
 BOOL IsSmoothScrollEvent(NSEvent *event);
+
+//
+// User defaults
+//
+
+// Colors in the user defaults are keyed archives of NSColor.
+NSColor *XeeColorForDefaultsKey(NSString *key);
+// Rewrites colors saved by older versions (non-keyed archives) as keyed archives.
+void XeeMigrateColorDefaults(NSArray<NSString *> *keys);
+
+//
+// Nib loading
+//
+
+@interface NSNib (XeeLoading)
+// Like the old -instantiateNibWithOwner:topLevelObjects:nil, which this replaces:
+// the caller owns one retain on each top-level object, which keeps windows whose
+// outlets don't retain them alive.
+- (BOOL)instantiateRetainingTopLevelObjectsWithOwner:(id)owner;
+@end

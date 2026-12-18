@@ -921,7 +921,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 			if (newevent && [newevent type] == NSEventTypeLeftMouseDragged) {
 				NSPasteboard *pboard = [NSPasteboard pasteboardWithName:NSPasteboardNameDrag];
 				[pboard declareTypes:@[ @"CSKeyStroke" ] owner:self];
-				[pboard setData:[NSArchiver archivedDataWithRootObject:[clicked dictionary]] forType:@"CSKeyStroke"];
+				[pboard setPropertyList:[clicked dictionary] forType:@"CSKeyStroke"];
 
 				NSPoint newpoint = [self convertPoint:[newevent locationInWindow] fromView:nil];
 				NSPoint imgpoint = [action findLocationOfKey:clicked offset:cellframe.origin];
@@ -1025,7 +1025,7 @@ static CSKeyboardShortcuts *defaultshortcuts = nil;
 {
 	NSPasteboard *pboard = [sender draggingPasteboard];
 	if (dropaction && [[pboard types] containsObject:@"CSKeyStroke"]) {
-		CSKeyStroke *stroke = [CSKeyStroke keyFromDictionary:[NSUnarchiver unarchiveObjectWithData:[pboard dataForType:@"CSKeyStroke"]]];
+		CSKeyStroke *stroke = [CSKeyStroke keyFromDictionary:[pboard propertyListForType:@"CSKeyStroke"]];
 		NSMutableArray *newshortcuts = [NSMutableArray arrayWithArray:[dropaction shortcuts]];
 
 		if (dropbefore) {

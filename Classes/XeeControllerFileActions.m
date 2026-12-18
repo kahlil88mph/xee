@@ -33,7 +33,7 @@
 
 	if (!renamepanel) {
 		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"RenamePanel" bundle:nil] autorelease];
-		[nib instantiateNibWithOwner:self topLevelObjects:nil];
+		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
 	}
 
 	[source setActionsBlocked:YES];
@@ -408,7 +408,7 @@
 	if (destinfo) {
 		if (!collisionpanel) {
 			NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"CollisionPanel" bundle:nil] autorelease];
-			[nib instantiateNibWithOwner:self topLevelObjects:nil];
+			[nib instantiateRetainingTopLevelObjectsWithOwner:self];
 		}
 
 		[source setActionsBlocked:YES];

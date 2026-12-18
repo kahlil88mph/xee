@@ -333,7 +333,7 @@ static NSMutableArray *controllers = nil;
 {
 	if (!passwordpanel) {
 		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PasswordPanel" bundle:nil] autorelease];
-		[nib instantiateNibWithOwner:self topLevelObjects:nil];
+		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
 	}
 
 	//[source setActionsBlocked:YES];

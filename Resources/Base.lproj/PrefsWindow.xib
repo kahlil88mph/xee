@@ -128,7 +128,7 @@
                                             <connections>
                                                 <binding destination="266" name="value" keyPath="values.defaultImageBackground" id="739">
                                                     <dictionary key="options">
-                                                        <string key="NSValueTransformerName">NSUnarchiveFromData</string>
+                                                        <string key="NSValueTransformerName">NSKeyedUnarchiveFromData</string>
                                                     </dictionary>
                                                 </binding>
                                             </connections>
@@ -140,7 +140,7 @@
                                             <connections>
                                                 <binding destination="266" name="value" keyPath="values.windowBackground" id="740">
                                                     <dictionary key="options">
-                                                        <string key="NSValueTransformerName">NSUnarchiveFromData</string>
+                                                        <string key="NSValueTransformerName">NSKeyedUnarchiveFromData</string>
                                                     </dictionary>
                                                 </binding>
                                             </connections>
@@ -179,7 +179,7 @@
                                             <connections>
                                                 <binding destination="266" name="value" keyPath="values.fullScreenBackground" id="745">
                                                     <dictionary key="options">
-                                                        <string key="NSValueTransformerName">NSUnarchiveFromData</string>
+                                                        <string key="NSValueTransformerName">NSKeyedUnarchiveFromData</string>
                                                     </dictionary>
                                                 </binding>
                                             </connections>
