@@ -472,18 +472,19 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	if (!filename)
 		return;
 
-	NSArray *apps = (NSArray *)CFBridgingRelease(LSCopyApplicationURLsForURL((__bridge CFURLRef)[NSURL fileURLWithPath:filename], kLSRolesEditor));
+	[self addApplicationsToOpenMenu:menu forFile:filename];
+}
+
+- (void)addApplicationsToOpenMenu:(NSMenu *)menu forFile:(NSString *)filename
+{
 	NSMenu *defmenu = [[NSMenu alloc] init];
 	NSString *defeditor = [self defaultEditor];
 
-	NSEnumerator *enumerator = [apps objectEnumerator];
-	//	NSEnumerator *enumerator=[[apps sortedArrayUsingFunction:XeeAppCompare context:nil] objectEnumerator];
-	NSURL *appurl;
-
-	while (appurl = [enumerator nextObject]) {
+	for (NSURL *appurl in [XeeDelegate applicationsForOpeningFile:filename]) {
 		NSString *app = [appurl path];
-		NSString *name = [[app lastPathComponent] stringByDeletingPathExtension];
+		NSString *name = [XeeDelegate displayNameOfApplication:app];
 		NSImage *image = [[NSWorkspace sharedWorkspace] iconForFile:app];
+		[image setSize:NSMakeSize(16, 16)];
 
 		if (![app isEqual:defeditor]) {
 			NSMenuItem *mainitem = [[NSMenuItem alloc] initWithTitle:name action:@selector(launchAppFromMenu:) keyEquivalent:@""];
@@ -502,6 +503,10 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 
 	[menu addItem:[NSMenuItem separatorItem]];
 
+	[menu addItem:[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Other...", @"Open With menu item that asks for an application")
+											 action:@selector(openWithOtherApplication:)
+									  keyEquivalent:@""]];
+
 	NSMenuItem *defmenuitem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Set Default Editor", @"Title of the default editor submenu")
 														  action:NULL
 												   keyEquivalent:@""];
@@ -509,6 +514,35 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	[defmenuitem setSubmenu:defmenu];
 	[defmenuitem setAction:@selector(dummy:)];
 	[menu addItem:defmenuitem];
+}
+
+// Every application that can view or edit the file, once each (the first copy Launch
+// Services prefers), by name, leaving out Xee itself.
++ (NSArray<NSURL *> *)applicationsForOpeningFile:(NSString *)filename
+{
+	NSArray *apps = (NSArray *)CFBridgingRelease(LSCopyApplicationURLsForURL((__bridge CFURLRef)[NSURL fileURLWithPath:filename], kLSRolesViewer | kLSRolesEditor));
+	NSString *me = [[NSBundle mainBundle] bundleIdentifier];
+	NSMutableSet *seen = [NSMutableSet set];
+	NSMutableArray *result = [NSMutableArray array];
+	for (NSURL *app in apps) {
+		NSString *identifier = [[NSBundle bundleWithURL:app] bundleIdentifier] ?: [app path];
+		if ([identifier isEqual:me] || [seen containsObject:identifier])
+			continue;
+		[seen addObject:identifier];
+		[result addObject:app];
+	}
+	[result sortUsingComparator:^NSComparisonResult(NSURL *a, NSURL *b) {
+		return [[self displayNameOfApplication:[a path]] localizedStandardCompare:[self displayNameOfApplication:[b path]]];
+	}];
+	return result;
+}
+
++ (NSString *)displayNameOfApplication:(NSString *)app
+{
+	NSString *name = [[NSFileManager defaultManager] displayNameAtPath:app];
+	if ([[[name pathExtension] lowercaseString] isEqual:@"app"])
+		name = [name stringByDeletingPathExtension];
+	return name;
 }
 
 - (void)dummy:(id)sender

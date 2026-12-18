@@ -33,7 +33,8 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 
 	NSDictionary *toolbaritems;
 	NSArray *toolbaridentifiers;
-	NSUndoManager *undo;
+	NSUndoManager *undo;	  // image edits, forgotten when the image changes
+	NSUndoManager *fileundo; // file operations, kept while browsing
 
 	BOOL infullscreen, statusbarhiddenbeforefullscreen, thumbnailsshownbeforefullscreen;
 	XeeThumbnailStrip *thumbstrip;

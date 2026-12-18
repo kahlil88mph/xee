@@ -320,7 +320,14 @@
 		[NSException raise:@"XeeListEntryException" format:@"Attempted to access image without using retainImage for file %@", self];
 	}
 	if (!savedimage) {
-		savedimage = [self produceImage];
+		// Also runs on the loader thread, where an exception from a format's
+		// initializer (a truncated or vanished file) would end the app.
+		@try {
+			savedimage = [self produceImage];
+		}
+		@catch (id e) {
+			NSLog(@"Couldn't open %@: %@", [self descriptiveName], e);
+		}
 	}
 	return savedimage;
 }

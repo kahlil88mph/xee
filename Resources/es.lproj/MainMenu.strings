@@ -120,10 +120,10 @@
 "294.title" = "Borrar Archivo";
 
 /* Class = "NSMenuItem"; title = "Abrir en Editor"; ObjectID = "340"; */
-"340.title" = "Abrir en Editor";
+"340.title" = "Abrir con";
 
 /* Class = "NSMenu"; title = "Abrir en Editor"; ObjectID = "341"; */
-"341.title" = "Abrir en Editor";
+"341.title" = "Abrir con";
 
 /* Class = "NSMenuItem"; title = "Mostrar en el Finder"; ObjectID = "367"; */
 "367.title" = "Mostrar en el Finder";

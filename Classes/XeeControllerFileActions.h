@@ -52,5 +52,6 @@
 
 - (IBAction)launchAppFromMenu:(id)sender;
 - (IBAction)launchDefaultEditor:(id)sender;
+- (IBAction)openWithOtherApplication:(id)sender;
 
 @end

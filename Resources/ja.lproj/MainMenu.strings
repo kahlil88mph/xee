@@ -120,10 +120,10 @@
 "294.title" = "ファイルを削除";
 
 /* Class = "NSMenuItem"; title = "エディタで開く"; ObjectID = "340"; */
-"340.title" = "エディタで開く";
+"340.title" = "このアプリケーションで開く";
 
 /* Class = "NSMenu"; title = "エディタで開く"; ObjectID = "341"; */
-"341.title" = "エディタで開く";
+"341.title" = "このアプリケーションで開く";
 
 /* Class = "NSMenuItem"; title = "Finder で開く"; ObjectID = "367"; */
 "367.title" = "Finder で開く";

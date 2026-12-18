@@ -694,7 +694,15 @@ NSMutableArray *imageclasses = nil;
 	if (!attrs)
 		return nil;
 
-	CSFileHandle *fh = [CSFileHandle fileHandleForReadingAtPath:filename];
+	// The file can go between the check above and here (moved or trashed while an
+	// image next to it is shown), and opening it then throws.
+	CSFileHandle *fh = nil;
+	@try {
+		fh = [CSFileHandle fileHandleForReadingAtPath:filename];
+	}
+	@catch (id e) {
+		return nil;
+	}
 	if (!fh)
 		return nil;
 

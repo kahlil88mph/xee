@@ -53,6 +53,7 @@ static NSMutableArray *controllers = nil;
 		toolbaritems = nil;
 		toolbaridentifiers = nil;
 		undo = [[NSUndoManager alloc] init];
+		fileundo = [[NSUndoManager alloc] init];
 
 		infullscreen = NO;
 
@@ -193,7 +194,14 @@ static NSMutableArray *controllers = nil;
 
 - (NSUndoManager *)windowWillReturnUndoManager:(NSNotification *)notification
 {
-	return undo;
+	// Image edits only last while their image is shown, so they are always the more recent.
+	if ([undo canUndo])
+		return undo;
+	if ([fileundo canUndo])
+		return fileundo;
+	if ([undo canRedo])
+		return undo;
+	return fileundo;
 }
 
 - (void)setStatusBarHiddenNotification:(NSNotification *)notification
@@ -533,6 +541,7 @@ static NSMutableArray *controllers = nil;
 
 	source = newsource;
 	[source setDelegate:self];
+	[source setFileUndoManager:fileundo];
 	[thumbstrip setImageSource:source];
 	[source start];
 	//[source pickCurrentImage];
@@ -1291,7 +1300,7 @@ static NSMutableArray *controllers = nil;
 		return [source canMoveCurrentImage];
 	else if (action == @selector(copyFile:))
 		return [source canCopyCurrentImage];
-	else if (action == @selector(launchAppFromMenu:))
+	else if (action == @selector(launchAppFromMenu:) || action == @selector(openWithOtherApplication:))
 		return currimage && [currimage filename];
 	else if (action == @selector(launchDefaultEditor:))
 		return currimage && [currimage filename] && [maindelegate defaultEditor];

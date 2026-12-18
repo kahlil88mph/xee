@@ -120,10 +120,10 @@
 "294.title" = "Удалить файл";
 
 /* Class = "NSMenuItem"; title = "Открыть в редакторе"; ObjectID = "340"; */
-"340.title" = "Открыть в редакторе";
+"340.title" = "Открыть в программе";
 
 /* Class = "NSMenu"; title = "Открыть в редакторе"; ObjectID = "341"; */
-"341.title" = "Открыть в редакторе";
+"341.title" = "Открыть в программе";
 
 /* Class = "NSMenuItem"; title = "Показать в Finder"; ObjectID = "367"; */
 "367.title" = "Показать в Finder";

@@ -414,6 +414,28 @@
 	[self displayPossibleError:[source openCurrentImageInApp:app]];
 }
 
+- (IBAction)openWithOtherApplication:(id)sender
+{
+	if (![self validateAction:_cmd]) {
+		NSBeep();
+		return;
+	}
+
+	NSOpenPanel *panel = [NSOpenPanel openPanel];
+	[panel setAllowedFileTypes:@[ (NSString *)kUTTypeApplicationBundle ]];
+	[panel setDirectoryURL:[NSURL fileURLWithPath:@"/Applications" isDirectory:YES]];
+	[panel setPrompt:NSLocalizedString(@"Open", @"Button that opens the image in the chosen application")];
+	[panel setMessage:[NSString stringWithFormat:NSLocalizedString(@"Choose an application to open \"%@\".", @"Message of the panel choosing an application to open an image"),
+																	 [source descriptiveNameOfCurrentImage]]];
+	[source setActionsBlocked:YES];
+	[panel beginSheetModalForWindow:window
+				  completionHandler:^(NSModalResponse result) {
+					  [self->source setActionsBlocked:NO];
+					  if (result == NSModalResponseOK)
+						  [self displayPossibleError:[self->source openCurrentImageInApp:[[panel URL] path]]];
+				  }];
+}
+
 - (IBAction)launchDefaultEditor:(id)sender
 {
 	if (![self validateAction:_cmd]) {

@@ -68,6 +68,10 @@ NSString *XeeErrorDomain = @"XeeErrorDomain";
 	return nil;
 }
 
+- (void)showImageAtPath:(NSString *)path
+{
+}
+
 - (BOOL)imageFilesNeedExtracting
 {
 	return NO;

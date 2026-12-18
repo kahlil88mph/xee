@@ -237,14 +237,17 @@
 			[self sortFiles];
 	}
 
+	BOOL stillhere = [ref isValid] && [[ref parent] isEqual:dirref];
+
 	if (flags & NOTE_RENAME) {
-		if ([ref isValid] && [[ref parent] isEqual:dirref])
+		if (stillhere)
 			[self scheduleImageRename];
 		else
 			[self removeCurrentEntryAndUpdate];
 	}
 
-	if (flags & NOTE_DELETE)
+	// Changing only the case of a name also reports a delete, though the file is still here.
+	if ((flags & NOTE_DELETE) && !(flags & NOTE_RENAME && stillhere))
 		[self removeCurrentEntryAndUpdate];
 }
 
@@ -319,6 +322,19 @@
 	}
 
 	scheduledimagerename = scheduledimagerefresh = scheduleddirrefresh = NO;
+}
+
+- (void)showImageAtPath:(NSString *)path
+{
+	if (exiting)
+		return;
+	// The file is back but the folder change may not have been seen yet.
+	if ([[path stringByDeletingLastPathComponent] isEqual:[dirref path]]) {
+		[self startListUpdates];
+		[self readDirectory];
+		[self endListUpdates];
+	}
+	[super showImageAtPath:path];
 }
 
 - (void)removeCurrentEntryAndUpdate

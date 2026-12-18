@@ -1,6 +1,7 @@
 #import "XeeFileSource.h"
 #import "XeeImage.h"
 #import "XeeStringAdditions.h"
+#import "XeeFileOperations.h"
 
 static NSString *findCoreAudioSoundNamed(NSString *name)
 {
@@ -122,7 +123,7 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	if ([currpath isEqual:newpath])
 		return YES;
 
-	if ([[NSFileManager defaultManager] fileExistsAtPath:newpath]) {
+	if ([[NSFileManager defaultManager] fileExistsAtPath:newpath] && ![XeeFileOperations path:currpath isSameFileAsPath:newpath]) {
 		if (error) {
 			*error = [NSError errorWithDomain:XeeErrorDomain
 										 code:XeeFileExistsError
@@ -139,7 +140,12 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	}
 
 	NSError *theError;
-	if (![[NSFileManager defaultManager] moveItemAtPath:currpath toPath:newpath error:&theError]) {
+	if (![XeeFileOperations movePath:currpath
+							  toPath:newpath
+						  actionName:NSLocalizedString(@"Rename", @"Name of the rename action in the undo list")
+								undo:[self fileUndoManager]
+							restored:[self restoredBlock]
+							   error:&theError]) {
 		if (error) {
 			*error = [NSError errorWithDomain:XeeErrorDomain
 										 code:XeeRenameError
@@ -172,7 +178,7 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	if ([ref isRemote]) {
 		res = [[NSFileManager defaultManager] removeItemAtURL:urlPath error:&inErr];
 	} else {
-		res = [[NSFileManager defaultManager] trashItemAtURL:urlPath resultingItemURL:NULL error:&inErr];
+		res = [XeeFileOperations trashPath:[urlPath path] undo:[self fileUndoManager] restored:[self restoredBlock] error:&inErr];
 	}
 
 	if (!res) {
@@ -203,10 +209,7 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	NSString *currpath = [(XeeFileEntry *)currentry path];
 	NSError *inErr = nil;
 
-	if ([[NSFileManager defaultManager] fileExistsAtPath:destination])
-		[[NSFileManager defaultManager] removeItemAtPath:destination error:NULL];
-
-	if (![[NSFileManager defaultManager] copyItemAtPath:currpath toPath:destination error:&inErr]) {
+	if (![XeeFileOperations copyPath:currpath toPath:destination undo:[self fileUndoManager] error:&inErr]) {
 		if (error) {
 			*error = [NSError errorWithDomain:XeeErrorDomain
 										 code:XeeCopyError
@@ -234,10 +237,12 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	NSString *currpath = [(XeeFileEntry *)currentry path];
 	NSError *inErr = nil;
 
-	if ([[NSFileManager defaultManager] fileExistsAtPath:destination])
-		[[NSFileManager defaultManager] removeItemAtPath:destination error:NULL];
-
-	if (![[NSFileManager defaultManager] moveItemAtPath:currpath toPath:destination error:&inErr]) {
+	if (![XeeFileOperations movePath:currpath
+							  toPath:destination
+						  actionName:NSLocalizedString(@"Move", @"Name of the move file action in the undo list")
+								undo:[self fileUndoManager]
+							restored:[self restoredBlock]
+							   error:&inErr]) {
 		if (error) {
 			*error = [NSError errorWithDomain:XeeErrorDomain
 										 code:XeeMoveError
@@ -269,7 +274,7 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	//- (nullable NSRunningApplication *)openURLs:(NSArray<NSURL *> *)urls withApplicationAtURL:(NSURL *)applicationURL options:(NSWorkspaceLaunchOptions)options configuration:(NSDictionary<NSString *, id> *)configuration error:(NSError **)error NS_AVAILABLE_MAC(10_10);
 
 	if ([NSWorkspace instancesRespondToSelector:@selector(openURLs:withApplicationAtURL:options:configuration:error:)]) {
-		NSString *appPath = [[NSWorkspace sharedWorkspace] fullPathForApplication:app];
+		NSString *appPath = [app isAbsolutePath] ? app : [[NSWorkspace sharedWorkspace] fullPathForApplication:app];
 		if (!appPath) {
 			if (error) {
 				*error = [NSError errorWithDomain:NSCocoaErrorDomain
@@ -334,6 +339,30 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 		return outErr;
 	}
 	return nil;
+}
+
+- (XeeFileRestoredBlock)restoredBlock
+{
+	__weak XeeFileSource *weakself = self;
+	return ^(NSString *path) {
+		[weakself showImageAtPath:path];
+	};
+}
+
+- (void)showImageAtPath:(NSString *)path
+{
+	NSInteger index = NSNotFound, i = 0;
+	[listlock lock];
+	for (XeeFileEntry *entry in entries) {
+		if ([[entry path] isEqual:path]) {
+			index = i;
+			break;
+		}
+		i++;
+	}
+	[listlock unlock];
+	if (index != NSNotFound)
+		[self pickImageAtIndex:index];
 }
 
 - (void)playSound:(NSString *)filename

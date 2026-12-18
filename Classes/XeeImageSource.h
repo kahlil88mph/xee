@@ -50,6 +50,8 @@ extern NSString *XeeErrorDomain;
 
 @property (weak) id<XeeImageSourceDelegate> delegate;
 @property (strong) NSImage *icon;
+// Where file operations put what they did, so it can be undone. Usually the window's.
+@property (weak) NSUndoManager *fileUndoManager;
 
 - (NSInteger)numberOfImages;
 - (NSInteger)indexOfCurrentImage;
@@ -79,6 +81,8 @@ extern NSString *XeeErrorDomain;
 - (NSString *)pathOfImageAtIndex:(NSInteger)index; // nil if there is no file to read
 // Whether pathOfImageAtIndex: names files that only exist once extracted (archives).
 - (BOOL)imageFilesNeedExtracting;
+// Shows the image at path if it is in the list (as after undoing a move); else does nothing.
+- (void)showImageAtPath:(NSString *)path;
 // Makes the file at a path from pathOfImageAtIndex: exist. Any thread; may be slow.
 - (BOOL)extractImageFileAtPath:(NSString *)path;
 
