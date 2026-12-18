@@ -9,6 +9,7 @@
 	NSMutableArray *destinations;
 	NSInteger droprow, dropnum;
 	BOOL movemode, surpressshortcut;
+	NSColor *normaltextcolor;
 
 	IBOutlet __weak XeeController *controller; // owns this panel
 }
@@ -31,6 +32,8 @@
 - (IBAction)openInXee:(id)sender;
 - (IBAction)openInFinder:(id)sender;
 - (IBAction)removeFromList:(id)sender;
+- (IBAction)addFolders:(id)sender;
+- (void)addFolders:(NSArray<NSString *> *)paths afterRow:(NSInteger)row;
 
 - (NSInteger)indexForRow:(NSInteger)row;
 - (NSString *)pathForRow:(NSInteger)row;
@@ -43,6 +46,10 @@
 + (NSInteger)findDestination:(NSString *)directory;
 + (void)loadArray;
 + (void)saveArray;
+// A destination whose folder was renamed or moved gets its new path and name.
++ (BOOL)followMovedDestinationAtIndex:(NSInteger)index;
++ (void)followMovedDestinations;
++ (NSString *)pathOfBookmark:(NSData *)bookmark;
 + (NSMutableArray<NSDictionary *> *)defaultArray;
 
 @end

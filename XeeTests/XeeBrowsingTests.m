@@ -246,11 +246,13 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 {
 	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
 	id saveddefaults = [[defaults objectForKey:@"destinations"] retain];
+	id savedbookmarks = [[defaults objectForKey:@"destinationBookmarks"] retain];
 	NSArray *savedlist = [[XeeDestinationView defaultArray] copy];
 
 	XeeController *controller = [self openImageNamed:@"drop.png" size:NSMakeSize(300, 300)];
 	if (!controller) {
 		[saveddefaults release];
+		[savedbookmarks release];
 		[savedlist release];
 		return;
 	}
@@ -308,8 +310,13 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 		[defaults setObject:saveddefaults forKey:@"destinations"];
 	else
 		[defaults removeObjectForKey:@"destinations"];
+	if (savedbookmarks)
+		[defaults setObject:savedbookmarks forKey:@"destinationBookmarks"];
+	else
+		[defaults removeObjectForKey:@"destinationBookmarks"];
 	[XeeDestinationView updateTables];
 	[saveddefaults release];
+	[savedbookmarks release];
 	[savedlist release];
 }
 

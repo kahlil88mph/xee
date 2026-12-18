@@ -52,6 +52,30 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 	[self setSearchColumnIdentifiers:[NSSet setWithObject:@"filename"]];
 
 	[[NSNotificationCenter defaultCenter] addObserver:self selector:@selector(updateData:) name:XeeDestinationUpdateNotification object:nil];
+
+	NSMenu *menu = [self menu];
+	if (menu && [menu indexOfItemWithTarget:self andAction:@selector(addFolders:)] < 0) {
+		[menu addItem:[NSMenuItem separatorItem]];
+		NSMenuItem *add = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Add Folders...", @"Destination list menu item that adds folders to the list")
+													 action:@selector(addFolders:)
+											  keyEquivalent:@""];
+		[add setTarget:self];
+		[menu addItem:add];
+	}
+
+	[XeeDestinationView followMovedDestinations];
+}
+
+// Dims destinations whose folder is gone (deleted, or on a disk that isn't there).
+- (void)tableView:(NSTableView *)table willDisplayCell:(id)cell forTableColumn:(NSTableColumn *)column row:(NSInteger)row
+{
+	if (![[column identifier] isEqual:@"filename"] || ![cell respondsToSelector:@selector(setTextColor:)])
+		return;
+	if (!normaltextcolor)
+		normaltextcolor = [cell textColor];
+	NSString *path = [self pathForRow:row];
+	BOOL missing = path && ![[NSFileManager defaultManager] fileExistsAtPath:path];
+	[cell setTextColor:missing ? [NSColor disabledControlTextColor] : normaltextcolor];
 }
 
 - (id)tableView:(NSTableView *)table objectValueForTableColumn:(NSTableColumn *)column row:(NSInteger)row
@@ -157,6 +181,8 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 
 	if (c == 13 || c == 3) {
 		[[NSApplication sharedApplication] sendAction:@selector(destinationListClick:) to:nil from:self];
+	} else if ((c == NSDeleteCharacter || c == NSBackspaceCharacter || c == NSDeleteFunctionKey) && [self indexForRow:[self selectedRow]] >= 0) {
+		[self removeFromList:self];
 	} else {
 		[super keyDown:event];
 	}
@@ -368,6 +394,14 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 	[self reloadData];
 }
 
+- (void)viewDidMoveToWindow
+{
+	[super viewDidMoveToWindow];
+	// Opening the sidebar: catch up on folders renamed while it was closed.
+	if ([self window])
+		[XeeDestinationView followMovedDestinations];
+}
+
 - (IBAction)switchMode:(id)sender
 {
 	if ([sender selectedSegment] == 1) {
@@ -412,13 +446,48 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 	[XeeDestinationView saveArray];
 }
 
+- (IBAction)addFolders:(id)sender
+{
+	NSOpenPanel *panel = [NSOpenPanel openPanel];
+	[panel setCanChooseDirectories:YES];
+	[panel setCanChooseFiles:NO];
+	[panel setCanCreateDirectories:YES];
+	[panel setAllowsMultipleSelection:YES];
+	[panel setPrompt:NSLocalizedString(@"Add", @"Button that adds the chosen folders to the destination list")];
+	NSInteger row = [self selectedRow];
+	[panel beginSheetModalForWindow:[self window]
+				  completionHandler:^(NSModalResponse result) {
+					  if (result != NSModalResponseOK)
+						  return;
+					  NSMutableArray *paths = [NSMutableArray array];
+					  for (NSURL *url in [panel URLs])
+						  [paths addObject:[url path]];
+					  [self addFolders:paths afterRow:row];
+				  }];
+}
+
+- (void)addFolders:(NSArray<NSString *> *)paths afterRow:(NSInteger)row
+{
+	// After the chosen destination, or at the end; a folder already listed stays where it is.
+	NSInteger index = [self indexForRow:row];
+	index = index >= 0 ? index + 1 : [destinations count];
+	NSMutableArray *added = [NSMutableArray array];
+	for (NSString *path in paths)
+		if ([XeeDestinationView findDestination:path] == NSNotFound && ![added containsObject:path])
+			[added addObject:path];
+	[XeeDestinationView addDestinations:added index:index];
+	[XeeDestinationView updateTables];
+	[XeeDestinationView saveArray];
+}
+
 - (void)menuNeedsUpdate:(NSMenu *)menu
 {
-	BOOL enabled = [self selectedRow] != 0;
+	BOOL enabled = [self indexForRow:[self selectedRow]] >= 0;
 	NSInteger count = [menu numberOfItems];
 
 	for (NSInteger i = 0; i < count; i++) {
-		[menu itemAtIndex:i].enabled = enabled;
+		NSMenuItem *item = [menu itemAtIndex:i];
+		item.enabled = enabled || [item action] == @selector(addFolders:);
 	}
 }
 
@@ -449,6 +518,7 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 	if (index < 0) {
 		return nil;
 	}
+	[XeeDestinationView followMovedDestinationAtIndex:index];
 	return [[destinations objectAtIndex:index] objectForKey:@"path"];
 }
 
@@ -505,8 +575,12 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 			color = [tmpClr colorWithAlphaComponent:0.2];
 		}
 
-		NSDictionary *dict = [NSDictionary dictionaryWithObjectsAndKeys:
-											   directory, @"path", dirname, @"filename", icon, @"icon", color, @"color", nil];
+		NSMutableDictionary *dict = [NSMutableDictionary dictionaryWithObjectsAndKeys:
+													  directory, @"path", dirname, @"filename", icon, @"icon", color, @"color", nil];
+		// Remembers the folder itself, so the destination follows it when renamed or moved.
+		NSData *bookmark = [url bookmarkDataWithOptions:0 includingResourceValuesForKeys:nil relativeToURL:nil error:NULL];
+		if (bookmark)
+			[dict setObject:bookmark forKey:@"bookmark"];
 
 		// Insert in order, so a saved list loads as it was and dropped folders keep theirs.
 		if (index < [destinations count]) {
@@ -534,20 +608,88 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 
 + (void)loadArray
 {
-	NSArray *destarray = [[NSUserDefaults standardUserDefaults] objectForKey:@"destinations"];
-	[self addDestinations:destarray index:0];
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	NSArray *destarray = [defaults arrayForKey:@"destinations"];
+	NSArray *bookmarks = [defaults arrayForKey:@"destinationBookmarks"];
+	NSMutableArray *paths = [NSMutableArray arrayWithCapacity:[destarray count]];
+	for (NSUInteger i = 0; i < [destarray count]; i++) {
+		NSString *path = [destarray objectAtIndex:i];
+		if (![path isKindOfClass:[NSString class]])
+			continue;
+		// A folder renamed or moved since: find it by its bookmark (from an older Xee, none).
+		NSData *bookmark = [bookmarks count] == [destarray count] ? [bookmarks objectAtIndex:i] : nil;
+		if (![[NSFileManager defaultManager] fileExistsAtPath:path]) {
+			NSString *moved = [self pathOfBookmark:bookmark];
+			if (moved)
+				path = moved;
+		}
+		[paths addObject:path];
+	}
+	[self addDestinations:paths index:0];
+	if (![paths isEqual:destarray])
+		[self saveArray];
+}
+
++ (NSString *)pathOfBookmark:(NSData *)bookmark
+{
+	if (![bookmark isKindOfClass:[NSData class]] || ![bookmark length])
+		return nil;
+	BOOL stale = NO;
+	NSURL *url = [NSURL URLByResolvingBookmarkData:bookmark
+										   options:NSURLBookmarkResolutionWithoutUI | NSURLBookmarkResolutionWithoutMounting
+									 relativeToURL:nil
+							   bookmarkDataIsStale:&stale
+											 error:NULL];
+	NSString *path = [url path];
+	BOOL isdir = NO;
+	if (!path || ![[NSFileManager defaultManager] fileExistsAtPath:path isDirectory:&isdir] || !isdir)
+		return nil;
+	// In the Trash counts as gone.
+	NSURL *trash = [[NSFileManager defaultManager] URLForDirectory:NSTrashDirectory inDomain:NSUserDomainMask appropriateForURL:url create:NO error:NULL];
+	if (trash && [path hasPrefix:[[trash path] stringByAppendingString:@"/"]])
+		return nil;
+	return path;
+}
+
++ (BOOL)followMovedDestinationAtIndex:(NSInteger)index
+{
+	NSMutableArray *destinations = [self defaultArray];
+	NSDictionary *dict = [destinations objectAtIndex:index];
+	if ([[NSFileManager defaultManager] fileExistsAtPath:[dict objectForKey:@"path"]])
+		return NO;
+	NSString *moved = [self pathOfBookmark:[dict objectForKey:@"bookmark"]];
+	if (!moved || [self findDestination:moved] != NSNotFound)
+		return NO;
+	[destinations removeObjectAtIndex:index];
+	[self addDestinations:@[ moved ] index:index];
+	[self saveArray];
+	return YES;
+}
+
++ (void)followMovedDestinations
+{
+	BOOL changed = NO;
+	NSInteger count = [[self defaultArray] count];
+	for (NSInteger i = 0; i < count; i++)
+		changed |= [self followMovedDestinationAtIndex:i];
+	if (changed)
+		[self updateTables];
 }
 
 + (void)saveArray
 {
 	NSMutableArray *destinations = [self defaultArray];
 	NSMutableArray *array = [NSMutableArray arrayWithCapacity:[destinations count]];
+	NSMutableArray *bookmarks = [NSMutableArray arrayWithCapacity:[destinations count]];
 
 	for (NSDictionary *destination in destinations) {
 		[array addObject:[destination objectForKey:@"path"]];
+		[bookmarks addObject:[destination objectForKey:@"bookmark"] ?: [NSData data]];
 	}
 
+	// Paths as before, so older versions still read the list.
 	[[NSUserDefaults standardUserDefaults] setObject:array forKey:@"destinations"];
+	[[NSUserDefaults standardUserDefaults] setObject:bookmarks forKey:@"destinationBookmarks"];
 }
 
 + (NSMutableArray *)defaultArray

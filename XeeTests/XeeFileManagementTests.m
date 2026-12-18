@@ -17,6 +17,7 @@
 #import "XeeImage.h"
 #import "XeeFileSource.h"
 #import "XeeFileOperations.h"
+#import "XeeDestinationList.h"
 
 static NSData *FileTestPNG(int width, int height)
 {
@@ -287,6 +288,75 @@ static BOOL FileWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 	XCTAssertTrue([titles containsObject:@"Preview"], @"%@", titles);
 	XCTAssertEqualObjects([titles objectAtIndex:[titles count] - 2], @"Other\u2026");
 	XCTAssertNotNil([[menu itemAtIndex:[menu numberOfItems] - 1] submenu]);
+}
+
+- (void)testDestinationListEditing
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	id savedpaths = [[defaults objectForKey:@"destinations"] retain];
+	id savedbookmarks = [[defaults objectForKey:@"destinationBookmarks"] retain];
+	NSArray *savedlist = [[XeeDestinationView defaultArray] copy];
+	NSFileManager *fm = [NSFileManager defaultManager];
+
+	XeeController *controller = [self open:[self write:@"a.png" size:4]];
+	[controller copyFile:nil];
+	XeeDestinationView *table = [controller valueForKey:@"destinationtable"];
+	NSMutableArray *list = [XeeDestinationView defaultArray];
+
+	// Add Folders: each once, at the end when no destination is chosen.
+	NSString *a = [folder stringByAppendingPathComponent:@"Dest A"];
+	NSString *c = [folder stringByAppendingPathComponent:@"Dest C"];
+	[fm createDirectoryAtPath:a withIntermediateDirectories:NO attributes:nil error:NULL];
+	[fm createDirectoryAtPath:c withIntermediateDirectories:NO attributes:nil error:NULL];
+	NSUInteger before = [list count];
+	[table addFolders:@[ a, a, c ] afterRow:-1];
+	XCTAssertEqual([list count], before + 2);
+	XCTAssertEqual([XeeDestinationView findDestination:a], (NSInteger)before);
+	XCTAssertEqual([XeeDestinationView findDestination:c], (NSInteger)before + 1);
+	XCTAssertEqual([[defaults arrayForKey:@"destinationBookmarks"] count], [list count]);
+
+	// A folder renamed in the Finder: its destination follows, under the new name.
+	NSString *b = [folder stringByAppendingPathComponent:@"Dest B"];
+	XCTAssertTrue([fm moveItemAtPath:a toPath:b error:NULL]);
+	NSInteger row = before + 1; // row 0 is "Choose a folder..."
+	XCTAssertTrue([XeeFileOperations path:[table pathForRow:row] isSameFileAsPath:b], @"%@", [table pathForRow:row]);
+	XCTAssertEqualObjects([[list objectAtIndex:before] objectForKey:@"filename"], @"Dest B");
+	XCTAssertTrue([XeeFileOperations path:[[defaults arrayForKey:@"destinations"] objectAtIndex:before] isSameFileAsPath:b]);
+
+	// The same for one renamed while Xee wasn't running: found when the list loads.
+	NSString *d = [folder stringByAppendingPathComponent:@"Dest D"];
+	XCTAssertTrue([fm moveItemAtPath:c toPath:d error:NULL]);
+	[list removeAllObjects];
+	[XeeDestinationView loadArray];
+	XCTAssertTrue([XeeFileOperations path:[[list objectAtIndex:before + 1] objectForKey:@"path"] isSameFileAsPath:d]);
+	XCTAssertEqualObjects([[list objectAtIndex:before + 1] objectForKey:@"filename"], @"Dest D");
+	[table reloadData];
+
+	// The Delete key removes the chosen destination.
+	[table selectRowIndexes:[NSIndexSet indexSetWithIndex:before + 2] byExtendingSelection:NO];
+	NSString *del = [NSString stringWithFormat:@"%C", (unichar)NSDeleteCharacter];
+	NSEvent *key = [NSEvent keyEventWithType:NSEventTypeKeyDown location:NSZeroPoint modifierFlags:0 timestamp:0
+								windowNumber:[[table window] windowNumber] context:nil characters:del charactersIgnoringModifiers:del isARepeat:NO keyCode:51];
+	[table keyDown:key];
+	XCTAssertEqual([list count], before + 1);
+	XCTAssertEqualObjects([[list lastObject] objectForKey:@"filename"], @"Dest B");
+
+	[controller cancel:nil];
+	[self close:controller];
+
+	[list setArray:savedlist];
+	if (savedpaths)
+		[defaults setObject:savedpaths forKey:@"destinations"];
+	else
+		[defaults removeObjectForKey:@"destinations"];
+	if (savedbookmarks)
+		[defaults setObject:savedbookmarks forKey:@"destinationBookmarks"];
+	else
+		[defaults removeObjectForKey:@"destinationBookmarks"];
+	[XeeDestinationView updateTables];
+	[savedpaths release];
+	[savedbookmarks release];
+	[savedlist release];
 }
 
 @end
