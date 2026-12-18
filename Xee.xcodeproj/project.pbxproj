@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		F44B6067555AE64B7510BE17 /* XeeFSRefTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 7116DEB1524FDEECAC8DB02A /* XeeFSRefTests.m */; };
+		F4F56F5DCE7549D4BFA09581 /* XeeModernFormatTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 809720396C1F4886808D3DF1 /* XeeModernFormatTests.m */; };
 		EAF8A10C0D418F3BBD172C1E /* XeeAppIntegrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */; };
 		2E22731B6349E0DC294BA0E3 /* XADMaster.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */; };
 		0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */; };
@@ -311,6 +312,7 @@
 
 /* Begin PBXFileReference section */
 		7116DEB1524FDEECAC8DB02A /* XeeFSRefTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeFSRefTests.m; sourceTree = "<group>"; };
+		809720396C1F4886808D3DF1 /* XeeModernFormatTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeModernFormatTests.m; sourceTree = "<group>"; };
 		E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeAppIntegrationTests.m; sourceTree = "<group>"; };
 		0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeePNGLoaderTests.m; sourceTree = "<group>"; };
 		7A06EB100098AAFEE3A49045 /* pnglibconf.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pnglibconf.h; sourceTree = "<group>"; };
@@ -1226,6 +1228,7 @@
 				E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */,
 				557CBABF1E8AC3D4008A96AE /* XeeCoroutineTests.m */,
 				7116DEB1524FDEECAC8DB02A /* XeeFSRefTests.m */,
+				809720396C1F4886808D3DF1 /* XeeModernFormatTests.m */,
 				0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */,
 				557CBAC11E8AC3D4008A96AE /* Info.plist */,
 			);
@@ -1571,6 +1574,7 @@
 				EAF8A10C0D418F3BBD172C1E /* XeeAppIntegrationTests.m in Sources */,
 				557CBAC01E8AC3D4008A96AE /* XeeCoroutineTests.m in Sources */,
 				F44B6067555AE64B7510BE17 /* XeeFSRefTests.m in Sources */,
+				F4F56F5DCE7549D4BFA09581 /* XeeModernFormatTests.m in Sources */,
 				0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

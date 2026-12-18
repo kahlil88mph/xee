@@ -21,9 +21,23 @@ static void XeePNGReadData(png_structp png, png_bytep buf, png_size_t len)
 
 + (BOOL)canOpenFile:(NSString *)name firstBlock:(NSData *)block attributes:(NSDictionary *)attributes;
 {
-	if ([block length] > 8 && png_check_sig((unsigned char *)[block bytes], 8))
-		return YES;
-	return NO;
+	if ([block length] <= 8 || !png_check_sig((unsigned char *)[block bytes], 8))
+		return NO;
+
+	// libpng only reads the first frame of an animated PNG: leave those to ImageIO.
+	// The acTL chunk that marks one must come before the first IDAT.
+	const uint8_t *bytes = [block bytes];
+	NSUInteger length = [block length], pos = 8;
+	while (pos + 8 <= length) {
+		uint32_t chunklength = (uint32_t)bytes[pos] << 24 | bytes[pos + 1] << 16 | bytes[pos + 2] << 8 | bytes[pos + 3];
+		const uint8_t *type = bytes + pos + 4;
+		if (memcmp(type, "acTL", 4) == 0)
+			return NO;
+		if (memcmp(type, "IDAT", 4) == 0)
+			break;
+		pos += 12 + (NSUInteger)chunklength; // length, type, data, CRC
+	}
+	return YES;
 }
 
 - (SEL)initLoader

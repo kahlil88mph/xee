@@ -104,11 +104,22 @@ Branches `m2-legacy-apis` and `m2-arc`. Compiler warnings in Xee's own code went
     `MallocScribble`.
 - Hardened runtime, signing and notarization are covered in M7.
 
-### M3: Modern formats (3.x-style)
-- Generic ImageIO loader as the fallback: HEIC/HEIF (10.13+), RAW (via ImageIO/Core Image), plus everything else the OS decodes.
-- Bundled decoders where the OS is too old: WebP (ImageIO only has it from macOS 11), AVIF, maybe JPEG XL.
-- Keep Xee's own loaders for formats ImageIO lacks (ILBM, PCX, Maya IFF, PSD edge cases, etc.).
-- Animation: GIF, APNG, animated WebP.
+### M3: Modern formats (3.x-style) (in progress)
+Branch `m3-formats`.
+- [x] ImageIO is the fallback for everything the OS decodes: HEIC/HEIF, camera RAW (CR3, ARW,
+  RW2 and the rest), WebP (macOS 11+), AVIF (macOS 13+), JPEG XL (macOS 14+), EXR, DDS and more.
+  - Fixed a regression from the fork: ImageIO formats were listed by type identifier only, so
+    folders and archives (which match by extension) skipped TIFF, BMP, HEIC, RAW and the like.
+    They are now listed by identifier, extension and HFS type code.
+  - Info.plist declares HEIF, WebP, AVIF, JPEG XL and camera RAW, with imported type
+    declarations for systems that predate them.
+- [x] Animation through ImageIO: APNG, HEIC sequences, and animated WebP and AVIF where the OS
+  decodes them. Frames are decoded as they play, not all held in memory; the file's loop count
+  is honoured. The libpng loader passes APNGs (an `acTL` chunk) on to ImageIO.
+- [ ] Bundled decoders where the OS is too old: WebP before macOS 11, AVIF before 13, maybe
+  JPEG XL before 14. Needs vendored libwebp, libavif with dav1d, and libjxl.
+- [x] Xee's own loaders stay first for formats ImageIO lacks (ILBM, PCX, Maya IFF, PSD edge
+  cases, ...) and for GIF, whose loader already animates.
 
 ### M4: Browsing and UI
 - Replace the `NSDrawer` (deprecated in 10.13) with a sidebar or split view, and move dragging to
