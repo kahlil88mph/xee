@@ -5,6 +5,8 @@ extern NSString *XeeRefreshImageNotification;
 @class XeeController, XeeKeyboardShortcuts, XeePropertiesController, CSAction;
 
 @interface XeeDelegate : NSObject <NSApplicationDelegate> {
+	NSMutableArray *nibobjects; // top-level objects of the Preferences and Properties nibs
+
 	NSNib *browsernib;
 	BOOL filesopened;
 
@@ -96,7 +98,7 @@ extern NSString *XeeRefreshImageNotification;
 - (XeeController *)focusedController;
 - (NSArray<NSString *> *)iconNames;
 - (XeePropertiesController *)propertiesController;
-- (CSAction **)copyAndMoveActions;
+- (CSAction *__strong *)copyAndMoveActions NS_RETURNS_INNER_POINTER;
 
 @end
 

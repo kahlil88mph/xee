@@ -2,7 +2,9 @@
 #include <pthread.h>
 #include <unistd.h>
 
-// This file is compiled without ARC.
+// This file is compiled without ARC (-fno-objc-arc): it keeps retained objects in
+// pthread storage and hands dispatch semaphores between threads, with lifetimes
+// managed by hand.
 
 static NSString *const CSCoroutineCancelledException = @"CSCoroutineCancelledException";
 

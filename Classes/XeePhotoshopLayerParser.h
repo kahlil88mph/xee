@@ -8,7 +8,7 @@
 
 @interface XeePhotoshopLayerParser : NSObject {
 	CSHandle *handle;
-	XeePhotoshopImage *parent;
+	__weak XeePhotoshopImage *parent; // owns this parser
 	NSMutableArray *props;
 	NSMutableDictionary *channeloffs;
 	int mode, depth;
@@ -22,7 +22,6 @@
 
 - (id)initWithHandle:(CSHandle *)fh
 		 parentImage:(XeePhotoshopImage *)parentimage;
-- (void)dealloc;
 
 - (void)setDataOffset:(off_t)offset;
 @property (readonly) off_t totalSize;

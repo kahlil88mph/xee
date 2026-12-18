@@ -134,7 +134,6 @@ static BOOL KFKeyEventIsCancelEvent(NSEvent *keyEvent);
 															  selector:@selector(invoke)
 																object:nil];
 	[self kfTearDownSimulatedIvars];
-	[super dealloc];
 }
 
 #pragma mark -
@@ -275,7 +274,7 @@ static BOOL KFKeyEventIsBeginFindEvent(NSEvent *keyEvent)
 		return NO;
 	}
 
-	NSMutableCharacterSet *beginFindCharacterSet = [[[NSCharacterSet alphanumericCharacterSet] mutableCopy] autorelease];
+	NSMutableCharacterSet *beginFindCharacterSet = [[NSCharacterSet alphanumericCharacterSet] mutableCopy];
 	//[beginFindCharacterSet formUnionWithCharacterSet:[NSCharacterSet punctuationCharacterSet]]; // XeeEdited
 
 	int i;
@@ -301,7 +300,7 @@ static BOOL KFKeyEventIsExtendFindEvent(NSEvent *keyEvent)
 		return NO;
 	}
 
-	NSMutableCharacterSet *extendFindCharacterSet = [[[NSCharacterSet alphanumericCharacterSet] mutableCopy] autorelease];
+	NSMutableCharacterSet *extendFindCharacterSet = [[NSCharacterSet alphanumericCharacterSet] mutableCopy];
 	[extendFindCharacterSet formUnionWithCharacterSet:[NSCharacterSet punctuationCharacterSet]];
 	[extendFindCharacterSet addCharactersInString:@" "];
 
@@ -466,7 +465,6 @@ static BOOL KFKeyEventIsCancelEvent(NSEvent *keyEvent)
 		// Note: checking for new input no more often than 100 times a second drops time spent
 		// in -[NSApplication nextEventMatchingMask::::] from 30-60% of total function time to .2-.5%
 		// at a cost of < 1% for timing functions.
-		NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
 		finished = [self kfWorkUnitGetMatch:&match
 									  range:&matchRange
 							lastSearchedRow:&row
@@ -477,9 +475,6 @@ static BOOL KFKeyEventIsCancelEvent(NSEvent *keyEvent)
 							   rowIncrement:rowIncrement
 							  searchColumns:searchColumns
 									timeout:eventCheckFrequency];
-		[match retain];
-		[pool release];
-		[match autorelease];
 
 		if (!finished)
 			row += rowIncrement;
@@ -900,7 +895,7 @@ static NSMutableDictionary *idToSimulatedIvarsMap = nil;
 // can avoid memory allocation if we use CFDictionary or NSMapTable and work with self directly
 - (id)kfIdentifier
 {
-	return [NSValue valueWithPointer:self];
+	return [NSValue valueWithPointer:(__bridge const void * _Nullable)(self)];
 }
 
 - (void)kfSetUpSimulatedIvars
@@ -923,7 +918,6 @@ static NSMutableDictionary *idToSimulatedIvarsMap = nil;
 	[idToSimulatedIvarsMap removeObjectForKey:[self kfIdentifier]];
 
 	if ([idToSimulatedIvarsMap count] == 0) {
-		[idToSimulatedIvarsMap release];
 		idToSimulatedIvarsMap = nil;
 	}
 }
@@ -965,7 +959,7 @@ static NSMutableDictionary *idToSimulatedIvarsMap = nil;
 	if (string == nil)
 		[[self kfSimulatedIvars] removeObjectForKey:@"lastPattern"];
 	else
-		[[self kfSimulatedIvars] setObject:[[string copy] autorelease] forKey:@"lastPattern"];
+		[[self kfSimulatedIvars] setObject:[string copy] forKey:@"lastPattern"];
 }
 
 - (BOOL)kfCanExtendFind
@@ -1042,7 +1036,7 @@ static NSMutableDictionary *idToSimulatedIvarsMap = nil;
 	if (pattern == nil)
 		pattern = @"";
 
-	[[self kfSimulatedIvars] setObject:[[pattern copy] autorelease]
+	[[self kfSimulatedIvars] setObject:[pattern copy]
 								forKey:@"pattern"];
 
 	NSNotification *patternChangedNotification = [NSNotification notificationWithName:KFTypeSelectTableViewPatternDidChangeNotification
@@ -1061,7 +1055,7 @@ static NSMutableDictionary *idToSimulatedIvarsMap = nil;
 	if (pattern == nil)
 		pattern = @"";
 
-	return [[pattern copy] autorelease];
+	return [pattern copy];
 }
 
 static KFTypeSelectMatchAlgorithm defaultMatchAlgorith = KFPrefixMatchAlgorithm;

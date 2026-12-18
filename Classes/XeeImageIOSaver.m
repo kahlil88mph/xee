@@ -67,7 +67,7 @@
 					1};
 		CGColorRef col = CGColorCreate(colorspace, components);
 		if (col)
-			[properties setObject:(id)col forKey:(NSString *)kCGImageDestinationBackgroundColor];
+			[properties setObject:(__bridge id)col forKey:(NSString *)kCGImageDestinationBackgroundColor];
 		CGColorRelease(col);
 	}
 

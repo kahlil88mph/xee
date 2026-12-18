@@ -18,21 +18,19 @@
 	[sectpara setAlignment:NSTextAlignmentRight];
 	[sectpara setLineBreakMode:NSLineBreakByTruncatingTail];
 
-	sectionattributes = [[NSDictionary dictionaryWithObjectsAndKeys:
+	sectionattributes = [NSDictionary dictionaryWithObjectsAndKeys:
 										   [NSFont boldSystemFontOfSize:14], NSFontAttributeName,
 										   sectpara, NSParagraphStyleAttributeName,
-										   nil] retain];
-	[sectpara release];
+										   nil];
 
 	NSMutableParagraphStyle *labelpara = [[NSParagraphStyle defaultParagraphStyle] mutableCopy];
 	[labelpara setAlignment:NSTextAlignmentRight];
 	[labelpara setLineBreakMode:NSLineBreakByTruncatingTail];
 
-	labelattributes = [[NSDictionary dictionaryWithObjectsAndKeys:
+	labelattributes = [NSDictionary dictionaryWithObjectsAndKeys:
 										 [NSFont boldSystemFontOfSize:12], NSFontAttributeName,
 										 labelpara, NSParagraphStyleAttributeName,
-										 nil] retain];
-	[labelpara release];
+										 nil];
 
 	[[NSNotificationCenter defaultCenter] addObserver:self
 											 selector:@selector(frontImageDidChange:)
@@ -80,8 +78,7 @@
 
 - (void)frontImageDidChange:(NSNotification *)notification
 {
-	[dataarray release];
-	dataarray = [[[notification object] currentProperties] retain];
+	dataarray = [[notification object] currentProperties];
 
 	[outlineview reloadData];
 	[self restoreCollapsedStatusForArray:dataarray];
@@ -148,9 +145,9 @@
 		return nil;
 	} else {
 		if ([identifier isEqual:@"label"])
-			return [[[NSAttributedString alloc]
+			return [[NSAttributedString alloc]
 				initWithString:[item label]
-					attributes:[item isSubSection] ? sectionattributes : labelattributes] autorelease];
+					attributes:[item isSubSection] ? sectionattributes : labelattributes];
 		// return [item label];
 		else if (![item isSubSection]) {
 			id value = [item value];
@@ -228,13 +225,6 @@
 	}
 }
 
-- (void)dealloc
-{
-	[dateFormatter release];
-
-	[super dealloc];
-}
-
 @end
 
 // evil hack
@@ -250,34 +240,23 @@
 	if (self = [super initWithCoder:coder]) {
 		float alpha = [[self backgroundColor] alphaComponent];
 
-		top_normal = [[NSColor colorWithCalibratedWhite:0.95 alpha:alpha] retain];
-		bottom_normal = [[NSColor colorWithCalibratedWhite:0.8 alpha:alpha] retain];
-		attrs_normal = [[NSDictionary dictionaryWithObjectsAndKeys:
+		top_normal = [NSColor colorWithCalibratedWhite:0.95 alpha:alpha];
+		bottom_normal = [NSColor colorWithCalibratedWhite:0.8 alpha:alpha];
+		attrs_normal = [NSDictionary dictionaryWithObjectsAndKeys:
 										  [NSFont boldSystemFontOfSize:14], NSFontAttributeName,
 										  [NSColor controlTextColor], NSForegroundColorAttributeName,
-										  nil] retain];
+										  nil];
 
-		top_selected = [[[NSColor alternateSelectedControlColor] blendedColorWithFraction:0.2 ofColor:[NSColor whiteColor]] retain];
-		bottom_selected = [[[NSColor alternateSelectedControlColor] blendedColorWithFraction:0.2 ofColor:[NSColor blackColor]] retain];
-		attrs_selected = [[NSDictionary dictionaryWithObjectsAndKeys:
+		top_selected = [[NSColor alternateSelectedControlColor] blendedColorWithFraction:0.2 ofColor:[NSColor whiteColor]];
+		bottom_selected = [[NSColor alternateSelectedControlColor] blendedColorWithFraction:0.2 ofColor:[NSColor blackColor]];
+		attrs_selected = [NSDictionary dictionaryWithObjectsAndKeys:
 											[NSFont boldSystemFontOfSize:14], NSFontAttributeName,
 											[NSColor alternateSelectedControlTextColor], NSForegroundColorAttributeName,
-											nil] retain];
+											nil];
 
 		[self setAutoresizesOutlineColumn:NO];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[top_normal release];
-	[bottom_normal release];
-	[attrs_normal release];
-	[top_selected release];
-	[bottom_selected release];
-	[attrs_selected release];
-	[super dealloc];
 }
 
 - (void)drawRow:(int)row clipRect:(NSRect)clip

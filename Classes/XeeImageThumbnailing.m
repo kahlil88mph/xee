@@ -32,7 +32,6 @@
 
 				CGContextRelease(context);
 			}
-			[thumbdata release];
 		}
 		CGImageRelease(cgimage);
 	}
@@ -66,14 +65,13 @@
 				}
 				CFRelease(dest);
 			}
-			[data release];
 		}
 		quality -= 10;
 	} while (!thumbdata && quality > 0);
 
 	CGImageRelease(thumbnail);
 	if (thumbdata)
-		return [thumbdata autorelease];
+		return thumbdata;
 
 	return nil;
 }

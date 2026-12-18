@@ -7,7 +7,6 @@
 #import "XeeImageSource.h"
 #import "XeeImage.h"
 
-
 CGFloat XeeZoomLevels[] = {0.03125, 0.044, 0.0625, 0.09, 0.125, 0.18, 0.25, 0.35, 0.5, 0.70, 1, 1.5, 2, 3, 4, 6, 8, 11, 16, 23, 32};
 NSInteger XeeNumberOfZoomLevels = 21;
 
@@ -19,10 +18,12 @@ NSInteger XeeNumberOfZoomLevels = 21;
 		CGImageRef cgimage = [currimage createCGImage];
 
 		if (cgimage) {
-			[[NSPasteboard generalPasteboard] declareTypes:@[ NSTIFFPboardType ] owner:self];
+			[[NSPasteboard generalPasteboard] declareTypes:@[ NSPasteboardTypeTIFF ] owner:self];
 
+			// The image is rendered lazily when someone pastes. The pasteboard
+			// retains its owner until then, so this works after the window closes.
+			CGImageRelease(copiedcgimage);
 			copiedcgimage = cgimage;
-			[self retain];
 		} else {
 			NSBeep();
 		}
@@ -37,7 +38,7 @@ NSInteger XeeNumberOfZoomLevels = 21;
 		return;
 	}
 
-	if ([type isEqual:NSTIFFPboardType]) {
+	if ([type isEqual:NSPasteboardTypeTIFF] || [type isEqual:NSTIFFPboardType]) {
 		NSMutableData *data = [NSMutableData data];
 		CGImageDestinationRef dest = CGImageDestinationCreateWithData((CFMutableDataRef)data, kUTTypeTIFF, 1, NULL);
 		if (!dest) {
@@ -51,6 +52,10 @@ NSInteger XeeNumberOfZoomLevels = 21;
 		CFRelease(dest);
 
 		[pboard setData:data forType:type];
+
+		// TIFF was the only promised type, so the pasteboard won't ask again.
+		CGImageRelease(copiedcgimage);
+		copiedcgimage = NULL;
 	}
 }
 
@@ -58,8 +63,6 @@ NSInteger XeeNumberOfZoomLevels = 21;
 {
 	CGImageRelease(copiedcgimage);
 	copiedcgimage = NULL;
-
-	[self release];
 }
 
 - (IBAction)save:(id)sender
@@ -74,14 +77,14 @@ NSInteger XeeNumberOfZoomLevels = 21;
 	[self detachBackgroundTaskWithMessage:NSLocalizedString(@"Saving...", @"Message when saving an image")
 								 selector:@selector(saveTask:)
 								   target:self
-								   object:[currimage retain]];
+								   object:currimage];
 }
 
 - (void)saveTask:(XeeImage *)saveimage
 {
 	NSString *filename = [saveimage filename];
 	if (![saveimage losslessSaveTo:filename flags:XeeRetainUntransformableBlocksFlag]) {
-		NSAlert *alert = [[[NSAlert alloc] init] autorelease];
+		NSAlert *alert = [[NSAlert alloc] init];
 		[alert setMessageText:NSLocalizedString(@"Image saving failed", @"Title of the file saving failure dialog")];
 		[alert setInformativeText:[NSString stringWithFormat:NSLocalizedString(@"Couldn't save the file \"%@\".",
 																			   @"Content of the file saving failure dialog"),
@@ -90,7 +93,6 @@ NSInteger XeeNumberOfZoomLevels = 21;
 		[alert performSelectorOnMainThread:@selector(runModal) withObject:nil waitUntilDone:NO];
 
 		[source performSelectorOnMainThread:@selector(endSavingImage:) withObject:saveimage waitUntilDone:YES];
-		[saveimage release];
 	} else {
 		[self performSelectorOnMainThread:@selector(finishSave:) withObject:saveimage waitUntilDone:YES];
 	}
@@ -102,7 +104,6 @@ NSInteger XeeNumberOfZoomLevels = 21;
 		[undo removeAllActions];
 
 	[source endSavingImage:saveimage];
-	[saveimage release];
 }
 
 - (IBAction)saveAs:(id)sender

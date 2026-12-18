@@ -12,7 +12,7 @@
 
 + (XeeTool *)toolForView:(XeeView *)view
 {
-	return [[[self alloc] initWithView:view] autorelease];
+	return [[self alloc] initWithView:view];
 }
 
 - (id)initWithView:(XeeView *)ownerview
@@ -22,12 +22,6 @@
 		clicking = NO;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	//[view release];
-	[super dealloc];
 }
 
 - (void)begin

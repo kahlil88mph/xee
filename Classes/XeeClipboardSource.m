@@ -52,11 +52,10 @@ static NSArray<NSString *> *XeeReadablePasteboardTypes(void)
 		/*NSLog(@"what");
 [[[[handle copy] autorelease] remainingFileContents] writeToFile:@"/Users/dag/Desktop/test.pict" atomically:NO];
 */
-		image = [[XeeImage imageForHandle:handle] retain];
+		image = [XeeImage imageForHandle:handle];
 
 		if (!image) {
 			NSBeep();
-			[self release];
 			return nil;
 		}
 
@@ -74,12 +73,6 @@ static NSArray<NSString *> *XeeReadablePasteboardTypes(void)
 - (id)initWithGeneralPasteboard
 {
 	return [self initWithPasteboard:[NSPasteboard generalPasteboard]];
-}
-
-- (void)dealloc
-{
-	[image release];
-	[super dealloc];
 }
 
 - (void)start

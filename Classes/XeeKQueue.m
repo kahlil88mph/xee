@@ -11,7 +11,6 @@
 
 		queue = kqueue();
 		if (queue == -1) {
-			[self release];
 			return nil;
 		}
 
@@ -23,12 +22,8 @@
 
 - (void)dealloc
 {
-	[observers release];
-
 	if (queue > 0)
 		close(queue);
-
-	[super dealloc];
 }
 
 - (void)addObserver:(id)observer selector:(SEL)selector ref:(XeeFSRef *)ref
@@ -45,10 +40,10 @@
 	if (fd < 0)
 		return;
 
-	XeeKEvent *event = [[[XeeKEvent alloc] initWithFileDescriptor:fd observer:observer selector:selector ref:ref] autorelease];
+	XeeKEvent *event = [[XeeKEvent alloc] initWithFileDescriptor:fd observer:observer selector:selector ref:ref];
 
 	struct kevent ev;
-	EV_SET(&ev, fd, EVFILT_VNODE, (EV_ADD | EV_ENABLE | EV_CLEAR), flags, 0, event);
+	EV_SET(&ev, fd, EVFILT_VNODE, (EV_ADD | EV_ENABLE | EV_CLEAR), flags, 0, (__bridge void *)event); // kept alive by observers
 
 	if (kevent(queue, &ev, 1, NULL, 0, NULL) == -1) {
 		close(fd);
@@ -82,7 +77,7 @@
 			int n = kevent(queue, NULL, 0, &ev, 1, NULL);
 
 			while (n) {
-				XeeKEvent *event = (XeeKEvent *)ev.udata;
+				XeeKEvent *event = (__bridge XeeKEvent *)ev.udata;
 				[event triggerForEvent:&ev];
 
 				struct timespec spec = {0, 0};
@@ -113,15 +108,9 @@
 		fd = filedesc;
 		target = observer;
 		sel = selector;
-		ref = [fsref retain];
+		ref = fsref;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[ref release];
-	[super dealloc];
 }
 
 - (int)flags
@@ -143,7 +132,7 @@
 
 + (XeeKEventKey *)keyWithRef:(XeeFSRef *)fsref target:(id)observer
 {
-	return [[[self alloc] initWithRef:fsref target:observer] autorelease];
+	return [[self alloc] initWithRef:fsref target:observer];
 }
 
 - (id)initWithRef:(XeeFSRef *)fsref target:(id)observer

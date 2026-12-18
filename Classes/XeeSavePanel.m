@@ -8,10 +8,10 @@
 
 + (void)runSavePanelForImage:(XeeImage *)image controller:(XeeController *)controller
 {
-	XeeSavePanel *panel = [[[XeeSavePanel alloc] initWithImage:image controller:controller] autorelease];
+	XeeSavePanel *panel = [[XeeSavePanel alloc] initWithImage:image controller:controller];
 
 	if (!panel) {
-		NSAlert *alert = [[[NSAlert alloc] init] autorelease];
+		NSAlert *alert = [[NSAlert alloc] init];
 		[alert setMessageText:NSLocalizedString(@"Problem Saving Image", @"Error title when failing to find an image saver module that works")];
 		[alert setInformativeText:NSLocalizedString(@"Xee is unable to save this image. Please run Xee on Mac OS X 10.4 or higher for full functionality.", @"Error text when failing to find an image saver module that works")];
 		[alert setAlertStyle:NSAlertStyleCritical];
@@ -42,18 +42,17 @@
 	if (self = [super init]) {
 		textview = nil;
 		textfield = nil;
-		image = [img retain];
-		controller = [cont retain];
+		image = img;
+		controller = cont;
 		formats = nil;
 		view = nil;
 
 		wasanimating = [image animating];
 		[image setAnimating:NO];
 
-		savers = [[XeeImageSaver saversForImage:image] retain];
+		savers = [XeeImageSaver saversForImage:image];
 
 		if (![savers count]) {
-			[self release];
 			return nil;
 		}
 
@@ -71,27 +70,16 @@
 			[names addObject:[saver format]];
 		}
 
-		formats = [[[XeeSLPages alloc] initWithTitle:NSLocalizedString(@"Format:", @"Format popup for saving images") pages:pages names:names defaultValue:def] autorelease];
-		view = [[[XeeSimpleLayout alloc] initWithControl:formats] autorelease];
+		formats = [[XeeSLPages alloc] initWithTitle:NSLocalizedString(@"Format:", @"Format popup for saving images") pages:pages names:names defaultValue:def];
+		view = [[XeeSimpleLayout alloc] initWithControl:formats];
 		[view setDelegate:self];
 
-		NSView *superview = [[[NSView alloc] initWithFrame:[view frame]] autorelease];
+		NSView *superview = [[NSView alloc] initWithFrame:[view frame]];
 		[superview addSubview:view];
 
 		[self setAccessoryView:superview];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[image release];
-	[controller release];
-	[savers release];
-	[formats release];
-	[view release];
-
-	[super dealloc];
 }
 
 - (BOOL)makeFirstResponder:(NSResponder *)responder
@@ -135,7 +123,7 @@
 		NSApplication *app = [NSApplication sharedApplication];
 		[[app delegate] application:app openFile:filename];
 	} else {
-		NSAlert *alert = [[[NSAlert alloc] init] autorelease];
+		NSAlert *alert = [[NSAlert alloc] init];
 		[alert setMessageText:NSLocalizedString(@"Image saving failed", @"Title of the file saving failure dialog")];
 		[alert setInformativeText:[NSString stringWithFormat:NSLocalizedString(@"Couldn't save the file \"%@\".",
 																			   @"Content of the file saving failure dialog"),
@@ -152,11 +140,9 @@
 	[self setFilenameFieldContents:[self updateExtension:[self filenameFieldContents]]];
 	[self selectNamePart];
 
-	NSView *superview = [[[NSView alloc] initWithFrame:[view frame]] autorelease];
-	[view retain];
+	NSView *superview = [[NSView alloc] initWithFrame:[view frame]];
 	[view removeFromSuperview];
 	[superview addSubview:view];
-	[view release];
 
 	[panel setAccessoryView:superview];
 }

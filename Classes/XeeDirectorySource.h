@@ -14,7 +14,6 @@
 - (id)initWithRef:(XeeFSRef *)ref;
 - (id)initWithImage:(XeeImage *)image;
 - (id)initWithRef:(XeeFSRef *)ref image:(XeeImage *)image;
-- (void)dealloc;
 
 - (NSString *)windowTitle;
 - (NSString *)windowRepresentedFilename;
@@ -69,12 +68,11 @@
 - (id)initWithRef:(XeeFSRef *)fsref;
 - (id)initWithRef:(XeeFSRef *)fsref image:(XeeImage *)image;
 - (id)initAsCopyOf:(XeeDirectoryEntry *)other;
-- (void)dealloc;
 
 - (void)prepareForSortingBy:(XeeSortOrder)sortorder;
 
 @property (readonly, copy) NSString *descriptiveName;
-@property (readonly, retain) XeeFSRef *ref;
+@property (readonly, strong) XeeFSRef *ref;
 @property (readonly, copy) NSString *path;
 @property (readonly, copy) NSString *filename;
 @property (readonly) uint64_t size;

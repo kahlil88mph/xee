@@ -8,12 +8,12 @@
 	static NSArray *fType;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		fType = [@[
+		fType = @[
 				   @"gif",
 				   NSFileTypeForHFSTypeCode('GIFf'),
 				   NSFileTypeForHFSTypeCode('GIF '),
 				   (NSString *)kUTTypeGIF,
-				   ] retain];
+				   ];
 	});
 	return fType;
 }
@@ -41,23 +41,17 @@
 
 - (void)dealloc
 {
-	[frames release];
 	free(backup);
-
-	[globalpal release];
-	[animationtimer release];
-
-	[super dealloc];
 }
 
 static int XeeGIFReadData(GifFileType *gif, GifByteType *buf, int len)
 {
-	return [(CSHandle *)gif->UserData readAtMost:len toBuffer:buf];
+	return [(__bridge CSHandle *)gif->UserData readAtMost:len toBuffer:buf];
 }
 
 - (SEL)initLoader
 {
-	gif = DGifOpen([self handle], XeeGIFReadData);
+	gif = DGifOpen((__bridge void *)[self handle], XeeGIFReadData); // the image keeps the handle alive
 	if (!gif)
 		return NULL;
 
@@ -161,8 +155,7 @@ static int XeeGIFReadData(GifFileType *gif, GifByteType *buf, int len)
 				} while (ext);
 
 				[comments addObject:[XeePropertyItem itemWithLabel:@""
-															 value:[[[NSString alloc] initWithData:commentdata encoding:NSISOLatin1StringEncoding]
-																	   autorelease]]];
+															 value:[[NSString alloc] initWithData:commentdata encoding:NSISOLatin1StringEncoding]]];
 			} else {
 				do {
 					if (DGifGetExtensionNext(gif, &ext) == GIF_ERROR)
@@ -182,18 +175,18 @@ static int XeeGIFReadData(GifFileType *gif, GifByteType *buf, int len)
 		XeeGIFPalette *pal;
 
 		if (gif->Image.ColorMap)
-			pal = [[[XeeGIFPalette alloc] initWithColorMap:gif->Image.ColorMap] autorelease];
+			pal = [[XeeGIFPalette alloc] initWithColorMap:gif->Image.ColorMap];
 		else
 			pal = globalpal;
 
-		XeeGIFFrame *frame = [[[XeeGIFFrame alloc] initWithWidth:framewidth
+		XeeGIFFrame *frame = [[XeeGIFFrame alloc] initWithWidth:framewidth
 														  height:frameheight
 															left:frameleft
 															 top:frametop
 															time:frametime
 													 transparent:transindex
 														disposal:disposal
-														 palette:pal] autorelease];
+														 palette:pal];
 		if (!frame)
 			return NULL;
 
@@ -322,12 +315,11 @@ static int XeeGIFReadData(GifFileType *gif, GifByteType *buf, int len)
 	if (animating) {
 		animticks = 0;
 		if (!animationtimer) {
-			animationtimer = [[NSTimer scheduledTimerWithTimeInterval:1.0 / 100.0 target:self selector:@selector(animate:) userInfo:nil repeats:YES] retain];
+			animationtimer = [NSTimer scheduledTimerWithTimeInterval:1.0 / 100.0 target:self selector:@selector(animate:) userInfo:nil repeats:YES];
 		}
 	} else {
 		if (animationtimer) {
 			[animationtimer invalidate];
-			[animationtimer release];
 			animationtimer = nil;
 		}
 	}
@@ -407,24 +399,19 @@ static int XeeGIFReadData(GifFileType *gif, GifByteType *buf, int len)
 		time = frametime;
 		transparent = trans;
 		disposal = disp;
-		palette = [pal retain];
+		palette = pal;
 
 		data = malloc(width * height);
 		if (data) {
 			return self;
 		}
-
-		[self release];
 	}
 	return nil;
 }
 
 - (void)dealloc
 {
-	[palette release];
 	free(data);
-
-	[super dealloc];
 }
 
 - (void)draw:(XeeGIFImage *)image

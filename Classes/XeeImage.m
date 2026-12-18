@@ -6,6 +6,13 @@
 #include <pthread.h>
 #include <unistd.h>
 
+// Each loader step returns the selector of the next step (or NULL when done).
+static inline SEL XeeRunLoaderStep(id image, SEL step)
+{
+	SEL (*function)(id, SEL) = (SEL (*)(id, SEL))[image methodForSelector:step];
+	return function(image, step);
+}
+
 @implementation XeeImage
 @synthesize delegate;
 @synthesize icon;
@@ -63,12 +70,12 @@
 - (id)initWithHandle:(CSHandle *)fh ref:(XeeFSRef *)fsref attributes:(NSDictionary *)attributes
 {
 	if (self = [self init]) {
-		handle = [fh retain];
-		ref = [fsref retain];
+		handle = fh;
+		ref = fsref;
 		attrs = [attributes copy];
 
 		if (ref) {
-			icon = [[[NSWorkspace sharedWorkspace] iconForFile:[ref path]] retain];
+			icon = [[NSWorkspace sharedWorkspace] iconForFile:[ref path]];
 			[icon setSize:NSMakeSize(16, 16)];
 		} else
 			icon = nil;
@@ -88,12 +95,10 @@
 		}
 
 		if (finished) {
-			[coro release];
 			coro = nil;
 		}
 
 		if (finished && !loaded) {
-			[self release];
 			return nil;
 		}
 	}
@@ -103,10 +108,10 @@
 - (id)initWithHandle2:(CSHandle *)fh ref:(XeeFSRef *)fsref attributes:(NSDictionary *)attributes
 {
 	if (self = [self init]) {
-		handle = [fh retain];
-		ref = [fsref retain];
+		handle = fh;
+		ref = fsref;
 		attrs = [attributes copy];
-		icon = [[[NSWorkspace sharedWorkspace] iconForFile:[ref path]] retain]; // needs fixing!
+		icon = [[NSWorkspace sharedWorkspace] iconForFile:[ref path]]; // needs fixing!
 		[icon setSize:NSMakeSize(16, 16)];
 
 		nextselector = @selector(initLoader);
@@ -116,7 +121,7 @@
 		@try {
 			do {
 				@autoreleasepool {
-					nextselector = (SEL)[self performSelector:nextselector];
+					nextselector = XeeRunLoaderStep(self, nextselector);
 				}
 			} while (nextselector && !width && !height);
 		}
@@ -126,7 +131,6 @@
 		}
 
 		if (!(nextselector || loaded)) {
-			[self release];
 			return nil;
 		}
 	}
@@ -137,26 +141,11 @@
 {
 	// Release the coroutine first: if loading was interrupted, this unwinds
 	// the loader's thread, which may still touch the ivars released below.
-	[coro release];
 	coro = nil;
 
 	if (nextselector) {
 		[self deallocLoader];
 	}
-
-	[handle release];
-	[ref release];
-	[attrs release];
-
-	[format release];
-	[depth release];
-	[icon release];
-	[depthicon release];
-	[back release];
-
-	[properties release];
-
-	[super dealloc];
 }
 
 - (void)runLoader
@@ -175,7 +164,6 @@
 	}
 
 	if (finished) {
-		[coro release];
 		coro = nil;
 		[self triggerChangeAction];
 	}
@@ -193,7 +181,7 @@
 	do {
 		BOOL hashead = (width && height);
 
-		nextselector = (SEL)[self performSelector:nextselector];
+		nextselector = XeeRunLoaderStep(self, nextselector);
 
 		if (!hashead && (width && height)) {
 			XeeImageLoaderHeaderDone();
@@ -224,7 +212,7 @@
 	@try {
 		do {
 			@autoreleasepool {
-				nextselector = (SEL)[self performSelector:nextselector];
+				nextselector = XeeRunLoaderStep(self, nextselector);
 			}
 		} while (nextselector && !stop);
 	}
@@ -420,7 +408,7 @@
 - (NSColor *)backgroundColor
 {
 	if (!back) {
-		back = [XeeColorForDefaultsKey(XeeDefaultImageBackgroundKey) retain];
+		back = XeeColorForDefaultsKey(XeeDefaultImageBackgroundKey);
 	}
 
 	return back;
@@ -735,7 +723,7 @@ NSMutableArray *imageclasses = nil;
 		if ([class canOpenFile:filename firstBlock:block attributes:attrs]) {
 			XeeImage *image = [[class alloc] initWithHandle:fh ref:ref attributes:attrs];
 			if (image) {
-				return [image autorelease];
+				return image;
 			}
 			[fh seekToFileOffset:0];
 		}

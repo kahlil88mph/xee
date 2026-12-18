@@ -92,8 +92,6 @@
 
 			return self;
 		}
-
-		[self release];
 	}
 
 	return nil;
@@ -103,8 +101,6 @@
 {
 	glDeleteTextures(1, &tex);
 	glDeleteLists(lists, 2);
-
-	[super dealloc];
 }
 
 - (void)uploadWithCompletedSpan:(XeeSpan)global_completed

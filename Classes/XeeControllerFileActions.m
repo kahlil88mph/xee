@@ -32,8 +32,8 @@
 	}
 
 	if (!renamepanel) {
-		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"RenamePanel" bundle:nil] autorelease];
-		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
+		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"RenamePanel" bundle:nil];
+		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
 	}
 
 	[source setActionsBlocked:YES];
@@ -125,9 +125,6 @@
 	else
 		NSLog(@"Failed to create a print operation");
 
-	[view release];
-	[image release];
-
 	CGImageRelease(cgimage);
 	CGDataProviderRelease(provider);
 	CGColorSpaceRelease(cs);
@@ -170,8 +167,6 @@
 						  [self deleteAlertEnd:alert returnCode:returnCode contextInfo:NULL];
 					  }];
 	}
-	[alert autorelease];
-
 	[self setResizeBlock:NO];
 }
 
@@ -362,13 +357,13 @@
                       completionHandler:^(NSInteger result) {
             if (result == NSModalResponseOK) {
                 NSString *destdir = [[[panel URLs] objectAtIndex:0] path];
-                NSString *destination = [destdir stringByAppendingPathComponent:[source filenameOfCurrentImage]];
-                
+                NSString *destination = [destdir stringByAppendingPathComponent:[self->source filenameOfCurrentImage]];
+
                 [XeeDestinationView suggestInsertion:destdir];
-                
-                [self attemptToTransferCurrentImageTo:destination mode:drawer_mode];
+
+                [self attemptToTransferCurrentImageTo:destination mode:self->drawer_mode];
             } else {
-                [source setActionsBlocked:NO];
+                [self->source setActionsBlocked:NO];
             }
         }];
 	} else {
@@ -407,8 +402,8 @@
 	NSDictionary *destinfo = [[NSFileManager defaultManager] attributesOfItemAtPath:[destination stringByResolvingSymlinksInPath] error:NULL];
 	if (destinfo) {
 		if (!collisionpanel) {
-			NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"CollisionPanel" bundle:nil] autorelease];
-			[nib instantiateRetainingTopLevelObjectsWithOwner:self];
+			NSNib *nib = [[NSNib alloc] initWithNibNamed:@"CollisionPanel" bundle:nil];
+			[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
 		}
 
 		[source setActionsBlocked:YES];

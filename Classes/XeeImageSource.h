@@ -26,7 +26,7 @@ extern NSString *XeeErrorDomain;
 @protocol XeeImageSourceDelegate;
 
 @interface XeeImageSource : NSObject {
-	id<XeeImageSourceDelegate> delegate;
+	id<XeeImageSourceDelegate> __unsafe_unretained delegate;
 	NSImage *icon;
 
 	XeeSortOrder sortorder;
@@ -46,8 +46,8 @@ extern NSString *XeeErrorDomain;
 - (void)start;
 - (void)stop;
 
-@property (assign) id<XeeImageSourceDelegate> delegate;
-@property (retain) NSImage *icon;
+@property (unsafe_unretained) id<XeeImageSourceDelegate> delegate;
+@property (strong) NSImage *icon;
 
 - (NSInteger)numberOfImages;
 - (NSInteger)indexOfCurrentImage;

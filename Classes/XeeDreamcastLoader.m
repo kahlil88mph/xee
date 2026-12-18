@@ -539,8 +539,8 @@ static void WritePixel(XeeDreamcastImage *self, int x, int y, uint32_t col)
 			break;
 		int len = [fh readUInt32LE];
 
-		XeeDreamcastImage *subimage = [[[XeeDreamcastImage alloc]
-			initWithHandle:[fh subHandleFrom:start length:len + 8]] autorelease];
+		XeeDreamcastImage *subimage = [[XeeDreamcastImage alloc]
+			initWithHandle:[fh subHandleFrom:start length:len + 8]];
 
 		[self addSubImage:subimage];
 

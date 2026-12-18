@@ -10,7 +10,7 @@
 	NSInteger droprow, dropnum;
 	BOOL movemode, surpressshortcut;
 
-	IBOutlet XeeController *controller;
+	IBOutlet __weak XeeController *controller; // owns this panel
 }
 
 - (void)awakeFromNib;

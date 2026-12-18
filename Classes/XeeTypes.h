@@ -294,8 +294,7 @@ void XeeMigrateColorDefaults(NSArray<NSString *> *keys);
 //
 
 @interface NSNib (XeeLoading)
-// Like the old -instantiateNibWithOwner:topLevelObjects:nil, which this replaces:
-// the caller owns one retain on each top-level object, which keeps windows whose
-// outlets don't retain them alive.
-- (BOOL)instantiateRetainingTopLevelObjectsWithOwner:(id)owner;
+// Instantiates the nib and appends its top-level objects to keeper, which must hold
+// them for as long as they are needed: nothing else retains top-level objects.
+- (BOOL)instantiateWithOwner:(id)owner keepingTopLevelObjectsIn:(NSMutableArray *)keeper;
 @end

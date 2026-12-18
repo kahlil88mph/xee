@@ -85,7 +85,6 @@
 - (void)stopSlideshow
 {
 	[slideshowtimer invalidate];
-	[slideshowtimer release];
 	slideshowtimer = nil;
 }
 
@@ -95,11 +94,11 @@
 		[self stopSlideshow];
 	} else {
 		slideshowcount = 0;
-		slideshowtimer = [[NSTimer scheduledTimerWithTimeInterval:1
+		slideshowtimer = [NSTimer scheduledTimerWithTimeInterval:1
 														   target:self
 														 selector:@selector(slideshowStep:)
 														 userInfo:nil
-														  repeats:YES] retain];
+														  repeats:YES];
 	}
 }
 
@@ -111,8 +110,8 @@
 - (IBAction)setCustomSlideshowDelay:(id)sender
 {
 	if (!delaypanel) {
-		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"SlideshowDelayPanel" bundle:nil] autorelease];
-		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
+		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"SlideshowDelayPanel" bundle:nil];
+		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
 	}
 
 	NSInteger delay = [[NSUserDefaults standardUserDefaults] integerForKey:XeeSlideshowCustomDelayKey];

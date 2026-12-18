@@ -7,14 +7,14 @@
 @class XeeImage, XeeController, XeeView;
 
 @interface XeeCollisionPanel : NSWindow {
-	id enddelegate;
+	__weak id enddelegate;
 	SEL endselector;
 
 	NSString *destinationpath;
 	int transfermode;
 	BOOL sheet;
 
-	IBOutlet XeeController *controller;
+	IBOutlet __weak XeeController *controller; // owns this panel
 	IBOutlet XeeView *icon;
 	IBOutlet NSTextField *titlefield;
 	IBOutlet NSTextField *oldsize;

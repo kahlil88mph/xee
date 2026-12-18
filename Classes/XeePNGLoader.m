@@ -6,7 +6,7 @@ int is_png_gray_palette(png_structp png, png_infop info);
 
 static void XeePNGReadData(png_structp png, png_bytep buf, png_size_t len)
 {
-	[(CSHandle *)png_get_io_ptr(png) readBytes:(int)len toBuffer:buf];
+	[(__bridge CSHandle *)png_get_io_ptr(png) readBytes:(int)len toBuffer:buf];
 }
 
 + (NSArray *)fileTypes
@@ -14,7 +14,7 @@ static void XeePNGReadData(png_structp png, png_bytep buf, png_size_t len)
 	static NSArray *fType;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		fType = [@[ @"png", NSFileTypeForHFSTypeCode('PNG '), NSFileTypeForHFSTypeCode('PNGf'), (NSString *)kUTTypePNG ] retain];
+		fType = @[ @"png", NSFileTypeForHFSTypeCode('PNG '), NSFileTypeForHFSTypeCode('PNGf'), (NSString *)kUTTypePNG ];
 	});
 	return fType;
 }
@@ -42,7 +42,7 @@ static void XeePNGReadData(png_structp png, png_bytep buf, png_size_t len)
 	if (setjmp(png_jmpbuf(png)))
 		return NULL;
 
-	png_set_read_fn(png, [self handle], XeePNGReadData);
+	png_set_read_fn(png, (__bridge void *)[self handle], XeePNGReadData); // the image keeps the handle alive
 	png_read_info(png, info); // read all PNG info up to image data
 
 	width = png_get_image_width(png, info);

@@ -16,7 +16,7 @@
 	static NSArray *fType;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		fType = [@[@"psd", NSFileTypeForHFSTypeCode('8BPS'), @"com.adobe.photoshop-image"] retain];
+		fType = @[@"psd", NSFileTypeForHFSTypeCode('8BPS'), @"com.adobe.photoshop-image"];
 	});
 	return fType;
 }
@@ -34,11 +34,6 @@
 	if (self = [super init]) {
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[super dealloc];
 }
 
 - (SEL)initLoader
@@ -79,8 +74,6 @@
 	int trans = (int)[parser indexOfTransparentColour];
 	if (trans >= 0)
 		[pal setTransparent:trans];
-
-	[parser release];
 
 	// Layers section
 	[fh seekToFileOffset:layermaskoffs];
@@ -166,7 +159,7 @@
 						len = [fh readUInt8];
 						[fh skipBytes:len + ((len & 1) ^ 1)];
 						len = [fh readUInt8];
-						NSString *datestr = [[[NSString alloc] initWithData:[fh readDataOfLength:len] encoding:NSISOLatin1StringEncoding] autorelease];
+						NSString *datestr = [[NSString alloc] initWithData:[fh readDataOfLength:len] encoding:NSISOLatin1StringEncoding];
 						[fh skipBytes:((len & 1) ^ 1) + 4];
 
 						NSDate *date = nil;
@@ -192,7 +185,6 @@
 							dateComps.second = second;
 							dateComps.timeZone = tz;
 							date = [[NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian] dateFromComponents:dateComps];
-							[dateComps release];
 						}
 
 						if ([fh readUInt32BE] == 'txtC') {
@@ -202,11 +194,11 @@
 
 							NSString *str;
 							if (len > 2 && annobytes[0] == 0xfe && annobytes[1] == 0xff)
-								str = [[[NSString alloc] initWithBytes:annobytes + 2
+								str = [[NSString alloc] initWithBytes:annobytes + 2
 																length:len - 2
-															  encoding:NSUTF16BigEndianStringEncoding] autorelease];
+															  encoding:NSUTF16BigEndianStringEncoding];
 							else
-								str = [[[NSString alloc] initWithData:annodata encoding:NSISOLatin1StringEncoding] autorelease];
+								str = [[NSString alloc] initWithData:annodata encoding:NSISOLatin1StringEncoding];
 
 							[annotations addObjectsFromArray:[XeePropertyItem itemsWithLabel:
 																				  NSLocalizedString(@"Annotation", @"Photoshop annotation property title")
@@ -272,47 +264,44 @@
 		XeeImage *mainimage = nil;
 		switch (mode) {
 			case XeePhotoshopBitmapMode:
-				mainimage = [[[XeeBitmapRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1 alpha:NO]
+				mainimage = [[XeeBitmapRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1 alpha:NO]
 																 width:width
-																height:height] autorelease];
+																height:height];
 				break;
 
 			case XeePhotoshopIndexedMode:
-				mainimage = [[[XeeIndexedRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1 alpha:NO]
+				mainimage = [[XeeIndexedRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1 alpha:NO]
 																  width:width
 																 height:height
-																palette:pal] autorelease];
+																palette:pal];
 				break;
 
 			case XeePhotoshopGreyscaleMode:
 			case XeePhotoshopDuotoneMode:
-				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1 alpha:hasalpha]
+				mainimage = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1 alpha:hasalpha]
 														   width:(int)width
 														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeGreyRawColourSpace
-														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (bitdepth == 32 ? XeeFloatingPointRawFlag : 0)]
-					autorelease];
+														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (bitdepth == 32 ? XeeFloatingPointRawFlag : 0)];
 				break;
 
 			case XeePhotoshopRGBMode:
-				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3 alpha:hasalpha]
+				mainimage = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3 alpha:hasalpha]
 														   width:(int)width
 														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeRGBRawColourSpace
-														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (bitdepth == 32 ? XeeFloatingPointRawFlag : 0)]
-					autorelease];
+														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (bitdepth == 32 ? XeeFloatingPointRawFlag : 0)];
 				break;
 
 			case XeePhotoshopCMYKMode:
-				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:4 alpha:hasalpha]
+				mainimage = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:4 alpha:hasalpha]
 														   width:(int)width
 														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeCMYKRawColourSpace
-														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)]
-					autorelease];
+														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)];
 
 				[(XeeRawImage *)mainimage setZeroPoint:1 onePoint:0 forChannel:0];
 				[(XeeRawImage *)mainimage setZeroPoint:1 onePoint:0 forChannel:1];
@@ -321,13 +310,12 @@
 				break;
 
 			case XeePhotoshopLabMode:
-				mainimage = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3 alpha:hasalpha]
+				mainimage = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3 alpha:hasalpha]
 														   width:(int)width
 														  height:(int)height
 														   depth:bitdepth
 													 colourSpace:XeeLabRawColourSpace
-														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)]
-					autorelease];
+														   flags:XeeBigEndianRawFlag | XeeAlphaPrecomposedRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)];
 				break;
 		}
 
@@ -391,7 +379,7 @@
 	switch (compression) {
 		case 0:
 			for (int i = 0; i < numchannels; i++) {
-				CSFileHandle *fh = [[handle copy] autorelease];
+				CSFileHandle *fh = [handle copy];
 				[fh skipBytes:i * bpr * height];
 				[array addObject:fh];
 			}
@@ -399,12 +387,12 @@
 
 		case 1:
 			for (int i = 0; i < numchannels; i++) {
-				XeePackbitsHandle *ph = [[[XeePackbitsHandle alloc] initWithHandle:[[handle copy] autorelease]
+				XeePackbitsHandle *ph = [[XeePackbitsHandle alloc] initWithHandle:[handle copy]
 																			  rows:(int)height
 																	   bytesPerRow:bpr
 																		   channel:i
 																				of:channels
-																	  previousSize:totalsize] autorelease];
+																	  previousSize:totalsize];
 				totalsize += [ph totalSize];
 				[array addObject:ph];
 			}
@@ -414,7 +402,7 @@
 	if (numchannels == 1)
 		return [array objectAtIndex:0];
 	else
-		return [[[XeeInterleavingHandle alloc] initWithHandles:array elementSize:bitdepth] autorelease];
+		return [[XeeInterleavingHandle alloc] initWithHandles:array elementSize:bitdepth];
 }
 
 - (int)bitDepth
@@ -454,7 +442,6 @@
 - (void)dealloc
 {
 	free(offsets);
-	[super dealloc];
 }
 
 - (uint8_t)produceByteAtOffset:(off_t)pos

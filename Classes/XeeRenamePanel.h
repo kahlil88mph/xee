@@ -3,11 +3,11 @@
 @class XeeController;
 
 @interface XeeRenamePanel : NSWindow {
-	id enddelegate;
+	__weak id enddelegate;
 	SEL endselector;
 	BOOL sheet;
 
-	IBOutlet XeeController *controller;
+	IBOutlet __weak XeeController *controller; // owns this panel
 	IBOutlet NSTextField *namefield;
 }
 

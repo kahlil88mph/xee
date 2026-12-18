@@ -109,7 +109,6 @@ static inline uint16_t clamp16(int a)
 				else
 					uncomposition = XeeRawUncomposeAlphaLast16;
 			} else {
-				[self release];
 				return nil;
 			}
 		}
@@ -201,8 +200,6 @@ static inline uint16_t clamp16(int a)
 		if (type) {
 			return self;
 		}
-
-		[self release];
 	}
 	return nil;
 }
@@ -210,7 +207,6 @@ static inline uint16_t clamp16(int a)
 - (void)dealloc
 {
 	free(buffer);
-	[super dealloc];
 }
 
 - (void)setZeroPoint:(float)low onePoint:(float)high forChannel:(int)channel

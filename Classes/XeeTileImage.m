@@ -18,7 +18,7 @@ struct XeeTileImageProviderInfo {
 	int a00, a01, a02;
 	int a10, a11, a12;
 
-	XeeTileImage *image;
+	CFTypeRef image; // the XeeTileImage that owns data, retained while the provider lives
 };
 
 @implementation XeeTileImage
@@ -50,10 +50,6 @@ struct XeeTileImageProviderInfo {
 		free(data);
 
 	[context makeCurrentContext];
-	[tiles release];
-	[context release];
-
-	[super dealloc];
 }
 
 - (void)setData:(uint8_t *)pixeldata freeData:(BOOL)willfree width:(NSInteger)pixelwidth height:(NSInteger)pixelheight
@@ -82,7 +78,6 @@ struct XeeTileImageProviderInfo {
 
 	// Reset everything
 	completed = uploaded = drawn = XeeEmptySpan;
-	[tiles release];
 	tiles = nil;
 }
 
@@ -165,7 +160,7 @@ static BOOL XeeHasGLExtension(const char *name)
 		return;
 
 	if (!tiles) {
-		context = [[NSOpenGLContext currentContext] retain];
+		context = [NSOpenGLContext currentContext];
 
 		if (![[NSUserDefaults standardUserDefaults] boolForKey:XeeForce2DKey] &&
 			XeeHasGLExtension("GL_EXT_texture_rectangle"))
@@ -297,7 +292,7 @@ static BOOL XeeHasGLExtension(const char *name)
 			for (NSInteger col = 0; col < cols; col++) {
 				NSInteger tile_w = (col == cols - 1) ? (width - (cols - 1) * maxtilesize) : maxtilesize;
 
-				XeeBitmapTile *tile = [[[XeeBitmapTile alloc] initWithTarget:textarget
+				XeeBitmapTile *tile = [[XeeBitmapTile alloc] initWithTarget:textarget
 															  internalFormat:texintformat
 																		   x:col * maxtilesize
 																		   y:row * maxtilesize
@@ -305,7 +300,7 @@ static BOOL XeeHasGLExtension(const char *name)
 																	  height:tile_h
 																	  format:texformat
 																		type:textype
-																		data:data] autorelease];
+																		data:data];
 				if (tile)
 					[tiles addObject:tile];
 			}
@@ -340,7 +335,7 @@ static BOOL XeeHasGLExtension(const char *name)
 				while (x + colsize > width)
 					colsize /= 2;
 
-				XeeBitmapTile *tile = [[[XeeBitmapTile alloc] initWithTarget:textarget
+				XeeBitmapTile *tile = [[XeeBitmapTile alloc] initWithTarget:textarget
 															  internalFormat:texintformat
 																		   x:x
 																		   y:y
@@ -348,7 +343,7 @@ static BOOL XeeHasGLExtension(const char *name)
 																	  height:rowsize
 																	  format:texformat
 																		type:textype
-																		data:data] autorelease];
+																		data:data];
 				if (tile)
 					[tiles addObject:tile];
 
@@ -551,7 +546,7 @@ static BOOL XeeHasGLExtension(const char *name)
 		info->a10 = (int)m.a10;
 		info->a11 = (int)m.a11;
 		info->a12 = (int)(m.a12 + (m.a10 + m.a11) / 4.0);
-		info->image = self;
+		info->image = NULL;
 
 		CGDataProviderSequentialCallbacks callbacks =
 			{0, XeeTileImageGetBytes, XeeTileImageSkipBytes, XeeTileImageRewind, XeeTileImageReleaseInfo};
@@ -559,7 +554,7 @@ static BOOL XeeHasGLExtension(const char *name)
 		CGDataProviderRef provider = CGDataProviderCreateSequential(info, &callbacks);
 
 		if (provider) {
-			[self retain];
+			info->image = CFBridgingRetain(self); // released by XeeTileImageReleaseInfo
 
 			CGColorSpaceRef colorspace = [self createColorSpaceForCGImage];
 			if (colorspace) {
@@ -661,7 +656,8 @@ void XeeTileImageRewind(void *infoptr)
 void XeeTileImageReleaseInfo(void *infoptr)
 {
 	struct XeeTileImageProviderInfo *info = (struct XeeTileImageProviderInfo *)infoptr;
-	[info->image release];
+	if (info->image)
+		CFRelease(info->image);
 	free(info);
 }
 

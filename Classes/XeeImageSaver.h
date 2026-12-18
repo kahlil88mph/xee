@@ -16,6 +16,6 @@
 @property (readonly, copy) NSString *format;
 @property (readonly, copy) NSString *extension;
 - (BOOL)save:(NSString *)filename;
-@property (retain) XeeSLControl *control;
+@property (strong) XeeSLControl *control;
 
 @end

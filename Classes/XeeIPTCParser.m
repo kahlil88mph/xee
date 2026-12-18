@@ -36,8 +36,8 @@ static NSString *XeeLookupIPTCTag(int record, int dataset, int *type);
 					id value = @"";
 					switch (type) {
 						case XeeIPTCString:
-							value = [[[NSString alloc] initWithData:[handle readDataOfLength:size]
-														   encoding:NSUTF8StringEncoding] autorelease];
+							value = [[NSString alloc] initWithData:[handle readDataOfLength:size]
+														   encoding:NSUTF8StringEncoding];
 							break;
 
 						case XeeIPTCBinary:
@@ -84,12 +84,6 @@ static NSString *XeeLookupIPTCTag(int record, int dataset, int *type);
 		}
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[props release];
-	[super dealloc];
 }
 
 - (NSArray *)propertyArray

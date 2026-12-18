@@ -40,7 +40,6 @@ static float XeeSincFilter(float u, float v)
 {
 	if (self = [super init]) {
 		if (!(samples = calloc(count, sizeof(XeeSamplePoint)))) {
-			[self release];
 			return nil;
 		}
 		num = count;
@@ -51,7 +50,6 @@ static float XeeSincFilter(float u, float v)
 - (void)dealloc
 {
 	free(samples);
-	[super dealloc];
 }
 
 - (void)filterWithFunction:(XeeFilterFunction)filter
@@ -86,9 +84,9 @@ static int XeeSamplePointSorter(const void *a, const void *b)
 	XeeSampleSet *set = [setdict objectForKey:name];
 	if (!set) {
 		if ([distname isEqual:@"bestCandidate"])
-			set = [[[XeeBestCandidateSamples alloc] initWithCount:count] autorelease];
+			set = [[XeeBestCandidateSamples alloc] initWithCount:count];
 		else if ([distname isEqual:@"nRooks"])
-			set = [[[XeeNRooksSamples alloc] initWithCount:count] autorelease];
+			set = [[XeeNRooksSamples alloc] initWithCount:count];
 		else
 			return nil;
 

@@ -48,10 +48,9 @@
 
 @end
 
-
 static NSInteger XeePDFSortPages(id first, id second, void *context)
 {
-	NSDictionary *order = (NSDictionary *)context;
+	NSDictionary *order = (__bridge NSDictionary *)context;
 	NSNumber *firstpage = [order objectForKey:[first reference]];
 	NSNumber *secondpage = [order objectForKey:[second reference]];
 	if (!firstpage && !secondpage)
@@ -74,32 +73,24 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 - (id)initWithFile:(NSString *)pdfname
 {
 	if (self = [super init]) {
-		filename = [pdfname retain];
+		filename = pdfname;
 		parser = nil;
 
 		[self setIcon:[[NSWorkspace sharedWorkspace] iconForFile:filename]];
 		[icon setSize:NSMakeSize(16, 16)];
 
 		@try {
-			parser = [[PDFParser parserForPath:filename] retain];
+			parser = [PDFParser parserForPath:filename];
 		}
 		@catch (id e) {
 		}
 
 		if (!parser) {
-			[self release];
 			return nil;
 		}
 	}
 
 	return self;
-}
-
-- (void)dealloc
-{
-	[filename release];
-	[parser release];
-	[super dealloc];
 }
 
 - (void)start
@@ -156,7 +147,7 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 		}
 
 		// Sort image in page order
-		[images sortUsingFunction:XeePDFSortPages context:order];
+		[images sortUsingFunction:XeePDFSortPages context:(__bridge void *)order];
 
 		enumerator = [images objectEnumerator];
 		PDFStream *image;
@@ -173,7 +164,7 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 			if (imgname)
 				name = [NSString stringWithFormat:@"%@ (%@)", imgname, name];
 
-			[self addEntry:[[[XeePDFEntry alloc] initWithPDFStream:image name:name] autorelease]];
+			[self addEntry:[[XeePDFEntry alloc] initWithPDFStream:image name:name]];
 		}
 	}
 	@catch (id e) {
@@ -209,18 +200,11 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 - (id)initWithPDFStream:(PDFStream *)stream name:(NSString *)descname
 {
 	if (self = [super init]) {
-		object = [stream retain];
-		name = [descname retain];
+		object = stream;
+		name = descname;
 		complained = NO;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[object release];
-	[name release];
-	[super dealloc];
 }
 
 - (XeeImage *)produceImage
@@ -233,18 +217,17 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 	if ([object isJPEGImage]) {
 		CSHandle *subhandle = [object JPEGHandle];
 		if (subhandle)
-			newimage = [[[XeeJPEGImage alloc] initWithHandle:subhandle] autorelease];
+			newimage = [[XeeJPEGImage alloc] initWithHandle:subhandle];
 	} else if ([object isJPEG2000Image]) {
 		CSHandle *subhandle = [object JPEGHandle];
 		if (subhandle)
-			newimage = [[[XeeImageIOImage alloc] initWithHandle:subhandle] autorelease];
+			newimage = [[XeeImageIOImage alloc] initWithHandle:subhandle];
 	} else if ([object isBitmap] || [object isMask]) {
 		CSHandle *subhandle = [object handle];
 
-		newimage = [[[XeeBitmapRawImage alloc] initWithHandle:subhandle
+		newimage = [[XeeBitmapRawImage alloc] initWithHandle:subhandle
 														width:[dict intValueForKey:@"Width" default:0]
-													   height:[dict intValueForKey:@"Height" default:0]]
-			autorelease];
+													   height:[dict intValueForKey:@"Height" default:0]];
 
 		if (decode)
 			[(XeeBitmapRawImage *)newimage setZeroPoint:[[decode objectAtIndex:0] floatValue] onePoint:[[decode objectAtIndex:1] floatValue]];
@@ -256,12 +239,12 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 		CSHandle *subhandle = [object handle];
 
 		if (subhandle)
-			newimage = [[[XeeRawImage alloc] initWithHandle:subhandle
+			newimage = [[XeeRawImage alloc] initWithHandle:subhandle
 													  width:[dict intValueForKey:@"Width" default:0]
 													 height:[dict intValueForKey:@"Height" default:0]
 													  depth:bpc
 												colourSpace:XeeGreyRawColourSpace
-													  flags:XeeNoAlphaRawFlag] autorelease];
+													  flags:XeeNoAlphaRawFlag];
 
 		if (decode)
 			[(XeeRawImage *)newimage setZeroPoint:[[decode objectAtIndex:0] floatValue] onePoint:[[decode objectAtIndex:1] floatValue] forChannel:0];
@@ -272,12 +255,12 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 		CSHandle *subhandle = [object handle];
 
 		if (subhandle)
-			newimage = [[[XeeRawImage alloc] initWithHandle:subhandle
+			newimage = [[XeeRawImage alloc] initWithHandle:subhandle
 													  width:[dict intValueForKey:@"Width" default:0]
 													 height:[dict intValueForKey:@"Height" default:0]
 													  depth:bpc
 												colourSpace:XeeRGBRawColourSpace
-													  flags:XeeNoAlphaRawFlag] autorelease];
+													  flags:XeeNoAlphaRawFlag];
 
 		if (decode) {
 			[(XeeRawImage *)newimage setZeroPoint:[[decode objectAtIndex:0] floatValue] onePoint:[[decode objectAtIndex:1] floatValue] forChannel:0];
@@ -290,12 +273,12 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 		CSHandle *subhandle = [object handle];
 
 		if (subhandle)
-			newimage = [[[XeeRawImage alloc] initWithHandle:subhandle
+			newimage = [[XeeRawImage alloc] initWithHandle:subhandle
 													  width:[dict intValueForKey:@"Width" default:0]
 													 height:[dict intValueForKey:@"Height" default:0]
 													  depth:bpc
 												colourSpace:XeeCMYKRawColourSpace
-													  flags:XeeNoAlphaRawFlag] autorelease];
+													  flags:XeeNoAlphaRawFlag];
 
 		if (decode) {
 			[(XeeRawImage *)newimage setZeroPoint:[[decode objectAtIndex:0] floatValue] onePoint:[[decode objectAtIndex:1] floatValue] forChannel:0];
@@ -309,12 +292,12 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 		CSHandle *subhandle = [object handle];
 
 		if (subhandle)
-			newimage = [[[XeeRawImage alloc] initWithHandle:subhandle
+			newimage = [[XeeRawImage alloc] initWithHandle:subhandle
 													  width:[dict intValueForKey:@"Width" default:0]
 													 height:[dict intValueForKey:@"Height" default:0]
 													  depth:bpc
 												colourSpace:XeeLabRawColourSpace
-													  flags:XeeNoAlphaRawFlag] autorelease];
+													  flags:XeeNoAlphaRawFlag];
 
 		if (decode) {
 			[(XeeRawImage *)newimage setZeroPoint:[[decode objectAtIndex:0] floatValue] onePoint:[[decode objectAtIndex:1] floatValue] forChannel:0];
@@ -344,11 +327,11 @@ static NSInteger XeePDFSortPages(id first, id second, void *context)
 				CSHandle *subhandle = [object handle];
 
 				if (subhandle)
-					newimage = [[[XeeIndexedRawImage alloc] initWithHandle:subhandle
+					newimage = [[XeeIndexedRawImage alloc] initWithHandle:subhandle
 																	 width:subwidth
 																	height:subheight
 																	 depth:bpc
-																   palette:pal] autorelease];
+																   palette:pal];
 				[newimage setDepthIndexed:colours];
 			}
 		}

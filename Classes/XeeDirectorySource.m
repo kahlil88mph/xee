@@ -15,12 +15,11 @@
 		scheduledimagerename = scheduledimagerefresh = scheduleddirrefresh = NO;
 
 		first = nil;
-		dirref = [directory retain];
+		dirref = directory;
 
 		if (dirref)
 			return self;
 	}
-	[self release];
 	return nil;
 }
 
@@ -41,13 +40,12 @@
 		scheduledimagerename = scheduledimagerefresh = scheduleddirrefresh = NO;
 
 		first = [[XeeDirectoryEntry alloc] initWithRef:ref image:image];
-		dirref = [[ref parent] retain];
+		dirref = [ref parent];
 
 		if (dirref)
 			return self;
 	}
 
-	[self release];
 	return nil;
 }
 
@@ -55,11 +53,6 @@
 {
 	[[XeeKQueue defaultKQueue] removeObserver:self ref:dirref];
 	[[XeeKQueue defaultKQueue] removeObserver:self ref:imgref];
-	[dirref release];
-	[imgref release];
-	[first release];
-
-	[super dealloc];
 }
 
 - (void)start
@@ -75,7 +68,6 @@
 	else
 		[self pickImageAtIndex:0];
 
-	[first release];
 	first = nil;
 }
 
@@ -198,7 +190,6 @@
 - (void)setCurrentEntry:(XeeFileEntry *)entry
 {
 	[[XeeKQueue defaultKQueue] removeObserver:self ref:imgref];
-	[imgref release];
 	imgref = nil;
 
 	// Cancel pending image updates if the image changed.
@@ -208,7 +199,7 @@
 	[super setCurrentEntry:entry];
 
 	if (entry) {
-		imgref = [[entry ref] retain];
+		imgref = [entry ref];
 		[[XeeKQueue defaultKQueue] addObserver:self
 									  selector:@selector(fileChanged:)
 										   ref:imgref
@@ -426,7 +417,7 @@
 
 + (XeeDirectoryEntry *)entryWithRef:(XeeFSRef *)ref image:(XeeImage *)image
 {
-	return [[[XeeDirectoryEntry alloc] initWithRef:ref image:image] autorelease];
+	return [[XeeDirectoryEntry alloc] initWithRef:ref image:image];
 }
 
 - (id)initWithRef:(XeeFSRef *)fsref
@@ -437,8 +428,8 @@
 - (id)initWithRef:(XeeFSRef *)fsref image:(XeeImage *)image
 {
 	if (self = [super init]) {
-		ref = [fsref retain];
-		savedimage = [image retain];
+		ref = fsref;
+		savedimage = image;
 		//[self readAttributes];
 	}
 	return self;
@@ -447,17 +438,11 @@
 - (id)initAsCopyOf:(XeeDirectoryEntry *)other
 {
 	if (self = [super initAsCopyOf:other]) {
-		ref = [other->ref retain];
+		ref = other->ref;
 		size = other->size;
 		time = other->time;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[ref release];
-	[super dealloc];
 }
 
 - (void)prepareForSortingBy:(XeeSortOrder)sortorder

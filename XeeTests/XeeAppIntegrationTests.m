@@ -52,12 +52,21 @@ static NSData *TestImageData(CFStringRef type, int width, int height)
 static BOOL WaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 {
 	NSDate *deadline = [NSDate dateWithTimeIntervalSinceNow:timeout];
-	while (!condition()) {
+	for (;;) {
+		// Drain per iteration, as the app's event loop does after each event; the
+		// condition gets its own pool because reading a __weak variable autoreleases.
+		BOOL done;
+		@autoreleasepool {
+			done = condition();
+		}
+		if (done)
+			return YES;
 		if ([deadline timeIntervalSinceNow] < 0)
 			return NO;
-		[[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+		@autoreleasepool {
+			[[NSRunLoop currentRunLoop] runUntilDate:[NSDate dateWithTimeIntervalSinceNow:0.05]];
+		}
 	}
-	return YES;
 }
 
 static XeeController *ControllerShowingFile(NSString *name)
@@ -388,6 +397,39 @@ static void CollectColorWells(NSView *view, NSMutableArray *wells)
 	XCTAssertTrue(loaded, @"the encrypted image didn't load");
 	if (controller)
 		[self closeController:controller];
+}
+
+- (void)testClosedWindowsAreFreed
+{
+	// Each window's controller keeps its nib objects (itself included) until the
+	// window closes. Check that closing really frees the controller, its window and
+	// its image, so nothing leaks per window.
+	for (int round = 0; round < 4; round++) {
+		__weak XeeController *weakController = nil;
+		__weak NSWindow *weakWindow = nil;
+		__weak XeeImage *weakImage = nil;
+
+		@autoreleasepool {
+			XeeController *controller = [self openTestImages];
+			if (!controller)
+				return;
+			weakController = controller;
+			weakWindow = [controller window];
+			weakImage = [controller image];
+			XCTAssertNotNil(weakImage);
+			[self closeController:controller];
+		}
+
+		XCTAssertTrue(WaitFor(5, ^{ return (BOOL)(weakController == nil); }), @"round %d: controller was not freed", round);
+		XCTAssertTrue(WaitFor(5, ^{ return (BOOL)(weakImage == nil); }), @"round %d: image was not freed", round);
+		XCTAssertTrue(WaitFor(5, ^{ return (BOOL)(weakWindow == nil); }), @"round %d: window was not freed", round);
+
+		// A fresh folder each round, so each image opens a new window.
+		[[NSFileManager defaultManager] removeItemAtPath:folder error:NULL];
+		[folder release];
+		folder = [[NSTemporaryDirectory() stringByAppendingPathComponent:[[NSUUID UUID] UUIDString]] retain];
+		[[NSFileManager defaultManager] createDirectoryAtPath:folder withIntermediateDirectories:YES attributes:nil error:NULL];
+	}
 }
 
 @end

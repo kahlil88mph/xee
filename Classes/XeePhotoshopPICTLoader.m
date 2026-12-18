@@ -28,12 +28,6 @@
 	return self;
 }
 
-- (void)dealloc
-{
-	[image release];
-	[super dealloc];
-}
-
 - (void)load
 {
 	CSHandle *fh = [self handle];
@@ -397,12 +391,11 @@
 - (void)fallback
 {
 	NSLog(@"falling back for %@", ref);
-	[image release];
 	image = nil;
 
 	[handle seekToFileOffset:0];
 	//	XeeImage *fallbackimage=[[[XeeQuicktimeImage alloc] initWithHandle:handle ref:ref attributes:attrs] autorelease];
-	XeeImage *fallbackimage = [[[XeeImageIOImage alloc] initWithHandle:handle ref:ref attributes:attrs] autorelease];
+	XeeImage *fallbackimage = [[XeeImageIOImage alloc] initWithHandle:handle ref:ref attributes:attrs];
 	if (!fallbackimage)
 		XeeImageLoaderDone(NO);
 

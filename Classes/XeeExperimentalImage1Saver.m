@@ -44,7 +44,7 @@ static int fi(int x, int y);
 		int pixelwidth = (int)CGImageGetWidth(cgimage);
 		int pixelheight = (int)CGImageGetHeight(cgimage);
 
-		XeeBitmapImage *bmimage = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeNRGB8 width:pixelwidth height:pixelheight] autorelease];
+		XeeBitmapImage *bmimage = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeNRGB8 width:pixelwidth height:pixelheight];
 
 		if (image) {
 			CGContextRef cgcontext = [bmimage createCGContext];

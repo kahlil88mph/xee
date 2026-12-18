@@ -40,7 +40,7 @@
 						int len = [handle readUInt8];
 						[props addObject:[XeePropertyItem itemWithLabel:
 															  NSLocalizedString(@"Caption", @"Caption property title")
-																  value:[[[NSString alloc] initWithData:[handle readDataOfLength:len] encoding:NSWindowsCP1252StringEncoding] autorelease]]];
+																  value:[[NSString alloc] initWithData:[handle readDataOfLength:len] encoding:NSWindowsCP1252StringEncoding]]];
 					} break;
 
 					case 0x03f2: // Background color
@@ -50,8 +50,7 @@
 					{
 						//NSLog(@"%@",[handle readDataOfLength:chunklen]);
 						XeeIPTCParser *parser = [[XeeIPTCParser alloc] initWithHandle:[handle subHandleOfLength:chunklen]];
-						iptcprops = [[parser propertyArray] retain];
-						[parser release];
+						iptcprops = [parser propertyArray];
 					} break;
 
 					case 0x0406: // JPEG quality
@@ -131,7 +130,7 @@
 					case 0x040b: // Copyright URL
 						[props addObject:[XeePropertyItem itemWithLabel:
 															  NSLocalizedString(@"Copyright URL", @"Copyright URL property title")
-																  value:[NSURL URLWithString:[[[NSString alloc] initWithData:[handle readDataOfLength:chunklen] encoding:NSISOLatin1StringEncoding] autorelease]]]];
+																  value:[NSURL URLWithString:[[NSString alloc] initWithData:[handle readDataOfLength:chunklen] encoding:NSISOLatin1StringEncoding]]]];
 						break;
 
 					case 0x040f: // ICC profile
@@ -164,8 +163,8 @@
 						int len = [handle readUInt32BE];
 						[props addObject:[XeePropertyItem itemWithLabel:
 															  NSLocalizedString(@"Workflow URL", @"Workflow URL property title")
-																  value:[NSURL URLWithString:[[[NSString alloc] initWithData:[handle readDataOfLength:len * 2]
-																													encoding:NSUTF16BigEndianStringEncoding] autorelease]]]];
+																  value:[NSURL URLWithString:[[NSString alloc] initWithData:[handle readDataOfLength:len * 2]
+																													encoding:NSUTF16BigEndianStringEncoding]]]];
 					} break;
 
 					case 0x0415: // URL List
@@ -177,12 +176,12 @@
 						hasmerged = [handle readUInt8];
 
 						int writerlen = [handle readUInt32BE];
-						NSString *writer = [[[NSString alloc] initWithData:[handle readDataOfLength:writerlen * 2]
-																  encoding:NSUTF16BigEndianStringEncoding] autorelease];
+						NSString *writer = [[NSString alloc] initWithData:[handle readDataOfLength:writerlen * 2]
+																  encoding:NSUTF16BigEndianStringEncoding];
 
 						int readerlen = [handle readUInt32BE];
-						NSString *reader = [[[NSString alloc] initWithData:[handle readDataOfLength:readerlen * 2]
-																  encoding:NSUTF16BigEndianStringEncoding] autorelease];
+						NSString *reader = [[NSString alloc] initWithData:[handle readDataOfLength:readerlen * 2]
+																  encoding:NSUTF16BigEndianStringEncoding];
 
 						/*fileversion=*/[handle readUInt32BE];
 
@@ -210,15 +209,13 @@
 					case 0x0422: // Exif
 					{
 						XeeEXIFParser *parser = [[XeeEXIFParser alloc] initWithData:[handle readDataOfLength:chunklen]];
-						exifprops = [[parser propertyArray] retain];
-						[parser release];
+						exifprops = [parser propertyArray];
 					} break;
 
 					case 0x0424: // XMP
 					{
 						XeeXMPParser *parser = [[XeeXMPParser alloc] initWithHandle:[handle subHandleOfLength:chunklen]];
-						xmpprops = [[parser propertyArray] retain];
-						[parser release];
+						xmpprops = [parser propertyArray];
 					} break;
 
 					default:
@@ -237,16 +234,6 @@
 		}
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[props release];
-	[xmpprops release];
-	[iptcprops release];
-	[exifprops release];
-
-	[super dealloc];
 }
 
 - (NSArray *)propertyArrayWithPhotoshopFirst:(BOOL)psfirst

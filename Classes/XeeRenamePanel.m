@@ -42,13 +42,9 @@
 		[[self sheetParent] endSheet:self];
 	[self orderOut:nil];
 
-	NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:[enddelegate methodSignatureForSelector:endselector]];
-	[invocation setSelector:endselector];
-	[invocation setArgument:&self atIndex:2];
-	[invocation setArgument:&res atIndex:3];
-	[invocation setArgument:&newname atIndex:4];
-
-	[invocation invokeWithTarget:enddelegate];
+	// -(void)renamePanelEnd:(XeeRenamePanel *)panel returnCode:(int)res filename:(NSString *)newname
+	void (*end)(id, SEL, id, int, NSString *) = (void (*)(id, SEL, id, int, NSString *))[enddelegate methodForSelector:endselector];
+	end(enddelegate, endselector, self, res, newname);
 }
 
 @end

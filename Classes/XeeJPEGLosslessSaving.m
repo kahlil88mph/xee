@@ -202,7 +202,7 @@
 
 			// Modify EXIF
 			if (XeeTestJPEGMarker(marker, 1, 6, "Exif\000")) {
-				XeeEXIFParser *exif = [[[XeeEXIFParser alloc] initWithBuffer:marker->data + 6 length:marker->data_length - 6 mutable:YES] autorelease];
+				XeeEXIFParser *exif = [[XeeEXIFParser alloc] initWithBuffer:marker->data + 6 length:marker->data_length - 6 mutable:YES];
 
 				[exif setLong:1 forTag:XeeOrientationTag set:XeeStandardTagSet];
 

@@ -38,7 +38,6 @@
 				big_endian = NO;
 				break;
 			default:
-				[self release];
 				return nil;
 		}
 
@@ -46,7 +45,6 @@
 
 		file_type = [super readID];
 		if (type && file_type != type) {
-			[self release];
 			return nil;
 		}
 
@@ -210,12 +208,12 @@ XeeIFFReadValueImpl(uint32_t, readID);
 
 - (NSData *)chunkContents
 {
-	return [[self copyChunkContents] autorelease];
+	return [self copyChunkContents];
 }
 
 - (NSData *)remainingChunkContents
 {
-	return [[self copyRemainingChunkContents] autorelease];
+	return [self copyRemainingChunkContents];
 }
 
 - (NSData *)copyChunkContents
@@ -253,7 +251,7 @@ XeeIFFReadValueImpl(uint32_t, readID);
 	if (!curr_start)
 		[self _raiseChunk];
 	[super seekToFileOffset:curr_start - 8];
-	return [[[XeeIFFHandle alloc] initWithFilePointer:fh closeOnDealloc:NO description:self.name fileType:0] autorelease];
+	return [[XeeIFFHandle alloc] initWithFilePointer:fh closeOnDealloc:NO description:self.name fileType:0];
 }
 
 - (void)_raiseChunk
@@ -282,7 +280,7 @@ XeeIFFReadValueImpl(uint32_t, readID);
 	}
 
 	FILE *fh = fopen([path fileSystemRepresentation], "rb");
-	XeeIFFHandle *handle = [[[self alloc] initWithFilePointer:fh closeOnDealloc:YES description:path fileType:type] autorelease];
+	XeeIFFHandle *handle = [[self alloc] initWithFilePointer:fh closeOnDealloc:YES description:path fileType:type];
 	if (handle) {
 		return handle;
 	}

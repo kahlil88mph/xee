@@ -1,4 +1,5 @@
 #import "XeeImageSource.h"
+#import "XeeImage.h"
 #import "XeePrefKeys.h"
 
 #import <pthread.h>
@@ -31,9 +32,6 @@ NSString *XeeErrorDomain = @"XeeErrorDomain";
 - (void)dealloc
 {
 	free(rand_ordering);
-	[icon release];
-	[pendingimage release];
-	[super dealloc];
 }
 
 - (void)start
@@ -138,7 +136,6 @@ NSString *XeeErrorDomain = @"XeeErrorDomain";
 		actionsblocked = NO;
 		if (pendingimagechange) {
 			[self triggerImageChangeAction:pendingimage];
-			[pendingimage release];
 			pendingimage = nil;
 			pendingimagechange = NO;
 		}
@@ -313,8 +310,7 @@ NSString *XeeErrorDomain = @"XeeErrorDomain";
 {
 	if (actionsblocked) {
 		if (image != pendingimage) {
-			[pendingimage release];
-			pendingimage = [image retain];
+			pendingimage = image;
 		}
 		pendingimagechange = YES;
 	} else {

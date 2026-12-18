@@ -40,7 +40,7 @@
 
 @interface XeeToolItem : XeeSegmentedItem {
 	SEL sel;
-	id target;
+	__weak id target; // the window controller, which owns the toolbar
 }
 
 + (instancetype)itemWithIdentifier:(NSString *)identifier

@@ -74,14 +74,8 @@ static GLuint make_resize_texture(void);
 	[[self openGLContext] makeCurrentContext];
 	glDeleteTextures(1, &resizetex);
 
-	[tool release];
-
 	[image setAnimating:NO];
 	[image setDelegate:nil];
-	[image release];
-	[scrolltimer release];
-
-	[super dealloc];
 }
 
 - (void)awakeFromNib
@@ -396,7 +390,7 @@ static GLuint make_resize_texture(void);
 {
 	if (!scrolltimer) {
 		prevtime = XeeGetTime();
-		scrolltimer = [[NSTimer scheduledTimerWithTimeInterval:1.0 / 60.0 target:self selector:@selector(scroll:) userInfo:nil repeats:YES] retain];
+		scrolltimer = [NSTimer scheduledTimerWithTimeInterval:1.0 / 60.0 target:self selector:@selector(scroll:) userInfo:nil repeats:YES];
 
 		lowquality = YES;
 	}
@@ -406,7 +400,6 @@ static GLuint make_resize_texture(void);
 {
 	if (scrolltimer) {
 		[scrolltimer invalidate];
-		[scrolltimer release];
 		scrolltimer = nil;
 
 		lowquality = NO;
@@ -522,8 +515,7 @@ static GLuint make_resize_texture(void);
 	// cancel tool
 
 	if (image != img) {
-		[image release];
-		image = [img retain];
+		image = img;
 	}
 
 	[image setDelegate:self];
@@ -538,10 +530,9 @@ static GLuint make_resize_texture(void);
 		return;
 	XeeTool *oldtool = tool;
 
-	tool = [newtool retain];
+	tool = newtool;
 
 	[oldtool end];
-	[oldtool release];
 
 	[newtool begin];
 

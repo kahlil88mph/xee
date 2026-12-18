@@ -46,6 +46,7 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 	CGImageRef copiedcgimage;
 
 	NSMutableArray *tasks;
+	NSMutableArray *nibobjects; // top-level objects of nibs this controller loaded, and of its own window nib
 
 	IBOutlet NSWindow *window;
 	IBOutlet XeeView *imageview;
@@ -90,6 +91,9 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 
 - (NSWindow *)window;
 - (XeeFullScreenWindow *)fullScreenWindow;
+// Takes ownership of the top-level objects of the nib that created this controller,
+// including the controller itself; -dismantle lets them go when the window closes.
+- (void)adoptNibObjects:(NSArray *)objects;
 - (XeeImageSource *)imageSource;
 - (XeeImage *)image;
 - (NSDrawer *)drawer;
@@ -106,7 +110,7 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 
 @property (nonatomic) CGFloat zoom;
 @property (readonly, getter=isFullscreen) BOOL fullscreen;
-@property (nonatomic, retain) XeeImage *image;
+@property (nonatomic, strong) XeeImage *image;
 
 - (void)updateWindowPosition;
 - (void)setImageSize:(NSSize)size;

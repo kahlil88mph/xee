@@ -67,8 +67,8 @@
 @property (readonly) XeeMatrix imageToViewTransformMatrix;
 @property (readonly) XeeMatrix viewToImageTransformMatrix;
 @property (assign) id<XeeViewDelegate> delegate;
-@property (nonatomic, retain) XeeImage *image;
-@property (nonatomic, retain) XeeTool *tool;
+@property (nonatomic, strong) XeeImage *image;
+@property (nonatomic, strong) XeeTool *tool;
 
 - (void)setImageSize:(NSSize)size;
 - (void)setDrawResizeCorner:(BOOL)draw;

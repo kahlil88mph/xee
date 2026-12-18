@@ -23,7 +23,6 @@
 		if (exiftags) {
 			return self;
 		}
-		[self release];
 	}
 	return nil;
 }
@@ -32,17 +31,14 @@
 {
 	dataobject = [dataobject copy];
 	if (self = [self initWithBuffer:(void *)[dataobject bytes] length:(int)[dataobject length] mutable:NO]) {
-		dataobj = [dataobject retain];
+		dataobj = dataobject;
 	}
-	[dataobject release];
 	return self;
 }
 
 - (void)dealloc
 {
 	exiffree(exiftags);
-	[dataobj release];
-	[super dealloc];
 }
 
 - (NSString *)stringForTag:(XeeEXIFTag)tag set:(XeeEXIFTagSet)set

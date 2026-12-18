@@ -44,6 +44,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 {
 	if (self = [super init]) {
 		filesopened = NO;
+		nibobjects = [[NSMutableArray alloc] init];
 		openediconset = nil;
 		prefswindow = nil;
 		iconwindow = nil;
@@ -369,34 +370,34 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 
 		XeeImageSource *source = nil;
 		if ([ref isDirectory]) {
-			source = [[[XeeDirectorySource alloc] initWithDirectory:ref] autorelease];
+			source = [[XeeDirectorySource alloc] initWithDirectory:ref];
 			dirref = ref;
 		} else {
 			if (!source) {
-				source = [[[XeePDFSource alloc] initWithFile:filename] autorelease];
+				source = [[XeePDFSource alloc] initWithFile:filename];
 				dirref = nil;
 			}
 
 			if (!source) {
-				source = [[[XeeSWFSource alloc] initWithFile:filename] autorelease];
+				source = [[XeeSWFSource alloc] initWithFile:filename];
 				dirref = nil;
 			}
 
 			if (!source) {
 				XeeImage *image = [XeeImage imageForRef:ref];
 				if (image) {
-					source = [[[XeeDirectorySource alloc] initWithImage:image] autorelease];
+					source = [[XeeDirectorySource alloc] initWithImage:image];
 					dirref = [ref parent];
 				}
 			}
 
 			if (!source) {
-				source = [[[XeeArchiveSource alloc] initWithArchive:filename] autorelease];
+				source = [[XeeArchiveSource alloc] initWithArchive:filename];
 				dirref = nil;
 			}
 
 			if (!source) {
-				source = [[[XeeDirectorySource alloc] initWithRef:ref] autorelease];
+				source = [[XeeDirectorySource alloc] initWithRef:ref];
 				dirref = [ref parent];
 			}
 		}
@@ -466,8 +467,8 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	if (!filename)
 		return;
 
-	NSArray *apps = [(NSArray *)LSCopyApplicationURLsForURL((CFURLRef)[NSURL fileURLWithPath:filename], kLSRolesEditor) autorelease];
-	NSMenu *defmenu = [[[NSMenu alloc] init] autorelease];
+	NSArray *apps = (NSArray *)CFBridgingRelease(LSCopyApplicationURLsForURL((__bridge CFURLRef)[NSURL fileURLWithPath:filename], kLSRolesEditor));
+	NSMenu *defmenu = [[NSMenu alloc] init];
 	NSString *defeditor = [self defaultEditor];
 
 	NSEnumerator *enumerator = [apps objectEnumerator];
@@ -480,13 +481,13 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 		NSImage *image = [[NSWorkspace sharedWorkspace] iconForFile:app];
 
 		if (![app isEqual:defeditor]) {
-			NSMenuItem *mainitem = [[[NSMenuItem alloc] initWithTitle:name action:@selector(launchAppFromMenu:) keyEquivalent:@""] autorelease];
+			NSMenuItem *mainitem = [[NSMenuItem alloc] initWithTitle:name action:@selector(launchAppFromMenu:) keyEquivalent:@""];
 			[mainitem setImage:image];
 			[mainitem setRepresentedObject:app];
 			[menu addItem:mainitem];
 		}
 
-		NSMenuItem *defitem = [[[NSMenuItem alloc] initWithTitle:name action:@selector(setDefaultEditorFromMenu:) keyEquivalent:@""] autorelease];
+		NSMenuItem *defitem = [[NSMenuItem alloc] initWithTitle:name action:@selector(setDefaultEditorFromMenu:) keyEquivalent:@""];
 		[defitem setImage:image];
 		[defitem setRepresentedObject:app];
 		if ([app isEqual:defeditor])
@@ -496,9 +497,9 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 
 	[menu addItem:[NSMenuItem separatorItem]];
 
-	NSMenuItem *defmenuitem = [[[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Set Default Editor", @"Title of the default editor submenu")
+	NSMenuItem *defmenuitem = [[NSMenuItem alloc] initWithTitle:NSLocalizedString(@"Set Default Editor", @"Title of the default editor submenu")
 														  action:NULL
-												   keyEquivalent:@""] autorelease];
+												   keyEquivalent:@""];
 
 	[defmenuitem setSubmenu:defmenu];
 	[defmenuitem setAction:@selector(dummy:)];
@@ -634,15 +635,15 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 - (IBAction)preferences:(id)sender
 {
 	if (!prefswindow) {
-		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil] autorelease];
-		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
+		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil];
+		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
 	}
 	[prefswindow makeKeyAndOrderFront:nil];
 }
 
 - (IBAction)paste:(id)sender
 {
-	XeeClipboardSource *source = [[[XeeClipboardSource alloc] initWithGeneralPasteboard] autorelease];
+	XeeClipboardSource *source = [[XeeClipboardSource alloc] initWithGeneralPasteboard];
 	if (source) {
 		XeeController *controller = [self controllerForDirectory:nil];
 		[controller setImageSource:source];
@@ -652,8 +653,8 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 - (IBAction)getInfo:(id)sender
 {
 	if (!properties) {
-		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PropertyPanel" bundle:nil] autorelease];
-		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
+		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"PropertyPanel" bundle:nil];
+		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
 	}
 	[properties toggleVisibility];
 }
@@ -661,8 +662,8 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 - (IBAction)keyboardShortcuts:(id)sender
 {
 	if (!prefswindow) {
-		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil] autorelease];
-		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
+		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil];
+		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
 	}
 	[prefstabs selectTabViewItemAtIndex:1];
 	[prefswindow makeKeyAndOrderFront:self];
@@ -692,7 +693,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 		NSString *destname = [resdir stringByAppendingPathComponent:iconname];
 
 		if (![[NSFileManager defaultManager] removeItemAtPath:destname error:NULL] || ![[NSFileManager defaultManager] copyItemAtPath:[openediconset stringByAppendingPathComponent:iconname] toPath:destname error:NULL]) {
-			NSAlert *alert = [[[NSAlert alloc] init] autorelease];
+			NSAlert *alert = [[NSAlert alloc] init];
 
 			[alert setMessageText:NSLocalizedString(@"Icon Installation Failed", @"Title of the icon installation failure dialog")];
 			[alert setInformativeText:NSLocalizedString(@"Couldn't copy the icon files into the application.", @"Content of the icon installation failure dialog")];
@@ -710,7 +711,6 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 {
 	if ([notification object] == iconwindow) {
 		[iconfield setStringValue:@""];
-		[openediconset release];
 		openediconset = nil;
 	}
 }
@@ -784,8 +784,11 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 			browsernib = [[NSNib alloc] initWithNibNamed:@"BrowserWindow" bundle:nil];
 
 		windowcontroller = nil;
-		[browsernib instantiateRetainingTopLevelObjectsWithOwner:self];
+		NSMutableArray *objects = [NSMutableArray array];
+		[browsernib instantiateWithOwner:self keepingTopLevelObjectsIn:objects];
 		controller = windowcontroller;
+		windowcontroller = nil;
+		[controller adoptNibObjects:objects]; // the window's objects, controller included, live until it closes
 
 		if (directory)
 			[controllers setObject:controller forKey:directory];
@@ -856,7 +859,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	return properties;
 }
 
-- (CSAction **)copyAndMoveActions
+- (CSAction *__strong *)copyAndMoveActions
 {
 	return actions;
 }

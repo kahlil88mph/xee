@@ -1,4 +1,7 @@
 #include <tgmath.h>
+#import "XeeCollisionPanel.h"
+#import "XeeDestinationList.h"
+#import "XeeRenamePanel.h"
 #import "XeeController.h"
 #import "XeeControllerImageActions.h"
 #import "XeeControllerNavigationActions.h"
@@ -16,7 +19,6 @@
 #import "XeeStringAdditions.h"
 #import "XeePrefKeys.h"
 #import "XeeControllerFileActions.h"
-
 
 extern CGFloat XeeZoomLevels[];
 extern NSInteger XeeNumberOfZoomLevels;
@@ -58,6 +60,7 @@ static NSMutableArray *controllers = nil;
 		copiedcgimage = NULL;
 
 		tasks = [[NSMutableArray alloc] init];
+		nibobjects = [[NSMutableArray alloc] init];
 
 		renamepanel = nil;
 		collisionpanel = nil;
@@ -71,34 +74,13 @@ static NSMutableArray *controllers = nil;
 
 - (void)dealloc
 {
-	[source release];
-	[currimage release];
-
-	[movetool release];
-
-	[toolbaritems release];
-	[toolbaridentifiers release];
-	[undo release];
-
-	[window release];
-	[fullscreenwindow release];
 	if (fullscreenwindow) {
 		[NSApp setPresentationOptions:NSApplicationPresentationDefault];
 	}
 
 	CGImageRelease(copiedcgimage);
 
-	[tasks release];
-
-	[drawer release];
-	[renamepanel release];
-	[collisionpanel release];
-	[passwordpanel release];
-	[delaypanel release];
-
 	[[NSNotificationCenter defaultCenter] removeObserver:self];
-
-	[super dealloc];
 }
 
 - (void)awakeFromNib
@@ -107,7 +89,7 @@ static NSMutableArray *controllers = nil;
 		return;
 	awake = YES;
 
-	movetool = (XeeMoveTool *)[[XeeMoveTool toolForView:imageview] retain];
+	movetool = (XeeMoveTool *)[XeeMoveTool toolForView:imageview];
 	[imageview setTool:movetool];
 
 	[[NSNotificationCenter defaultCenter] addObserver:self
@@ -127,7 +109,6 @@ static NSMutableArray *controllers = nil;
 	toolbar.autosavesConfiguration = YES;
 	[self setupToolbarItems];
 	window.toolbar = toolbar;
-	[toolbar release];
 
 	[self setStatusBarHidden:[[NSUserDefaults standardUserDefaults] boolForKey:XeeHideStatusBarKey]];
 
@@ -144,12 +125,19 @@ static NSMutableArray *controllers = nil;
 
 	// kill slideshow timer
 	[slideshowtimer invalidate];
-	[slideshowtimer release];
 	slideshowtimer = nil;
 
 	statusbar = nil; // inhibit useless updates
 	[self setImage:nil];
-	[self release];
+
+	// Release the window's nib objects, this controller among them. -dismantle runs
+	// from -performSelector:afterDelay:, which keeps self alive until it returns.
+	nibobjects = nil;
+}
+
+- (void)adoptNibObjects:(NSArray *)objects
+{
+	[nibobjects addObjectsFromArray:objects];
 }
 
 - (void)windowWillClose:(NSNotification *)notification
@@ -332,8 +320,8 @@ static NSMutableArray *controllers = nil;
 - (NSString *)xeeImageSourceDemandsPassword:(XeeImageSource *)source
 {
 	if (!passwordpanel) {
-		NSNib *nib = [[[NSNib alloc] initWithNibNamed:@"PasswordPanel" bundle:nil] autorelease];
-		[nib instantiateRetainingTopLevelObjectsWithOwner:self];
+		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"PasswordPanel" bundle:nil];
+		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
 	}
 
 	//[source setActionsBlocked:YES];
@@ -542,9 +530,8 @@ static NSMutableArray *controllers = nil;
 
 	[source setDelegate:nil];
 	[source stop];
-	[source release];
 
-	source = [newsource retain];
+	source = newsource;
 	[source setDelegate:self];
 	[source start];
 	//[source pickCurrentImage];
@@ -555,8 +542,7 @@ static NSMutableArray *controllers = nil;
 - (void)setImage:(XeeImage *)image
 {
 	if (image != currimage) {
-		[currimage release];
-		currimage = [image retain];
+		currimage = image;
 	}
 
 	if (currimage) {
@@ -806,7 +792,7 @@ static NSMutableArray *controllers = nil;
 
 - (void)displayErrorMessage:(NSString *)title text:(NSString *)text
 {
-	NSAlert *alert = [[[NSAlert alloc] init] autorelease];
+	NSAlert *alert = [[NSAlert alloc] init];
 
 	[alert setMessageText:title];
 	[alert setInformativeText:text];
@@ -848,8 +834,6 @@ static NSMutableArray *controllers = nil;
 										   nil];
 	[tasks addObject:task];
 
-	[self retain];
-
 	[NSThread detachNewThreadSelector:@selector(detachBackgroundTask:) toTarget:self withObject:task];
 
 	[self updateStatusBar];
@@ -858,19 +842,18 @@ static NSMutableArray *controllers = nil;
 - (void)detachBackgroundTask:(NSDictionary *)task
 {
 	@autoreleasepool {
-
 		@try {
-			[[task objectForKey:@"target"]
-				performSelector:[[task objectForKey:@"selector"] pointerValue]
-					 withObject:[task objectForKey:@"object"]];
+			// Task selectors take one object and return nothing.
+			id target = [task objectForKey:@"target"];
+			SEL selector = [[task objectForKey:@"selector"] pointerValue];
+			void (*run)(id, SEL, id) = (void (*)(id, SEL, id))[target methodForSelector:selector];
+			run(target, selector, [task objectForKey:@"object"]);
 		} @catch (NSException *e) {
 			NSLog(@"Error performing task \"%@\": %@", [task objectForKey:@"message"], e);
 		}
 
 		[tasks performSelectorOnMainThread:@selector(removeObject:) withObject:task waitUntilDone:YES];
 		[self performSelectorOnMainThread:@selector(updateStatusBar) withObject:nil waitUntilDone:NO];
-
-		[self release];
 	}
 }
 
@@ -900,14 +883,11 @@ static NSMutableArray *controllers = nil;
 	NSEnumerator *enumerator;
 	NSToolbarItem *item;
 
-	[toolbaritems release];
-	[toolbaridentifiers release];
-
 	NSMutableDictionary *dict = [NSMutableDictionary dictionaryWithCapacity:[items count]];
 	enumerator = [items objectEnumerator];
 	while (item = [enumerator nextObject])
 		[dict setObject:item forKey:[item itemIdentifier]];
-	toolbaritems = [[NSDictionary dictionaryWithDictionary:dict] retain];
+	toolbaritems = [NSDictionary dictionaryWithDictionary:dict];
 
 	NSMutableArray *array = [NSMutableArray arrayWithCapacity:[items count] + 3];
 	enumerator = [items objectEnumerator];
@@ -916,7 +896,7 @@ static NSMutableArray *controllers = nil;
 	[array addObject:NSToolbarSeparatorItemIdentifier];
 	[array addObject:NSToolbarSpaceItemIdentifier];
 	[array addObject:NSToolbarFlexibleSpaceItemIdentifier];
-	toolbaridentifiers = [[NSArray arrayWithArray:array] retain];
+	toolbaridentifiers = [NSArray arrayWithArray:array];
 }
 
 - (NSArray *)makeToolbarItems
@@ -1317,7 +1297,6 @@ static NSMutableArray *controllers = nil;
 		[[maindelegate propertiesController] setFullscreenMode:NO];
 		[NSApp setPresentationOptions:NSApplicationPresentationDefault];
 
-		[fullscreenwindow release];
 		fullscreenwindow = nil;
 
 		[self setStandardImageSize];

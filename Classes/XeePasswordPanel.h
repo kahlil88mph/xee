@@ -4,7 +4,7 @@
 
 @interface XeePasswordPanel : NSWindow {
 	BOOL sheet;
-	IBOutlet XeeController *controller;
+	IBOutlet __weak XeeController *controller; // owns this panel
 	IBOutlet NSSecureTextField *passwordfield;
 }
 

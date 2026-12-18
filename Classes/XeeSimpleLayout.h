@@ -16,7 +16,7 @@
 - (void)layout;
 - (void)requestLayout;
 
-@property (retain) id<XeeSimpleLayoutDelegate> delegate;
+@property (strong) id<XeeSimpleLayoutDelegate> delegate;
 
 @end
 
@@ -44,7 +44,7 @@
 - (void)layoutContent:(NSRect)contentrect title:(NSRect)titlerect;
 - (void)setHidden:(BOOL)hidden;
 
-@property (retain) id delegate;
+@property (strong) id delegate;
 
 @end
 

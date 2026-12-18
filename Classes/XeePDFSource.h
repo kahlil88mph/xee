@@ -10,8 +10,8 @@
 
 - (instancetype)initWithFile:(NSString *)pdfname;
 
-@property (readonly, retain) NSString *windowTitle;
-@property (readonly, retain) NSString *windowRepresentedFilename;
+@property (readonly, strong) NSString *windowTitle;
+@property (readonly, strong) NSString *windowRepresentedFilename;
 @property (readonly) BOOL canBrowse;
 
 @end

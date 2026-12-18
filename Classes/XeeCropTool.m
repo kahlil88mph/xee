@@ -29,11 +29,6 @@ static void XeeGLRect(CGFloat x1, CGFloat y1, CGFloat x2, CGFloat y2);
 	return self;
 }
 
-- (void)dealloc
-{
-	[super dealloc];
-}
-
 - (void)end
 {
 	[[view image] triggerPropertyChangeAction];
@@ -157,10 +152,10 @@ static void XeeGLRect(CGFloat x1, CGFloat y1, CGFloat x2, CGFloat y2);
 
 - (void)mouseDoubleClickedAt:(NSPoint)position
 {
-	[self retain]; // The tool gets released in confirm:, so make sure we don't die quite yet.
+	// The tool gets released in confirm:, so make sure we don't die quite yet.
+	NS_VALID_UNTIL_END_OF_SCOPE XeeCropTool *keepalive = self;
 	[(XeeController *)[view delegate] confirm:nil];
 	[[view image] triggerPropertyChangeAction];
-	[self release];
 }
 
 - (void)mouseDraggedTo:(NSPoint)position relative:(NSPoint)relative
@@ -172,7 +167,7 @@ static void XeeGLRect(CGFloat x1, CGFloat y1, CGFloat x2, CGFloat y2);
 	switch (mode) {
 		case XeeCropModeNone:
 			break;
-			
+
 		case XeeCropModeResize:
 			position.x += offs_x;
 			position.y += offs_y;

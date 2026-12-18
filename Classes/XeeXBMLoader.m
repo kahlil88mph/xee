@@ -9,7 +9,7 @@
 	static NSArray *fType;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		fType = [@[ @"xbm", @"public.xbitmap-image" ] retain];
+		fType = @[ @"xbm", @"public.xbitmap-image" ];
 	});
 	return fType;
 }
@@ -19,7 +19,7 @@
 	const unsigned char *head = [block bytes];
 	NSInteger len = [block length];
 	if (len >= 8 && !memcmp(head, "#define ", 8)) {
-		return [[[[NSString alloc] initWithData:block encoding:NSASCIIStringEncoding] autorelease]
+		return [[[NSString alloc] initWithData:block encoding:NSASCIIStringEncoding]
 			matchedByPattern:@"^#define [^_ \t\r\n]+_(width|height|[xy]_hot) [0-9]+"];
 	}
 

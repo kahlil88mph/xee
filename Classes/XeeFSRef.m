@@ -1,7 +1,5 @@
 #import "XeeFSRef.h"
 
-// This file is compiled with ARC.
-
 @implementation XeeFSRef
 
 + (instancetype)refForPath:(NSString *)path

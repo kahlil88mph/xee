@@ -3,7 +3,7 @@
 @class XeeView;
 
 @interface XeeTool : NSObject {
-	XeeView *view;
+	__unsafe_unretained XeeView *view; // owns this tool
 	BOOL clicking;
 }
 

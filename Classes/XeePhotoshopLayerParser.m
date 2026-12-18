@@ -45,7 +45,7 @@
 	}
 
 	for (int i = 0; i < numlayers; i++) {
-		XeePhotoshopLayerParser *layer = [[[self alloc] initWithHandle:fh parentImage:parent] autorelease];
+		XeePhotoshopLayerParser *layer = [[self alloc] initWithHandle:fh parentImage:parent];
 		[layers addObject:layer];
 	}
 
@@ -61,7 +61,7 @@
 - (id)initWithHandle:(CSHandle *)fh parentImage:(XeePhotoshopImage *)parentimage
 {
 	if (self = [super init]) {
-		handle = [fh retain];
+		handle = fh;
 		parent = parentimage;
 		props = [[NSMutableArray alloc] init];
 		channeloffs = [[NSMutableDictionary alloc] init];
@@ -135,7 +135,7 @@
 			goto outofbytes;
 		}
 		if (namelen) {
-			layername = [[[NSString alloc] initWithData:[fh readDataOfLength:namelen] encoding:NSISOLatin1StringEncoding] autorelease];
+			layername = [[NSString alloc] initWithData:[fh readDataOfLength:namelen] encoding:NSISOLatin1StringEncoding];
 		}
 		int padbytes = ((3 - namelen) & 3);
 		if (bytesleft < padbytes) {
@@ -201,11 +201,11 @@
 					for (int i = 0; i < numfonts; i++) {
 						[fh skipBytes:6];
 						int len = [fh readUInt8];
-						NSString *fontname = [[[NSString alloc] initWithData:[fh readDataOfLength:len] encoding:NSISOLatin1StringEncoding] autorelease];
+						NSString *fontname = [[NSString alloc] initWithData:[fh readDataOfLength:len] encoding:NSISOLatin1StringEncoding];
 						len = [fh readUInt8];
 						[fh skipBytes:len]; // family
 						len = [fh readUInt8];
-						NSString *fontstyle = [[[NSString alloc] initWithData:[fh readDataOfLength:len] encoding:NSISOLatin1StringEncoding] autorelease];
+						NSString *fontstyle = [[NSString alloc] initWithData:[fh readDataOfLength:len] encoding:NSISOLatin1StringEncoding];
 						[fh skipBytes:2];
 						int vecnum = [fh readUInt32BE];
 						[fh skipBytes:vecnum * 4];
@@ -250,9 +250,8 @@
 					int len = [fh readUInt32BE];
 					if (chunklen < 4 + len * 2)
 						break;
-					layername = [[[NSString alloc] initWithData:[fh readDataOfLength:len * 2]
-													   encoding:NSUTF16BigEndianStringEncoding]
-						autorelease];
+					layername = [[NSString alloc] initWithData:[fh readDataOfLength:len * 2]
+													   encoding:NSUTF16BigEndianStringEncoding];
 				} break;
 
 				case 'lyid': // layer ID name
@@ -315,9 +314,8 @@
 
 					int textlen = [fh readUInt32BE];
 
-					NSMutableString *str = [[[NSMutableString alloc] initWithData:[fh readDataOfLength:textlen * 2]
-																		 encoding:NSUTF16BigEndianStringEncoding]
-						autorelease];
+					NSMutableString *str = [[NSMutableString alloc] initWithData:[fh readDataOfLength:textlen * 2]
+																		 encoding:NSUTF16BigEndianStringEncoding];
 
 					NSInteger len = [str length];
 					for (NSInteger i = 0; i < len; i++) {
@@ -452,14 +450,6 @@
 	return self;
 }
 
-- (void)dealloc
-{
-	[handle release];
-	[props release];
-	[channeloffs release];
-	[super dealloc];
-}
-
 - (void)setDataOffset:(off_t)offset
 {
 	dataoffs = offset;
@@ -474,7 +464,7 @@
 
 	switch (mode) {
 		case XeePhotoshopBitmapMode:
-			image = [[[XeeBitmapRawImage alloc] initWithHandle:[self handleForChannel:0] width:width height:height] autorelease];
+			image = [[XeeBitmapRawImage alloc] initWithHandle:[self handleForChannel:0] width:width height:height];
 			[image setDepthBitmap];
 			break;
 
@@ -482,13 +472,12 @@
 
 		case XeePhotoshopGreyscaleMode:
 		case XeePhotoshopDuotoneMode:
-			image = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1]
+			image = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:1]
 												   width:width
 												  height:height
 												   depth:depth
 											 colourSpace:XeeGreyRawColourSpace
-												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (depth == 32 ? XeeFloatingPointRawFlag : 0)]
-				autorelease];
+												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (depth == 32 ? XeeFloatingPointRawFlag : 0)];
 
 			if (mode == XeePhotoshopGreyscaleMode) {
 				[image setDepthGrey:depth alpha:hasalpha floating:depth == 32];
@@ -499,25 +488,23 @@
 			break;
 
 		case XeePhotoshopRGBMode:
-			image = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3]
+			image = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3]
 												   width:width
 												  height:height
 												   depth:depth
 											 colourSpace:XeeRGBRawColourSpace
-												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (depth == 32 ? XeeFloatingPointRawFlag : 0)]
-				autorelease];
+												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0) | (depth == 32 ? XeeFloatingPointRawFlag : 0)];
 
 			[image setDepthRGB:depth alpha:hasalpha floating:depth == 32];
 			break;
 
 		case XeePhotoshopCMYKMode:
-			image = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:4]
+			image = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:4]
 												   width:width
 												  height:height
 												   depth:depth
 											 colourSpace:XeeCMYKRawColourSpace
-												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)]
-				autorelease];
+												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)];
 
 			[(XeeRawImage *)image setZeroPoint:1 onePoint:0 forChannel:0];
 			[(XeeRawImage *)image setZeroPoint:1 onePoint:0 forChannel:1];
@@ -528,13 +515,12 @@
 			break;
 
 		case XeePhotoshopLabMode:
-			image = [[[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3]
+			image = [[XeeRawImage alloc] initWithHandle:[self handleForNumberOfChannels:3]
 												   width:width
 												  height:height
 												   depth:depth
 											 colourSpace:XeeLabRawColourSpace
-												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)]
-				autorelease];
+												   flags:XeeBigEndianRawFlag | (hasalpha ? XeeAlphaLastRawFlag : 0)];
 
 			[image setDepthLab:depth alpha:hasalpha];
 			break;
@@ -568,7 +554,7 @@
 	if ([array count] == 1) {
 		return [array objectAtIndex:0];
 	} else {
-		return [[[XeeInterleavingHandle alloc] initWithHandles:array elementSize:depth] autorelease];
+		return [[XeeInterleavingHandle alloc] initWithHandles:array elementSize:depth];
 	}
 }
 
@@ -584,31 +570,31 @@
 
 	switch (compression) {
 		case 0:
-			fh = [[handle copy] autorelease];
+			fh = [handle copy];
 			[fh seekToFileOffset:start];
 			return fh;
 
 		case 1:
-			fh = [[handle copy] autorelease];
+			fh = [handle copy];
 			[fh seekToFileOffset:start];
-			return [[[XeePackbitsHandle alloc] initWithHandle:fh
+			return [[XeePackbitsHandle alloc] initWithHandle:fh
 														 rows:height
 												  bytesPerRow:(width * depth + 7) / 8
 													  channel:0
 														   of:1
-												 previousSize:0] autorelease];
+												 previousSize:0];
 
 		case 2:
-			fh = [[handle copy] autorelease];
+			fh = [handle copy];
 			[fh seekToFileOffset:start];
 			return [CSZlibHandle zlibHandleWithHandle:fh];
 
 		case 3:
-			fh = [[handle copy] autorelease];
+			fh = [handle copy];
 			[fh seekToFileOffset:start];
-			return [[[XeeDeltaHandle alloc] initWithHandle:[CSZlibHandle zlibHandleWithHandle:fh]
+			return [[XeeDeltaHandle alloc] initWithHandle:[CSZlibHandle zlibHandleWithHandle:fh]
 													 depth:depth
-												   columns:width] autorelease];
+												   columns:width];
 
 		default:
 			return nil;

@@ -102,18 +102,18 @@ typedef NS_OPTIONS(unsigned int, XeeSaveFormatFlags) {
 @property (readonly, copy) NSString *losslessExtension;
 - (BOOL)losslessSaveTo:(NSString *)path flags:(XeeSaveFormatFlags)flags;
 
-@property (readonly, retain) XeeFSRef *ref;
+@property (readonly, strong) XeeFSRef *ref;
 @property (readonly) NSString *filename;
 @property (nonatomic, copy) NSString *format;
-@property (nonatomic, retain) NSImage *icon;
+@property (nonatomic, strong) NSImage *icon;
 @property (readonly) NSInteger width;
 @property (readonly) NSInteger height;
 @property (readonly) NSInteger fullWidth;
 @property (readonly) NSInteger fullHeight;
 @property (nonatomic, copy) NSString *depth;
-@property (nonatomic, retain) NSImage *depthIcon;
+@property (nonatomic, strong) NSImage *depthIcon;
 @property (readonly) BOOL transparent;
-@property (nonatomic, retain) NSColor *backgroundColor;
+@property (nonatomic, strong) NSColor *backgroundColor;
 
 @property (nonatomic) XeeTransformation orientation;
 @property (nonatomic) XeeTransformation correctOrientation;
@@ -122,12 +122,12 @@ typedef NS_OPTIONS(unsigned int, XeeSaveFormatFlags) {
 @property (readonly, getter=isTransformed) BOOL transformed;
 @property (readonly, getter=isCropped) BOOL cropped;
 @property (readonly) XeeMatrix transformationMatrix;
-@property (nonatomic, retain) NSArray *properties;
+@property (nonatomic, strong) NSArray *properties;
 - (XeeMatrix)transformationMatrixInRect:(NSRect)rect;
 
 - (NSArray *)properties;
 
-@property (readonly, retain) NSDictionary<NSFileAttributeKey, id> *attributes;
+@property (readonly, strong) NSDictionary<NSFileAttributeKey, id> *attributes;
 @property (readonly) uint64_t fileSize;
 @property (readonly) NSDate *date;
 @property (readonly, copy) NSString *descriptiveFilename;

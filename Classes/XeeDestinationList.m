@@ -5,17 +5,11 @@
 #import "CSKeyboardShortcuts.h"
 #import "XeeControllerFileActions.h"
 
-
 NSString *const XeeDestinationUpdateNotification = @"XeeDestinationUpdate";
 
 void XeePlayPoof(NSWindow *somewindow);
 
 @implementation XeeDestinationView
-
-- (void)dealloc
-{
-	[super dealloc];
-}
 
 - (void)awakeFromNib
 {
@@ -167,7 +161,7 @@ void XeePlayPoof(NSWindow *somewindow);
 														 dequeue:NO];
 
         if (newevent && [newevent type] == NSEventTypeLeftMouseDragged) {
-			NSMutableDictionary *dict = [[destinations objectAtIndex:index] retain];
+			NSMutableDictionary *dict = [destinations objectAtIndex:index];
             NSPasteboard *pboard = [NSPasteboard pasteboardWithName:NSPasteboardNameDrag];
 			[pboard declareTypes:[NSArray arrayWithObject:@"XeeDestinationPath"] owner:self];
 			[pboard setString:[dict objectForKey:@"path"] forType:@"XeeDestinationPath"];
@@ -178,7 +172,7 @@ void XeePlayPoof(NSWindow *somewindow);
 			if ([self selectedRow] == row)
 				[self deselectAll:self];
 
-			NSImage *dragimage = [[[NSImage alloc] initWithSize:rowrect.size] autorelease];
+			NSImage *dragimage = [[NSImage alloc] initWithSize:rowrect.size];
 
 			[dragimage lockFocus];
 			[[dict objectForKey:@"icon"] setFlipped:YES];
@@ -208,7 +202,6 @@ void XeePlayPoof(NSWindow *somewindow);
 				  slideBack:NO];
 
 			[NSCursor pop];
-			[dict release];
 
 			return;
 		}
@@ -464,7 +457,7 @@ void XeePlayPoof(NSWindow *somewindow);
 		return nil;
 	}
 
-	CSAction **actions = [maindelegate copyAndMoveActions];
+	CSAction *__strong *actions = [maindelegate copyAndMoveActions];
 	NSInteger index = movemode ? row + 9 : row - 1;
 	NSArray *shortcuts = [actions[index] shortcuts];
 	if ([shortcuts count]) {

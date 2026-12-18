@@ -19,10 +19,7 @@
 
 - (void)dealloc
 {
-	[cells release];
 	CGShadingRelease(shading);
-
-	[super dealloc];
 }
 
 - (void)drawRect:(NSRect)rect
@@ -110,21 +107,14 @@ static NSDictionary *attributes;
 		//[self setBordered:NO];
 
 		if (!attributes) {
-			attributes = [[NSDictionary dictionaryWithObjectsAndKeys:
+			attributes = [NSDictionary dictionaryWithObjectsAndKeys:
 											[NSFont labelFontOfSize:0], NSFontAttributeName,
-											nil] retain];
+											nil];
 		}
 
 		spacing = 2;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	//[attributes release];
-	[titlestring release];
-	[super dealloc];
 }
 
 @synthesize title = titlestring;
@@ -163,7 +153,7 @@ static NSDictionary *attributes;
 
 + (XeeStatusCell *)statusWithImageNamed:(NSString *)name title:(NSString *)title
 {
-	return [[[XeeStatusCell alloc] initWithImage:[NSImage imageNamed:name] title:title] autorelease];
+	return [[XeeStatusCell alloc] initWithImage:[NSImage imageNamed:name] title:title];
 }
 
 @end

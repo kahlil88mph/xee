@@ -34,7 +34,7 @@
 	mainimage = nil;
 	zbufimage = nil;
 
-	iff = [[XeeIFFHandle IFFHandleWithPath:[self filename] fileType:'CIMG'] retain];
+	iff = [XeeIFFHandle IFFHandleWithPath:[self filename] fileType:'CIMG'];
 	if (!iff)
 		return NULL;
 
@@ -45,8 +45,6 @@
 
 - (void)deallocLoader
 {
-	[iff release];
-	[subiff release];
 }
 
 - (SEL)loadChunk
@@ -78,7 +76,7 @@
 		case 'FOR4':
 		case 'FOR8':
 			if ([iff readID] == 'TBMP') {
-				subiff = [[iff IFFHandleForChunk] retain];
+				subiff = [iff IFFHandleForChunk];
 				return @selector(startLoadingData);
 			}
 			break;
@@ -117,7 +115,7 @@
 	}
 
 	if (type) {
-		mainimage = [[[XeeBitmapImage alloc] initWithType:type width:width height:height] autorelease];
+		mainimage = [[XeeBitmapImage alloc] initWithType:type width:width height:height];
 		if (!mainimage)
 			return NULL;
 

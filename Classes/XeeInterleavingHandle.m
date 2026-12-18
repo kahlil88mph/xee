@@ -20,12 +20,6 @@ static int factor(int n, int *ifact, int *ipower, int *nexp);
 	return self;
 }
 
-- (void)dealloc
-{
-	[handles release];
-	[super dealloc];
-}
-
 - (int)readAtMost:(int)num toBuffer:(void *)buffer
 {
 	if (!num)

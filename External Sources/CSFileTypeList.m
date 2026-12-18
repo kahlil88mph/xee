@@ -21,12 +21,6 @@
 	return self;
 }
 
-- (void)dealloc
-{
-	[listSource release];
-	[super dealloc];
-}
-
 - (IBAction)selectAll:(id)sender
 {
 	[(CSFileTypeListSource *)[self dataSource] claimAllTypes];
@@ -46,15 +40,9 @@
 - (id)init
 {
 	if (self = [super init]) {
-		filetypes = [[self readFileTypes] retain];
+		filetypes = [self readFileTypes];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[filetypes release];
-	[super dealloc];
 }
 
 - (NSArray *)readFileTypes
@@ -94,7 +82,7 @@
 	if ([ident isEqual:@"enabled"]) {
 		NSString *self_id = [[NSBundle mainBundle] bundleIdentifier];
 		NSString *type = [[filetypes objectAtIndex:row] objectForKey:@"type"];
-		NSString *handler = [(id)LSCopyDefaultRoleHandlerForContentType((CFStringRef)type, kLSRolesViewer) autorelease];
+		NSString *handler = (id)CFBridgingRelease(LSCopyDefaultRoleHandlerForContentType((__bridge CFStringRef)type, kLSRolesViewer));
 		return [NSNumber numberWithBool:[self_id isEqual:handler]];
 	} else {
 		return [[filetypes objectAtIndex:row] objectForKey:ident];
@@ -134,7 +122,7 @@
 - (void)claimType:(NSString *)type
 {
 	NSString *self_id = [[NSBundle mainBundle] bundleIdentifier];
-	NSString *oldhandler = [(id)LSCopyDefaultRoleHandlerForContentType((CFStringRef)type, kLSRolesViewer) autorelease];
+	NSString *oldhandler = (id)CFBridgingRelease(LSCopyDefaultRoleHandlerForContentType((__bridge CFStringRef)type, kLSRolesViewer));
 
 	if (oldhandler && ![oldhandler isEqual:self_id]) {
 		[[NSUserDefaults standardUserDefaults]
@@ -158,7 +146,7 @@
 
 - (void)setHandler:(NSString *)handler forType:(NSString *)type
 {
-	LSSetDefaultRoleHandlerForContentType((CFStringRef)type, kLSRolesViewer, (CFStringRef)handler);
+	LSSetDefaultRoleHandlerForContentType((__bridge CFStringRef)type, kLSRolesViewer, (__bridge CFStringRef)handler);
 }
 
 - (void)removeHandlerForType:(NSString *)type
@@ -166,14 +154,14 @@
 	NSMutableArray *handlers = [NSMutableArray array];
 	NSString *self_id = [[NSBundle mainBundle] bundleIdentifier];
 
-	[handlers addObjectsFromArray:CFBridgingRelease(LSCopyAllRoleHandlersForContentType((CFStringRef)type, kLSRolesViewer))];
-	[handlers addObjectsFromArray:CFBridgingRelease(LSCopyAllRoleHandlersForContentType((CFStringRef)type, kLSRolesViewer))];
+	[handlers addObjectsFromArray:CFBridgingRelease(LSCopyAllRoleHandlersForContentType((__bridge CFStringRef)type, kLSRolesViewer))];
+	[handlers addObjectsFromArray:CFBridgingRelease(LSCopyAllRoleHandlersForContentType((__bridge CFStringRef)type, kLSRolesViewer))];
 
-	NSString *ext = CFBridgingRelease(UTTypeCopyPreferredTagWithClass((CFStringRef)type, kUTTagClassFilenameExtension));
+	NSString *ext = CFBridgingRelease(UTTypeCopyPreferredTagWithClass((__bridge CFStringRef)type, kUTTagClassFilenameExtension));
 	NSString *filename = [NSString stringWithFormat:@"/tmp/CSFileTypeList%04x.%@", rand() & 0xffff, ext];
 
 	[[NSFileManager defaultManager] createFileAtPath:filename contents:nil attributes:nil];
-	NSArray<NSURL *> *apps = CFBridgingRelease(LSCopyApplicationURLsForURL((CFURLRef)[NSURL fileURLWithPath:filename], kLSRolesAll));
+	NSArray<NSURL *> *apps = CFBridgingRelease(LSCopyApplicationURLsForURL((__bridge CFURLRef)[NSURL fileURLWithPath:filename], kLSRolesAll));
 	[[NSFileManager defaultManager] removeItemAtPath:filename error:NULL];
 
 	for (NSURL *url in apps) {

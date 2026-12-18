@@ -65,8 +65,8 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 - [x] `dieFSRef`: a single first step; FSRef removal is redone fresh in M2.
 - [x] `noCSCoroutine`: superseded by the thread-based `CSCoroutine` (M0).
 
-### M2: Remove dead and fragile APIs (done, except finishing ARC)
-Branch `m2-legacy-apis`. Compiler warnings in Xee's own code went from 91 to 19.
+### M2: Remove dead and fragile APIs (done)
+Branches `m2-legacy-apis` and `m2-arc`. Compiler warnings in Xee's own code went from 91 to 19.
 - [x] QuickTime loader and PICT clipboard export removed (already compiled out of 64-bit builds).
 - [x] Carbon calls replaced: presentation options for full screen, an IOKit user-activity
   assertion during slideshows, `NSEvent` for modifier keys and trackpad scroll detection,
@@ -88,8 +88,21 @@ Branch `m2-legacy-apis`. Compiler warnings in Xee's own code went from 91 to 19.
   file/destination drawer) and the old `dragImage:` drag calls.
 - Left as is: Launch Services calls whose replacements need macOS 11/12; OpenGL renderer (works
   on 10.13–15; later move to Core Animation or Metal).
-- [ ] Finish the ARC migration (most of `Classes/` is still manual retain/release). Hardened
-  runtime, signing and notarization are covered in M7.
+- [x] ARC everywhere (`CLANG_ENABLE_OBJC_ARC` for the target, with `-fobjc-arc-exceptions` because
+  loaders use exceptions for control flow). Only `CSCoroutine.m` stays manual (`-fno-objc-arc`):
+  it hands retained objects and semaphores between threads with hand-managed lifetimes.
+  - Converted with clang's ARC migrator, then reviewed by hand for references the old code
+    deliberately didn't retain. Back-references (panel and toolbar targets, tool views, the
+    Photoshop parser's parent) are now weak or unsafe_unretained, so they don't form cycles.
+  - A browser window's controller owns its nib's top-level objects (itself included) until
+    the window closes, replacing the old self-retain/self-release.
+  - Fixed on the way: JPEG images leaked one reference each, the collision panel read 4 bytes
+    as an 8-byte return code, and the data provider behind tile images kept its image in a
+    C struct.
+  - `XeeAppIntegrationTests/testClosedWindowsAreFreed` checks that closing a window frees its
+    controller, window and image. The suite also passes with `NSZombieEnabled` and
+    `MallocScribble`.
+- Hardened runtime, signing and notarization are covered in M7.
 
 ### M3: Modern formats (3.x-style)
 - Generic ImageIO loader as the fallback: HEIC/HEIF (10.13+), RAW (via ImageIO/Core Image), plus everything else the OS decodes.

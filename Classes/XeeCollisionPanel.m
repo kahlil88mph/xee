@@ -16,7 +16,7 @@
 	enddelegate = delegate;
 	endselector = selector;
 
-	destinationpath = [destpath retain];
+	destinationpath = destpath;
 	transfermode = mode;
 
 	XeeImage *destimage = [XeeImage imageForFilename:destpath];
@@ -94,14 +94,10 @@
 
 - (void)loadThumbnail:(XeeImage *)image
 {
-	NSAutoreleasePool *pool = [[NSAutoreleasePool alloc] init];
-
-	[image retain];
-	[NSThread setThreadPriority:0.1];
-	[image runLoaderForThumbnail];
-	[image release];
-
-	[pool release];
+	@autoreleasepool {
+		[NSThread setThreadPriority:0.1];
+		[image runLoaderForThumbnail];
+	}
 }
 
 - (IBAction)cancelClick:(id)sender
@@ -128,16 +124,14 @@
 	[self orderOut:nil];
 
 	[icon setImage:nil];
-	[destinationpath autorelease]; // Avoid releasing the destination string when clicking replace
 
-	NSInvocation *invocation = [NSInvocation invocationWithMethodSignature:[enddelegate methodSignatureForSelector:endselector]];
-	[invocation setSelector:endselector];
-	[invocation setArgument:&self atIndex:2];
-	[invocation setArgument:&res atIndex:3];
-	[invocation setArgument:&destination atIndex:4];
-	[invocation setArgument:&transfermode atIndex:5];
+	// destination may be destinationpath itself (Replace), so keep it alive past the ivar.
+	NSString *path = destination;
+	destinationpath = nil;
 
-	[invocation invokeWithTarget:enddelegate];
+	// -(void)collisionPanelEnd:(XeeCollisionPanel *)panel returnCode:(NSInteger)res path:(NSString *)path mode:(XeeDrawerMode)mode
+	void (*end)(id, SEL, id, NSInteger, NSString *, int) = (void (*)(id, SEL, id, NSInteger, NSString *, int))[enddelegate methodForSelector:endselector];
+	end(enddelegate, endselector, self, res, path, transfermode);
 }
 
 - (void)controlTextDidChange:(NSNotification *)notification

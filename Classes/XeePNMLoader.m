@@ -9,7 +9,7 @@
 	static NSArray *fType;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		fType = [@[@"pbm", @"pgm", @"ppm", @"pnm"] retain];
+		fType = @[@"pbm", @"pgm", @"ppm", @"pnm"];
 	});
 	return fType;
 }
@@ -60,41 +60,41 @@
 		int maxval = 255;
 		switch (type) {
 			case '1':
-				image = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma8 width:imgwidth height:imgheight] autorelease];
+				image = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma8 width:imgwidth height:imgheight];
 				break;
 
 			case '2':
 				maxval = [self nextIntegerAfterWhiteSpace];
 
 				if (maxval <= 255)
-					image = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma8 width:imgwidth height:imgheight] autorelease];
+					image = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma8 width:imgwidth height:imgheight];
 				else
-					image = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma16 width:imgwidth height:imgheight] autorelease];
+					image = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma16 width:imgwidth height:imgheight];
 				break;
 
 			case '3':
 				maxval = [self nextIntegerAfterWhiteSpace];
 
 				if (maxval <= 255)
-					image = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB8 width:imgwidth height:imgheight] autorelease];
+					image = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB8 width:imgwidth height:imgheight];
 				else
-					image = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB16 width:imgwidth height:imgheight] autorelease];
+					image = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB16 width:imgwidth height:imgheight];
 				break;
 
 			case '4':
-				image = [[[XeeBitmapRawImage alloc] initWithHandle:fh width:imgwidth height:imgheight] autorelease];
+				image = [[XeeBitmapRawImage alloc] initWithHandle:fh width:imgwidth height:imgheight];
 				break;
 
 			case '5': {
 				maxval = [self nextIntegerAfterWhiteSpace];
 
 				int bitdepth = maxval >= 256 ? 16 : 8;
-				image = [[[XeeRawImage alloc] initWithHandle:fh
+				image = [[XeeRawImage alloc] initWithHandle:fh
 													   width:imgwidth
 													  height:imgheight
 													   depth:bitdepth
 												 colourSpace:XeeGreyRawColourSpace
-													   flags:0] autorelease];
+													   flags:0];
 
 				if (maxval != 255 && maxval != 65535) {
 					float one = (float)((1 << bitdepth) - 1) / (float)maxval;
@@ -106,12 +106,12 @@
 				maxval = [self nextIntegerAfterWhiteSpace];
 
 				int bitdepth = maxval >= 256 ? 16 : 8;
-				image = [[[XeeRawImage alloc] initWithHandle:fh
+				image = [[XeeRawImage alloc] initWithHandle:fh
 													   width:imgwidth
 													  height:imgheight
 													   depth:bitdepth
 												 colourSpace:XeeRGBRawColourSpace
-													   flags:0] autorelease];
+													   flags:0];
 
 				if (maxval != 255 && maxval != 65535) {
 					float one = (float)((1 << bitdepth) - 1) / (float)maxval;

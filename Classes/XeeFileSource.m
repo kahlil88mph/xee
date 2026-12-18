@@ -24,11 +24,6 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	return self;
 }
 
-- (void)dealloc
-{
-	[super dealloc];
-}
-
 - (NSString *)filenameOfCurrentImage
 {
 	return [(XeeFileEntry *)currentry filename];
@@ -328,7 +323,7 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 
 - (void)actuallyPlaySound:(NSString *)filename
 {
-	[[[[NSSound alloc] initWithContentsOfFile:filename byReference:NO] autorelease] play];
+	[[[NSSound alloc] initWithContentsOfFile:filename byReference:NO] play];
 }
 
 @end
@@ -346,7 +341,6 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 - (void)dealloc
 {
 	free(pathbuf);
-	[super dealloc];
 }
 
 - (XeeImage *)produceImage

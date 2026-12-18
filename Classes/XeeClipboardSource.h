@@ -13,8 +13,8 @@
 
 @property (readonly) NSInteger numberOfImages;
 - (NSInteger)indexOfCurrentImage;
-@property (readonly, retain) NSString *windowTitle;
-@property (readonly, retain) NSString *descriptiveNameOfCurrentImage;
+@property (readonly, strong) NSString *windowTitle;
+@property (readonly, strong) NSString *descriptiveNameOfCurrentImage;
 @property (readonly) uint64_t sizeOfCurrentImage;
 
 - (void)pickImageAtIndex:(int)index next:(int)next;

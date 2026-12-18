@@ -44,7 +44,7 @@ struct pcx_header {
 	static NSArray *fType;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		fType = [@[ @"pcx", NSFileTypeForHFSTypeCode('PCX '), NSFileTypeForHFSTypeCode('PCXf') /*,(NSString*)kUTTypePCX*/ ] retain];
+		fType = @[ @"pcx", NSFileTypeForHFSTypeCode('PCX '), NSFileTypeForHFSTypeCode('PCXf') /*,(NSString*)kUTTypePCX*/ ];
 	});
 	return fType;
 }
@@ -65,7 +65,7 @@ struct pcx_header {
 {
 	CSHandle *fh = [self handle];
 
-	header = [[fh readDataOfLength:128] retain];
+	header = [fh readDataOfLength:128];
 	struct pcx_header *pcx = (struct pcx_header *)[header bytes];
 
 	width = XeeLEUInt16(pcx->xmax) - XeeLEUInt16(pcx->xmin) + 1;
@@ -90,7 +90,6 @@ struct pcx_header {
 
 - (void)deallocLoader
 {
-	[header release];
 }
 
 - (SEL)startLoading

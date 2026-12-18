@@ -32,7 +32,7 @@ static int ConvertHex(int x)
 	if (len >= 6 && !memcmp(head, "! XPM2", 6))
 		return YES;
 	if (len >= 8 && !memcmp(head, "#define ", 8)) {
-		return [[[[NSString alloc] initWithData:block encoding:NSASCIIStringEncoding] autorelease]
+		return [[[NSString alloc] initWithData:block encoding:NSASCIIStringEncoding]
 			matchedByPattern:@"^#define [^_ \t\r\n]+_format 1"];
 		//		return [[[[NSString alloc] initWithData:block encoding:NSASCIIStringEncoding] autorelease]
 		//		matchedByPattern:@"static char *[ \t]+[^ \t\r\n]_colors\\[\\]"];
@@ -60,7 +60,7 @@ static int ConvertHex(int x)
 
 		[newdict setObject:[NSNumber numberWithUnsignedInt:0] forKey:@"None"];
 
-		dict = [[NSDictionary dictionaryWithDictionary:newdict] retain];
+		dict = [NSDictionary dictionaryWithDictionary:newdict];
 	}
 	return dict;
 }
@@ -178,20 +178,19 @@ static int ConvertHex(int x)
 	}
 
 	for (int y = 0; y < height; y++) {
-		NSAutoreleasePool *pool = [NSAutoreleasePool new];
+		@autoreleasepool {
+			uint32_t *dest = (uint32_t *)(data + y * bytesperrow);
+			NSString *row = [self nextLine];
 
-		uint32_t *dest = (uint32_t *)(data + y * bytesperrow);
-		NSString *row = [self nextLine];
+			NSInteger len = [row length] / numchars;
+			if (len > width)
+				len = width;
 
-		NSInteger len = [row length] / numchars;
-		if (len > width)
-			len = width;
+			for (int x = 0; x < len; x++)
+				dest[x] = [[cols objectForKey:[row substringWithRange:NSMakeRange(x * numchars, numchars)]] unsignedIntValue];
 
-		for (int x = 0; x < len; x++)
-			dest[x] = [[cols objectForKey:[row substringWithRange:NSMakeRange(x * numchars, numchars)]] unsignedIntValue];
-
-		[self setCompletedRowCount:y + 1];
-		[pool release];
+			[self setCompletedRowCount:y + 1];
+		}
 	}
 
 	XeeImageLoaderDone(YES);

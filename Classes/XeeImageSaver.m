@@ -25,7 +25,6 @@ static NSMutableArray *saverclasses = nil;
 			XeeImageSaver *saver = [[saverclass alloc] initWithImage:img];
 			if (saver)
 				[savers addObject:saver];
-			[saver release];
 		}
 	}
 
@@ -42,17 +41,10 @@ static NSMutableArray *saverclasses = nil;
 - (id)initWithImage:(XeeImage *)img
 {
 	if (self = [super init]) {
-		image = [img retain];
+		image = img;
 		control = nil;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[image release];
-	[control release];
-	[super dealloc];
 }
 
 - (NSString *)format

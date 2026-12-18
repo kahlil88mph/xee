@@ -25,7 +25,7 @@
 	int thumb_len;
 	CSHandle *thumbhandle;
 
-	__unsafe_unretained XeeTileImage *mainimage;
+	XeeTileImage *mainimage;
 
 	BOOL overwriting;
 }

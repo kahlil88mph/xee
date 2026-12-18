@@ -67,12 +67,6 @@
 	return self;
 }
 
-- (void)dealloc
-{
-	[dict release];
-	[super dealloc];
-}
-
 - (NSArray *)producersForTables:(struct jpeg_decompress_struct *)cinfo
 {
 	int num_quant_tables;

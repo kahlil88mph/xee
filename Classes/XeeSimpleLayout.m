@@ -9,18 +9,12 @@
 	if (self = [super initWithFrame:NSZeroRect]) {
 		delegate = nil;
 
-		control = [content retain];
+		control = content;
 		[control addElementsToSuperview:self];
 
 		[self layout];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[delegate release];
-	[super dealloc];
 }
 
 - (BOOL)isFlipped
@@ -72,13 +66,6 @@
 	return self;
 }
 
-- (void)dealloc
-{
-	[titlefield release];
-	[delegate release];
-	[super dealloc];
-}
-
 - (int)height
 {
 	return [titlefield frame].size.height;
@@ -104,8 +91,7 @@
 {
 	if (titlefield)
 		[superview addSubview:titlefield];
-	[parent release];
-	parent = [superview retain];
+	parent = superview;
 }
 
 - (void)layoutContent:(NSRect)contentrect title:(NSRect)titlerect
@@ -128,15 +114,9 @@
 - (id)initWithControls:(NSArray *)controlarray
 {
 	if (self = [super initWithTitle:nil]) {
-		controls = [controlarray retain];
+		controls = controlarray;
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[controls release];
-	[super dealloc];
 }
 
 - (int)height
@@ -242,7 +222,7 @@
 
 + (XeeSLGroup *)groupWithControls:(XeeSLControl *)control, ...
 {
-	NSMutableArray *controls = [[[NSMutableArray alloc] initWithObjects:&control count:1] autorelease];
+	NSMutableArray *controls = [[NSMutableArray alloc] initWithObjects:&control count:1];
 	id obj;
 	va_list va;
 
@@ -251,7 +231,7 @@
 		[controls addObject:obj];
 	va_end(va);
 
-	return [[[XeeSLGroup alloc] initWithControls:controls] autorelease];
+	return [[XeeSLGroup alloc] initWithControls:controls];
 }
 
 @end
@@ -276,12 +256,6 @@
 		[popup selectItemAtIndex:def];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[popup release];
-	[super dealloc];
 }
 
 - (int)height
@@ -329,7 +303,7 @@
 
 + (XeeSLPopUp *)popUpWithTitle:(NSString *)title defaultValue:(int)def contents:(NSString *)entry, ...
 {
-	NSMutableArray *contents = [[[NSMutableArray alloc] initWithObjects:&entry count:1] autorelease];
+	NSMutableArray *contents = [[NSMutableArray alloc] initWithObjects:&entry count:1];
 	id obj;
 	va_list va;
 
@@ -338,7 +312,7 @@
 		[contents addObject:obj];
 	va_end(va);
 
-	return [[[XeeSLPopUp alloc] initWithTitle:title contents:contents defaultValue:def] autorelease];
+	return [[XeeSLPopUp alloc] initWithTitle:title contents:contents defaultValue:def];
 }
 
 @end
@@ -356,12 +330,6 @@
 		[check sizeToFit];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[check release];
-	[super dealloc];
 }
 
 - (int)height
@@ -406,7 +374,7 @@
 
 + (XeeSLSwitch *)switchWithTitle:(NSString *)title label:(NSString *)label defaultValue:(BOOL)def
 {
-	return [[[XeeSLSwitch alloc] initWithTitle:title label:label defaultValue:def] autorelease];
+	return [[XeeSLSwitch alloc] initWithTitle:title label:label defaultValue:def];
 }
 
 @end
@@ -441,14 +409,6 @@
 		[maxfield sizeToFit];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[slider release];
-	[minfield release];
-	[maxfield release];
-	[super dealloc];
 }
 
 - (int)height
@@ -508,7 +468,7 @@
 
 + (XeeSLSlider *)sliderWithTitle:(NSString *)title minLabel:(NSString *)minlabel maxLabel:(NSString *)maxlabel min:(CGFloat)minval max:(CGFloat)maxval defaultValue:(CGFloat)def
 {
-	return [[[XeeSLSlider alloc] initWithTitle:title minLabel:minlabel maxLabel:maxlabel min:minval max:maxval defaultValue:def] autorelease];
+	return [[XeeSLSlider alloc] initWithTitle:title minLabel:minlabel maxLabel:maxlabel min:minval max:maxval defaultValue:def];
 }
 
 @end
@@ -520,19 +480,12 @@
 	NSAssert([pagearray count] == [namearray count], @"Page and name counts do not match");
 
 	if (self = [super initWithTitle:title contents:namearray defaultValue:def]) {
-		pages = [pagearray retain];
+		pages = pagearray;
 
 		[popup setAction:@selector(pageChanged:)];
 		[popup setTarget:self];
 	}
 	return self;
-}
-
-- (void)dealloc
-{
-	[pages release];
-
-	[super dealloc];
 }
 
 - (int)height

@@ -40,7 +40,7 @@ NS_ASSUME_NONNULL_BEGIN
 						 ref:(XeeFSRef *)ref;
 
 @property (readonly) int fileDescriptor;
-@property (readonly, retain) XeeFSRef *ref;
+@property (readonly, strong) XeeFSRef *ref;
 @property (readonly) int flags;
 - (void)triggerForEvent:(struct kevent *)event;
 
@@ -48,14 +48,14 @@ NS_ASSUME_NONNULL_BEGIN
 
 @interface XeeKEventKey : NSObject <NSCopying> {
 	XeeFSRef *ref;
-	id target;
+	id __unsafe_unretained target;
 }
 
 + (XeeKEventKey *)keyWithRef:(XeeFSRef *)fsref target:(id)observer;
 
 - (instancetype)initWithRef:(XeeFSRef *)fsref target:(id)observer;
-@property (readonly, assign) XeeFSRef *ref;
-@property (readonly, assign) id target;
+@property (readonly, strong) XeeFSRef *ref;
+@property (readonly, unsafe_unretained) id target;
 
 @end
 

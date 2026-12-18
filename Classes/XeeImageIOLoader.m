@@ -5,23 +5,23 @@
 
 static size_t XeeImageIOGetBytes(void *info, void *buffer, size_t count)
 {
-	return [(CSHandle *)info readAtMost:(int)count toBuffer:buffer];
+	return [(__bridge CSHandle *)info readAtMost:(int)count toBuffer:buffer];
 }
 
 static off_t XeeImageIOSkipBytes(void *info, off_t count)
 {
-	[(CSHandle *)info skipBytes:count];
-	return [(CSHandle *)info offsetInFile];
+	[(__bridge CSHandle *)info skipBytes:count];
+	return [(__bridge CSHandle *)info offsetInFile];
 }
 
 static void XeeImageIORewind(void *info)
 {
-	[(CSHandle *)info seekToFileOffset:0];
+	[(__bridge CSHandle *)info seekToFileOffset:0];
 }
 
 static void XeeImageIOReleaseInfo(void *info)
 {
-	[(CSHandle *)info release];
+	CFBridgingRelease(info); // balances the CFBridgingRetain when the provider was made
 }
 
 + (NSArray *)fileTypes
@@ -44,7 +44,7 @@ static void XeeImageIOReleaseInfo(void *info)
 
 	if (ref) {
 		NSString *type = CFBridgingRelease(UTTypeCreatePreferredIdentifierForTag(kUTTagClassFilenameExtension,
-																				 (CFStringRef)[[self filename] pathExtension], kUTTypeData));
+																				 (__bridge CFStringRef)[[self filename] pathExtension], kUTTypeData));
 		//if([type isEqual:(NSString *)kUTTypePICT]) return NULL;
 		[options setObject:type forKey:(NSString *)kCGImageSourceTypeIdentifierHint];
 	}
@@ -53,7 +53,7 @@ static void XeeImageIOReleaseInfo(void *info)
 		{0,
 		 XeeImageIOGetBytes, XeeImageIOSkipBytes, XeeImageIORewind, XeeImageIOReleaseInfo};
 
-	CGDataProviderRef provider = CGDataProviderCreateSequential([[self handle] retain], &callbacks);
+	CGDataProviderRef provider = CGDataProviderCreateSequential((void *)CFBridgingRetain([self handle]), &callbacks);
 	if (!provider) {
 		return NULL;
 	}
@@ -114,7 +114,7 @@ static void XeeImageIOReleaseInfo(void *info)
 
 	NSDictionary *cgproperties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, current_image - 1, (CFDictionaryRef)options));
 
-	CFStringRef colormodel = (CFStringRef)[cgproperties objectForKey:(NSString *)kCGImagePropertyColorModel];
+	CFStringRef colormodel = (__bridge CFStringRef)[cgproperties objectForKey:(NSString *)kCGImagePropertyColorModel];
 	NSNumber *isindexed = [cgproperties objectForKey:(NSString *)kCGImagePropertyIsIndexed];
 	NSNumber *hasalpha = [cgproperties objectForKey:(NSString *)kCGImagePropertyHasAlpha];
 	//int framedepth=[[cgproperties objectForKey:(NSString *)kCGImagePropertyDepth] intValue];
@@ -124,7 +124,7 @@ static void XeeImageIOReleaseInfo(void *info)
 	if (!CFEqual(colormodel, kCGImagePropertyColorModelCMYK) &&
 		!CFEqual(colormodel, kCGImagePropertyColorModelLab) &&
 		!(isindexed && [isindexed boolValue])) {
-		image = [[[XeeCGImage alloc] initWithCGImage:cgimage] autorelease];
+		image = [[XeeCGImage alloc] initWithCGImage:cgimage];
 
 		NSNumber *photometric = [[cgproperties objectForKey:@"{TIFF}"] objectForKey:@"PhotometricInterpretation"];
 		if (photometric && [photometric intValue] == 0) {
@@ -144,7 +144,7 @@ static void XeeImageIOReleaseInfo(void *info)
 		size_t pixelwidth = CGImageGetWidth(cgimage);
 		size_t pixelheight = CGImageGetHeight(cgimage);
 
-		image = [[[XeeBitmapImage alloc] initWithType:type width:pixelwidth height:pixelheight] autorelease];
+		image = [[XeeBitmapImage alloc] initWithType:type width:pixelwidth height:pixelheight];
 
 		if (image) {
 			CGContextRef cgcontext = [image createCGContext];
@@ -191,7 +191,7 @@ static void XeeImageIOReleaseInfo(void *info)
 	}
 
 	NSDictionary *cgproperties = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, (CFDictionaryRef)options));
-	XeeCGImage *image = [[[XeeCGImage alloc] initWithCGImage:cgimage] autorelease];
+	XeeCGImage *image = [[XeeCGImage alloc] initWithCGImage:cgimage];
 
 	NSNumber *photometric = [[cgproperties objectForKey:@"{TIFF}"] objectForKey:@"PhotometricInterpretation"];
 	if (photometric && [photometric intValue] == 0) {
@@ -214,7 +214,7 @@ static void XeeImageIOReleaseInfo(void *info)
 
 - (void)setDepthForImage:(XeeImage *)image properties:(NSDictionary *)cgproperties
 {
-	CFStringRef colormodel = (CFStringRef)[cgproperties objectForKey:(NSString *)kCGImagePropertyColorModel];
+	CFStringRef colormodel = (__bridge CFStringRef)[cgproperties objectForKey:(NSString *)kCGImagePropertyColorModel];
 	NSNumber *indexednum = [cgproperties objectForKey:(NSString *)kCGImagePropertyIsIndexed];
 	NSNumber *floatnum = [cgproperties objectForKey:(NSString *)kCGImagePropertyIsFloat];
 	NSNumber *alphanum = [cgproperties objectForKey:(NSString *)kCGImagePropertyHasAlpha];
@@ -314,7 +314,7 @@ static void XeeImageIOReleaseInfo(void *info)
 - (NSArray *)convertCGPropertyValues:(NSDictionary *)cgproperties imageIOBundle:(NSBundle *)imageio
 {
 	NSMutableArray *array = [NSMutableArray array];
-	for (NSString *key in cgproperties) {
+	for (__strong NSString *key in cgproperties) {
 		id value = [cgproperties objectForKey:key];
 		key = [imageio localizedStringForKey:key value:key table:@"CGImageSource"];
 

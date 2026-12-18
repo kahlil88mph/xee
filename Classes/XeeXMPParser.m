@@ -10,27 +10,27 @@
 {
 	if (self = [super init]) {
 		props = [[NSMutableArray alloc] init];
-		prefixdict = [[NSDictionary dictionaryWithObjectsAndKeys:
+		prefixdict = [NSDictionary dictionaryWithObjectsAndKeys:
 										@"", @"dc",
 										@"", @"xap",
 										@"EXIF", @"exif",
 										@"TIFF", @"tiff",
 										@"IPTC", @"Iptc4xmpCore",
 										@"Copyright", @"xapRights",
-										nil] retain];
-		localnamedict = [[NSDictionary dictionaryWithObjectsAndKeys:
+										nil];
+		localnamedict = [NSDictionary dictionaryWithObjectsAndKeys:
 										   @"ICC profile", @"ICCProfile",
 										   @"Creation date", @"CreateDate",
 										   @"Modification date", @"ModifyDate",
 										   @"author's position", @"AuthorsPosition",
 										   @"HDR luminance", @"HDRLuminance",
-										   nil] retain];
+										   nil];
 
 		Class xmldocument = NSClassFromString(@"NSXMLDocument");
 
 		@try {
 			if (xmldocument) {
-				NSXMLDocument *doc = [[[xmldocument alloc] initWithData:[handle remainingFileContents] options:0 error:NULL] autorelease];
+				NSXMLDocument *doc = [[xmldocument alloc] initWithData:[handle remainingFileContents] options:0 error:NULL];
 
 				if (doc) {
 					[[doc rootElement] addNamespace:[NSXMLNode namespaceWithName:@"rdf" stringValue:@"http://www.w3.org/1999/02/22-rdf-syntax-ns#"]];
@@ -57,18 +57,8 @@
 		@catch (id e) {
 			NSLog(@"Error parsing XMP metadata: %@", e);
 		}
-
-		[self release];
 	}
 	return nil;
-}
-
-- (void)dealloc
-{
-	[props release];
-	[prefixdict release];
-	[localnamedict release];
-	[super dealloc];
 }
 
 - (NSString *)parsePropertyName:(NSXMLNode *)node
@@ -199,7 +189,6 @@
 			dc.minute = minute;
 			dc.second = second;
 			id stuff = [[NSCalendar calendarWithIdentifier:NSCalendarIdentifierGregorian] dateFromComponents:dc];
-			[dc release];
 
 			return stuff;
 		}

@@ -5,7 +5,7 @@
 
 + (XeeSegmentedItem *)itemWithIdentifier:(NSString *)identifier label:(NSString *)label paletteLabel:(NSString *)pallabel segments:(int)segments
 {
-	return [[[XeeSegmentedItem alloc] initWithItemIdentifier:identifier label:label paletteLabel:pallabel segments:segments] autorelease];
+	return [[XeeSegmentedItem alloc] initWithItemIdentifier:identifier label:label paletteLabel:pallabel segments:segments];
 }
 
 - (id)initWithItemIdentifier:(NSString *)identifier label:(NSString *)label paletteLabel:(NSString *)pallabel segments:(int)segments
@@ -22,14 +22,14 @@
 			menu = [[NSMenu alloc] init];
 
 			for (int i = 0; i < segments; i++)
-				[menu addItem:[[[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""] autorelease]];
+				[menu addItem:[[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""]];
 
-			NSMenuItem *item = [[[NSMenuItem alloc] initWithTitle:pallabel action:NULL keyEquivalent:@""] autorelease];
+			NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:pallabel action:NULL keyEquivalent:@""];
 			[item setSubmenu:menu];
 
 			[self setMenuFormRepresentation:item];
 		} else {
-			NSMenuItem *item = [[[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""] autorelease];
+			NSMenuItem *item = [[NSMenuItem alloc] initWithTitle:@"" action:NULL keyEquivalent:@""];
 			[self setMenuFormRepresentation:item];
 			menu = nil;
 		}
@@ -44,12 +44,7 @@
 
 - (void)dealloc
 {
-	[control release];
-	[menu release];
-
 	free(actions);
-
-	[super dealloc];
 }
 
 - (void)validate
@@ -126,14 +121,14 @@
 						  activeSelector:(SEL)activeselector
 								  target:(id)activetarget
 {
-	return [[[self alloc] initWithItemIdentifier:identifier
+	return [[self alloc] initWithItemIdentifier:identifier
 										   label:label
 									paletteLabel:pallabel
 									   imageName:imagename
 									   longLabel:longlabel
 										  action:action
 								  activeSelector:activeselector
-										  target:activetarget] autorelease];
+										  target:activetarget];
 }
 
 - (id)initWithItemIdentifier:(NSString *)identifier label:(NSString *)label

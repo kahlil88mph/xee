@@ -16,14 +16,14 @@
 - (id)initWithFile:(NSString *)swfname
 {
 	if (self = [super init]) {
-		filename = [swfname retain];
+		filename = swfname;
 		parser = nil;
 
 		[self setIcon:[[NSWorkspace sharedWorkspace] iconForFile:filename]];
 		[icon setSize:NSMakeSize(16, 16)];
 
 		@try {
-			parser = [[SWFParser parserForPath:filename] retain];
+			parser = [SWFParser parserForPath:filename];
 		}
 		@catch (id e) {
 		}
@@ -32,15 +32,7 @@
 			return self;
 	}
 
-	[self release];
 	return nil;
-}
-
-- (void)dealloc
-{
-	[filename release];
-	[parser release];
-	[super dealloc];
 }
 
 - (void)start
@@ -62,9 +54,9 @@
 					[fh skipBytes:4];
 					CSHandle *subhandle = [fh subHandleOfLength:[parser tagBytesLeft]];
 
-					[self addEntry:[[[XeeSWFJPEGEntry alloc] initWithHandle:
-																 [CSMultiHandle handleWithHandles:[[jpegtables copy] autorelease], subhandle, nil]
-																	   name:[NSString stringWithFormat:@"Image %d", n++]] autorelease]];
+					[self addEntry:[[XeeSWFJPEGEntry alloc] initWithHandle:
+																 [CSMultiHandle handleWithHandles:[jpegtables copy], subhandle, nil]
+																	   name:[NSString stringWithFormat:@"Image %d", n++]]];
 				} break;
 
 				case SWFDefineBitsJPEG3Tag:
@@ -79,9 +71,9 @@
 					if (first == 0xffd9) {
 						[fh skipBytes:2];
 
-						[self addEntry:[[[XeeSWFJPEGEntry alloc] initWithHandle:
+						[self addEntry:[[XeeSWFJPEGEntry alloc] initWithHandle:
 																	 [fh subHandleOfLength:[parser tagBytesLeft]]
-																		   name:[NSString stringWithFormat:@"Image %d", n++]] autorelease]];
+																		   name:[NSString stringWithFormat:@"Image %d", n++]]];
 					} else if (first == 0xffd8) {
 						CSMemoryHandle *tables = [CSMemoryHandle memoryHandleForWriting];
 						[tables writeUInt16BE:first];
@@ -96,9 +88,9 @@
 
 								CSHandle *subhandle = [fh subHandleOfLength:[parser tagBytesLeft]];
 
-								[self addEntry:[[[XeeSWFJPEGEntry alloc] initWithHandle:
+								[self addEntry:[[XeeSWFJPEGEntry alloc] initWithHandle:
 																			 [CSMultiHandle handleWithHandles:tables, subhandle, nil]
-																				   name:[NSString stringWithFormat:@"Image %d", n++]] autorelease]];
+																				   name:[NSString stringWithFormat:@"Image %d", n++]]];
 
 								break;
 							} else {
@@ -121,13 +113,13 @@
 					switch (formatnum) {
 						case 3:
 							if (tag == SWFDefineBitsLosslessTag)
-								[self addEntry:[[[XeeSWFLossless3Entry alloc] initWithHandle:
+								[self addEntry:[[XeeSWFLossless3Entry alloc] initWithHandle:
 																				  [fh subHandleOfLength:[parser tagBytesLeft]]
-																						name:[NSString stringWithFormat:@"Image %d", n++]] autorelease]];
+																						name:[NSString stringWithFormat:@"Image %d", n++]]];
 							else
-								[self addEntry:[[[XeeSWFLossless3AlphaEntry alloc] initWithHandle:
+								[self addEntry:[[XeeSWFLossless3AlphaEntry alloc] initWithHandle:
 																					   [fh subHandleOfLength:[parser tagBytesLeft]]
-																							 name:[NSString stringWithFormat:@"Image %d", n++]] autorelease]];
+																							 name:[NSString stringWithFormat:@"Image %d", n++]]];
 							break;
 
 						case 4:
@@ -136,13 +128,13 @@
 
 						case 5:
 							if (tag == SWFDefineBitsLosslessTag)
-								[self addEntry:[[[XeeSWFLossless5Entry alloc] initWithHandle:
+								[self addEntry:[[XeeSWFLossless5Entry alloc] initWithHandle:
 																				  [fh subHandleOfLength:[parser tagBytesLeft]]
-																						name:[NSString stringWithFormat:@"Image %d", n++]] autorelease]];
+																						name:[NSString stringWithFormat:@"Image %d", n++]]];
 							else
-								[self addEntry:[[[XeeSWFLossless5AlphaEntry alloc] initWithHandle:
+								[self addEntry:[[XeeSWFLossless5AlphaEntry alloc] initWithHandle:
 																					   [fh subHandleOfLength:[parser tagBytesLeft]]
-																							 name:[NSString stringWithFormat:@"Image %d", n++]] autorelease]];
+																							 name:[NSString stringWithFormat:@"Image %d", n++]]];
 							break;
 
 						default:
@@ -159,7 +151,6 @@
 	[self endListUpdates];
 	[self pickImageAtIndex:0];
 
-	[parser release];
 	parser = nil;
 }
 
@@ -186,22 +177,15 @@
 - (id)initWithHandle:(CSHandle *)handle name:(NSString *)descname
 {
 	if (self = [super init]) {
-		originalhandle = [handle retain];
+		originalhandle = handle;
 		name = [descname copy];
 	}
 	return self;
 }
 
-- (void)dealloc
-{
-	[originalhandle release];
-	[name release];
-	[super dealloc];
-}
-
 - (CSHandle *)newHandle
 {
-	return [[originalhandle copy] autorelease];
+	return [originalhandle copy];
 }
 
 @end
@@ -210,7 +194,7 @@
 
 - (XeeImage *)produceImage
 {
-	XeeJPEGImage *image = [[[XeeJPEGImage alloc] initWithHandle:[self newHandle]] autorelease];
+	XeeJPEGImage *image = [[XeeJPEGImage alloc] initWithHandle:[self newHandle]];
 	[image setFormat:@"SWF JPEG"];
 	return image;
 }
@@ -233,11 +217,11 @@
 	for (int i = 0; i < numcols + 1; i++)
 		[pal setColourAtIndex:i red:[zh readUInt8] green:[zh readUInt8] blue:[zh readUInt8]];
 
-	XeeIndexedRawImage *image = [[[XeeIndexedRawImage alloc] initWithHandle:zh
+	XeeIndexedRawImage *image = [[XeeIndexedRawImage alloc] initWithHandle:zh
 																	  width:framewidth
 																	 height:frameheight
 																	palette:pal
-																bytesPerRow:(framewidth + 3) & ~3] autorelease];
+																bytesPerRow:(framewidth + 3) & ~3];
 
 	[image setDepthIndexed:numcols + 1];
 	[image setFormat:@"SWF Lossless"];
@@ -263,11 +247,11 @@
 	for (int i = 0; i < numcols + 1; i++)
 		[pal setColourAtIndex:i red:[zh readUInt8] green:[zh readUInt8] blue:[zh readUInt8] alpha:[zh readUInt8]];
 
-	XeeIndexedRawImage *image = [[[XeeIndexedRawImage alloc] initWithHandle:zh
+	XeeIndexedRawImage *image = [[XeeIndexedRawImage alloc] initWithHandle:zh
 																	  width:framewidth
 																	 height:frameheight
 																	palette:pal
-																bytesPerRow:(framewidth + 3) & ~3] autorelease];
+																bytesPerRow:(framewidth + 3) & ~3];
 
 	[image setDepthIndexed:numcols + 1];
 	[image setFormat:@"SWF Lossless"];
@@ -288,12 +272,12 @@
 
 	CSZlibHandle *zh = [CSZlibHandle zlibHandleWithHandle:fh];
 
-	XeeRawImage *image = [[[XeeRawImage alloc] initWithHandle:zh
+	XeeRawImage *image = [[XeeRawImage alloc] initWithHandle:zh
 														width:framewidth
 													   height:frameheight
 														depth:8
 												  colourSpace:XeeRGBRawColourSpace
-														flags:XeeAlphaFirstRawFlag | XeeSkipAlphaRawFlag] autorelease];
+														flags:XeeAlphaFirstRawFlag | XeeSkipAlphaRawFlag];
 
 	[image setDepthRGB:8 alpha:NO floating:NO];
 	[image setFormat:@"SWF Lossless"];
@@ -314,12 +298,12 @@
 
 	CSZlibHandle *zh = [CSZlibHandle zlibHandleWithHandle:fh];
 
-	XeeRawImage *image = [[[XeeRawImage alloc] initWithHandle:zh
+	XeeRawImage *image = [[XeeRawImage alloc] initWithHandle:zh
 														width:framewidth
 													   height:frameheight
 														depth:8
 												  colourSpace:XeeRGBRawColourSpace
-														flags:XeeAlphaFirstRawFlag] autorelease];
+														flags:XeeAlphaFirstRawFlag];
 
 	[image setDepthRGB:8 alpha:YES floating:NO];
 	[image setFormat:@"SWF Lossless"];

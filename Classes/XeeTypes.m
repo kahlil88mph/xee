@@ -250,13 +250,12 @@ void XeeMigrateColorDefaults(NSArray<NSString *> *keys)
 
 @implementation NSNib (XeeLoading)
 
-- (BOOL)instantiateRetainingTopLevelObjectsWithOwner:(id)owner
+- (BOOL)instantiateWithOwner:(id)owner keepingTopLevelObjectsIn:(NSMutableArray *)keeper
 {
 	NSArray *objects = nil;
 	if (![self instantiateWithOwner:owner topLevelObjects:&objects])
 		return NO;
-	for (id object in objects)
-		[object retain];
+	[keeper addObjectsFromArray:objects];
 	return YES;
 }
 

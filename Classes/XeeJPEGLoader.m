@@ -20,7 +20,7 @@
 	static NSArray *fType;
 	static dispatch_once_t onceToken;
 	dispatch_once(&onceToken, ^{
-		fType = [@[ @"jpg", @"jpeg", @"jpe", NSFileTypeForHFSTypeCode('JPEG'), (NSString *)kUTTypeJPEG ] retain];
+		fType = @[ @"jpg", @"jpeg", @"jpe", NSFileTypeForHFSTypeCode('JPEG'), (NSString *)kUTTypeJPEG ];
 	});
 	return fType;
 }
@@ -287,8 +287,6 @@
 	else return @selector(loadRGBOrGrey);
 }
 
-
-
 -(SEL)loadRGBOrGrey
 {
 	unsigned char *maindata=[mainimage data];
@@ -308,7 +306,6 @@
 	}
 	return @selector(loadRGBOrGrey);
 }
-
 
 -(SEL)loadCMYK
 {
@@ -419,8 +416,6 @@
 {
 	if (jpeg_created)
 		jpeg_destroy_decompress(&cinfo);
-	[thumbhandle release];
-	[super dealloc];
 }
 
 - (void)load
@@ -486,9 +481,9 @@
 	for (struct jpeg_marker_struct *marker = cinfo.marker_list; marker; marker = marker->next) {
 		if (marker->marker == JPEG_COM) {
 			[comments addObjectsFromArray:[XeePropertyItem itemsWithLabel:@""
-																textValue:[[[NSString alloc] initWithBytes:marker->data
+																textValue:[[NSString alloc] initWithBytes:marker->data
 																									length:marker->data_length
-																								  encoding:NSISOLatin1StringEncoding] autorelease]]];
+																								  encoding:NSISOLatin1StringEncoding]]];
 		} else if (XeeTestJPEGMarker(marker, 0, 5, "JFIF")) {
 			[markerprops addObject:[XeePropertyItem itemWithLabel:
 														NSLocalizedString(@"JFIF APP0 marker", @"JFIF APP0 marker property title")
@@ -524,7 +519,6 @@
 
 			XeeDuckyParser *ducky = [[XeeDuckyParser alloc] initWithBuffer:marker->data + 5 length:marker->data_length - 5];
 			duckyprops = [ducky propertyArray];
-			[ducky release];
 		} else if (XeeTestJPEGMarker(marker, 13, 14, "Photoshop 3.0")) {
 			[markerprops addObject:[XeePropertyItem itemWithLabel:
 														NSLocalizedString(@"Photoshop APP13 marker", @"Photoshop APP13 marker property title")
@@ -562,25 +556,22 @@
 			int offs = [exif integerForTag:XeeThumbnailOffsetTag set:XeeStandardTagSet];
 			if (offs) {
 				int len = [exif integerForTag:XeeThumbnailLengthTag set:XeeStandardTagSet];
-				thumbhandle = [[exifhandle subHandleFrom:offs length:len] retain];
+				thumbhandle = [exifhandle subHandleFrom:offs length:len];
 				[thumbhandle seekToFileOffset:0];
 			}
 
 			[properties addObjectsFromArray:[exif propertyArray]];
-			[exif release];
 		}
 	}
 
 	if ([xmphandles count]) {
 		XeeXMPParser *xmp = [[XeeXMPParser alloc] initWithHandle:[CSMultiHandle handleWithHandleArray:xmphandles]];
 		[properties addObjectsFromArray:[xmp propertyArray]];
-		[xmp release];
 	}
 
 	if ([pshandles count]) {
 		Xee8BIMParser *parser = [[Xee8BIMParser alloc] initWithHandle:[CSMultiHandle handleWithHandleArray:pshandles]];
 		[properties addObjectsFromArray:[parser propertyArrayWithPhotoshopFirst:NO]];
-		[parser release];
 	}
 
 	if (duckyprops)
@@ -603,7 +594,7 @@
 
 	if (!thumbonly || !thumbhandle) {
 		if ([[NSUserDefaults standardUserDefaults] boolForKey:XeeJpegYUVKey] && cinfo.jpeg_color_space == JCS_YCbCr && cinfo.comp_info[0].h_samp_factor == 2 && (cinfo.comp_info[0].v_samp_factor == 2 || cinfo.comp_info[0].v_samp_factor == 1) && cinfo.comp_info[1].h_samp_factor == 1 && cinfo.comp_info[1].v_samp_factor == 1 && cinfo.comp_info[2].h_samp_factor == 1 && cinfo.comp_info[2].v_samp_factor == 1) {
-			mainimage = [[[XeeYUVImage alloc] initWithWidth:width height:height] autorelease];
+			mainimage = [[XeeYUVImage alloc] initWithWidth:width height:height];
 			if (!mainimage) {
 				XeeImageLoaderDone(NO);
 			}
@@ -648,7 +639,7 @@
 				XeeImageLoaderYield();
 			}
 		} else if (cinfo.out_color_space == JCS_CMYK) {
-			mainimage = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB8 width:width height:height] autorelease];
+			mainimage = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB8 width:width height:height];
 			if (!mainimage)
 				XeeImageLoaderDone(NO);
 			[self addSubImage:mainimage];
@@ -685,9 +676,9 @@
 			}
 		} else {
 			if (cinfo.jpeg_color_space == JCS_GRAYSCALE)
-				mainimage = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma8 width:width height:height] autorelease];
+				mainimage = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeLuma8 width:width height:height];
 			else
-				mainimage = [[[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB8 width:width height:height] autorelease];
+				mainimage = [[XeeBitmapImage alloc] initWithType:XeeBitmapTypeRGB8 width:width height:height];
 			if (!mainimage)
 				XeeImageLoaderDone(NO);
 			[self addSubImage:mainimage];
@@ -709,9 +700,7 @@
 				[thumbnail setCorrectOrientation:correctorientation];
 			[self addSubImage:thumbnail];
 			[self runLoaderOnSubImage:thumbnail];
-			[thumbnail release];
 		}
-		[thumbhandle release];
 		thumbhandle = nil;
 	}
 

@@ -18,19 +18,6 @@
 	return self;
 }
 
-- (void)dealloc
-{
-	[entries release];
-	[listlock release];
-	[loadlock release];
-
-	[currentry release];
-	[nextentry release];
-	[preventry release];
-
-	[super dealloc];
-}
-
 - (void)stop
 {
 	exiting = YES;
@@ -207,31 +194,27 @@
 - (void)setCurrentEntry:(XeeListEntry *)entry
 {
 	[currentry releaseImage];
-	[currentry autorelease];
-	currentry = [entry retain];
+	currentry = entry;
 	[currentry retainImage];
 }
 
 - (void)setPreviousEntry:(XeeListEntry *)entry
 {
 	[preventry releaseImage];
-	[preventry autorelease];
-	preventry = [entry retain];
+	preventry = entry;
 	[preventry retainImage];
 }
 
 - (void)setNextEntry:(XeeListEntry *)entry
 {
 	[nextentry releaseImage];
-	[nextentry autorelease];
-	nextentry = [entry retain];
+	nextentry = entry;
 	[nextentry retainImage];
 }
 
 - (void)launchLoader
 {
 	if (!loader_running) {
-		[self retain];
 		[NSThread detachNewThreadSelector:@selector(loader) toTarget:self withObject:nil];
 		loader_running = YES;
 	}
@@ -240,7 +223,6 @@
 - (void)loader
 {
 	@autoreleasepool {
-
 		[NSThread setThreadPriority:0.1];
 
 		[loadlock lock];
@@ -262,7 +244,6 @@
 					}
 				}
 
-				[loadingimage retain];
 				[loadlock unlock];
 
 				//double starttime=XeeGetTime();
@@ -272,7 +253,6 @@
 				//NSLog(@"%@: %g s",[[loadingimage filename] lastPathComponent],endtime-starttime);
 
 				[loadlock lock];
-				[loadingimage release];
 			}
 		}
 
@@ -280,8 +260,6 @@
 		loadingimage = nil;
 
 		[loadlock unlock];
-
-		[self release];
 	}
 }
 
@@ -301,12 +279,6 @@
 - (id)initAsCopyOf:(XeeListEntry *)other
 {
 	return [self init]; // FIX - what the hell?
-}
-
-- (void)dealloc
-{
-	[savedimage release];
-	[super dealloc];
 }
 
 - (NSString *)descriptiveName
@@ -329,7 +301,6 @@
 	imageretain--;
 	if (imageretain == 0) {
 		[savedimage stopLoading];
-		[savedimage release];
 		savedimage = nil;
 	} else if (imageretain < 0)
 		[NSException raise:@"XeeListEntryException" format:@"Too many releaseImage calls for file %@", self];
@@ -341,7 +312,7 @@
 		[NSException raise:@"XeeListEntryException" format:@"Attempted to access image without using retainImage for file %@", self];
 	}
 	if (!savedimage) {
-		savedimage = [[self produceImage] retain];
+		savedimage = [self produceImage];
 	}
 	return savedimage;
 }
