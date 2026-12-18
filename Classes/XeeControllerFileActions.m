@@ -280,50 +280,16 @@
 
 - (void)triggerDrawer:(XeeDrawerMode)mode
 {
-	int newseg;
-	if (mode == XeeCopyMode)
-		newseg = 0;
-	else
-		newseg = 1;
+	NSInteger newseg = mode == XeeCopyMode ? 0 : 1;
 
-	NSInteger state = [drawer state];
-
-	if (state == NSDrawerClosedState || state == NSDrawerClosingState) {
-		[drawer openOnEdge:NSMaxXEdge];
-
-		NSRect frame = [window frame];
-		NSRect visible = [[window screen] visibleFrame];
-		float drawerwidth = [drawer contentSize].width + XeeDrawerEdgeWidth;
-
-		// See if the drawer fits on screen, and if not, move and resize to make it fit.
-		if (frame.origin.x + frame.size.width + drawerwidth > visible.origin.x + visible.size.width) {
-			frame.origin.x = visible.origin.x + visible.size.width - frame.size.width - drawerwidth;
-			if (frame.origin.x < visible.origin.x) {
-				frame.size.width += frame.origin.x;
-				frame.origin.x = 0;
-			}
-
-			[window setFrame:frame display:YES animate:YES];
-		}
-	} else {
-		if ([drawerseg selectedSegment] == newseg)
-			[closebutton performClick:nil];
+	if (![self isSidebarOpen]) {
+		[self openSidebar];
+	} else if ([drawerseg selectedSegment] == newseg) {
+		[self closeSidebar:nil];
 	}
 
 	[drawerseg setSelectedSegment:newseg];
 	[destinationtable switchMode:drawerseg];
-}
-
-- (void)drawerWillOpen:(NSNotification *)notification
-{
-	[window makeFirstResponder:destinationtable];
-	[imageview setNextKeyView:destinationtable];
-	[[drawer contentView] setNextResponder:window];
-}
-
-- (void)drawerDidClose:(NSNotification *)notification
-{
-	[imageview setNextKeyView:nil];
 }
 
 - (void)destinationListClick:(id)sender

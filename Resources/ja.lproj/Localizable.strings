@@ -133,7 +133,7 @@
 "Cancel" = "Cancel";
 
 /* Action name for the keyboard shortcut for cancelling the current action, closing the current window, or drawer */
-"Cancel Action or Close Window or Drawer" = "Cancel Action or Close Window or Drawer";
+"Cancel Action or Close Window or Drawer" = "Cancel Action or Close Window or Sidebar";
 
 /* Caption property title */
 "Caption" = "Caption";

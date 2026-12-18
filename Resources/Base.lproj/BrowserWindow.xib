@@ -50,24 +50,14 @@
             <connections>
                 <outlet property="closebutton" destination="242" id="243"/>
                 <outlet property="destinationtable" destination="94" id="250"/>
-                <outlet property="drawer" destination="78" id="200"/>
+                <outlet property="sidebarview" destination="89" id="200"/>
                 <outlet property="drawerseg" destination="235" id="240"/>
                 <outlet property="imageview" destination="7" id="12"/>
                 <outlet property="statusbar" destination="205" id="209"/>
                 <outlet property="window" destination="5" id="30"/>
             </connections>
         </customObject>
-        <drawer trailingOffset="15" id="78" userLabel="DestinationDrawer">
-            <size key="contentSize" width="200" height="480"/>
-            <size key="minContentSize" width="156" height="100"/>
-            <size key="maxContentSize" width="600" height="480"/>
-            <connections>
-                <outlet property="contentView" destination="89" id="92"/>
-                <outlet property="delegate" destination="11" id="120"/>
-                <outlet property="parentWindow" destination="5" id="79"/>
-            </connections>
-        </drawer>
-        <customView id="89" userLabel="DrawContentView">
+        <customView id="89" userLabel="SidebarView">
             <rect key="frame" x="0.0" y="0.0" width="475" height="430"/>
             <autoresizingMask key="autoresizingMask" widthSizable="YES" heightSizable="YES"/>
             <subviews>
@@ -79,7 +69,7 @@
                         <font key="font" metaFont="system"/>
                     </buttonCell>
                     <connections>
-                        <action selector="close:" target="78" id="244"/>
+                        <action selector="closeSidebar:" target="11" id="244"/>
                     </connections>
                 </button>
                 <segmentedControl verticalHuggingPriority="750" fixedFrame="YES" translatesAutoresizingMaskIntoConstraints="NO" id="235">

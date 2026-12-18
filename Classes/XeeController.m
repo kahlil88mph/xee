@@ -89,6 +89,8 @@ static NSMutableArray *controllers = nil;
 		return;
 	awake = YES;
 
+	[self setupSplitView];
+
 	movetool = (XeeMoveTool *)[XeeMoveTool toolForView:imageview];
 	[imageview setTool:movetool];
 
@@ -379,10 +381,6 @@ static NSMutableArray *controllers = nil;
 	return fullscreenwindow;
 }
 
-- (NSDrawer *)drawer
-{
-	return drawer;
-}
 
 - (XeeFSRef *)currentRef
 {
@@ -770,13 +768,14 @@ static NSMutableArray *controllers = nil;
 {
 	NSSize size = NSMakeSize(256, 128);
 
-	if ([drawer state] == NSDrawerOpenState) {
-		NSInteger drawerheight = [destinationtable numberOfRows] * 19;
-		drawerheight += [drawer leadingOffset];
-		drawerheight += [drawer trailingOffset];
-		drawerheight += 19; // uh-huh, right...
-		if (size.height < drawerheight) {
-			size.height = drawerheight;
+	if ([self isSidebarOpen]) {
+		// Keep every destination visible: the list's rows plus the mode switch above it.
+		NSScrollView *scroll = [destinationtable enclosingScrollView];
+		CGFloat rowheight = [destinationtable rowHeight] + [destinationtable intercellSpacing].height;
+		CGFloat listheight = [destinationtable numberOfRows] * rowheight + 2;
+		CGFloat chrome = [sidebarview bounds].size.height - [scroll frame].size.height;
+		if (size.height < listheight + chrome) {
+			size.height = listheight + chrome;
 		}
 	}
 	return size;
@@ -784,10 +783,133 @@ static NSMutableArray *controllers = nil;
 
 - (NSRect)availableScreenSpace
 {
-	NSRect rect = [[window screen] visibleFrame];
-	if ([drawer state] == NSDrawerOpenState)
-		rect.size.width -= [drawer contentSize].width + XeeDrawerEdgeWidth;
-	return rect;
+	// The sidebar is part of the window, so the window border already accounts for it.
+	return [[window screen] visibleFrame];
+}
+
+//
+// Sidebar
+//
+
+#define XeeSidebarMinWidth 156.0
+#define XeeSidebarMaxWidth 600.0
+#define XeeSidebarWidthKey @"sidebarWidth"
+
+- (void)setupSplitView
+{
+	// The window nib holds the image view and the destination list separately: put both
+	// in a split view that takes the image view's place, with the list hidden at first.
+	NSView *content = [imageview superview];
+	splitview = [[NSSplitView alloc] initWithFrame:[imageview frame]];
+	[splitview setVertical:YES];
+	[splitview setDividerStyle:NSSplitViewDividerStyleThin];
+	[splitview setAutoresizingMask:[imageview autoresizingMask]];
+	[splitview setDelegate:self];
+	[content addSubview:splitview positioned:NSWindowBelow relativeTo:imageview];
+
+	[imageview removeFromSuperview];
+	[imageview setFrame:[splitview bounds]];
+	[imageview setAutoresizingMask:NSViewWidthSizable | NSViewHeightSizable];
+	[splitview addSubview:imageview];
+
+	[sidebarview setAutoresizingMask:NSViewHeightSizable];
+
+	sidebarwidth = [[NSUserDefaults standardUserDefaults] floatForKey:XeeSidebarWidthKey];
+	if (sidebarwidth < XeeSidebarMinWidth || sidebarwidth > XeeSidebarMaxWidth) {
+		sidebarwidth = 200;
+	}
+}
+
+- (BOOL)isSidebarOpen
+{
+	return sidebarview && [sidebarview superview] == splitview;
+}
+
+- (BOOL)isInNativeFullScreen
+{
+	return ([window styleMask] & NSWindowStyleMaskFullScreen) != 0;
+}
+
+- (void)openSidebar
+{
+	if ([self isSidebarOpen] || !splitview) {
+		return;
+	}
+
+	CGFloat extra = sidebarwidth + [splitview dividerThickness];
+
+	// Widen the window so the image keeps its size, as the drawer did, moving it left
+	// if it would run off the screen.
+	if (![self isInNativeFullScreen] && ![window isZoomed]) {
+		NSRect frame = [window frame];
+		NSRect visible = [[window screen] visibleFrame];
+		frame.size.width += extra;
+		if (NSMaxX(frame) > NSMaxX(visible)) {
+			frame.origin.x = NSMaxX(visible) - frame.size.width;
+		}
+		if (frame.origin.x < visible.origin.x) {
+			frame.size.width -= visible.origin.x - frame.origin.x;
+			frame.origin.x = visible.origin.x;
+		}
+		[window setFrame:frame display:NO];
+	}
+
+	NSRect bounds = [splitview bounds];
+	[sidebarview setFrame:NSMakeRect(0, 0, sidebarwidth, bounds.size.height)];
+	[splitview addSubview:sidebarview];
+	[splitview adjustSubviews];
+	[splitview setPosition:bounds.size.width - extra ofDividerAtIndex:0];
+
+	[imageview setNextKeyView:destinationtable];
+	[destinationtable setNextKeyView:imageview];
+	[window makeFirstResponder:destinationtable];
+	[window display];
+}
+
+- (IBAction)closeSidebar:(id)sender
+{
+	if (![self isSidebarOpen]) {
+		return;
+	}
+
+	sidebarwidth = [sidebarview frame].size.width;
+	[[NSUserDefaults standardUserDefaults] setFloat:sidebarwidth forKey:XeeSidebarWidthKey];
+
+	CGFloat extra = sidebarwidth + [splitview dividerThickness];
+
+	if ([window firstResponder] == destinationtable) {
+		[window makeFirstResponder:imageview];
+	}
+	[sidebarview removeFromSuperview];
+	[imageview setNextKeyView:nil];
+	[splitview adjustSubviews];
+
+	if (![self isInNativeFullScreen] && ![window isZoomed]) {
+		NSRect frame = [window frame];
+		frame.size.width = fmax(frame.size.width - extra, [window minSize].width);
+		[window setFrame:frame display:YES];
+	}
+}
+
+- (CGFloat)splitView:(NSSplitView *)view constrainMinCoordinate:(CGFloat)proposed ofSubviewAt:(NSInteger)index
+{
+	return fmax(proposed, [view bounds].size.width - XeeSidebarMaxWidth - [view dividerThickness]);
+}
+
+- (CGFloat)splitView:(NSSplitView *)view constrainMaxCoordinate:(CGFloat)proposed ofSubviewAt:(NSInteger)index
+{
+	return fmin(proposed, [view bounds].size.width - XeeSidebarMinWidth - [view dividerThickness]);
+}
+
+- (BOOL)splitView:(NSSplitView *)view canCollapseSubview:(NSView *)subview
+{
+	return NO;
+}
+
+- (BOOL)splitView:(NSSplitView *)view shouldAdjustSizeOfSubview:(NSView *)subview
+{
+	// When the window resizes, the image takes up the change and the sidebar keeps its width.
+	return subview != sidebarview;
 }
 
 - (void)displayErrorMessage:(NSString *)title text:(NSString *)text
@@ -1246,7 +1368,7 @@ static NSMutableArray *controllers = nil;
 	} else {
 		[drawerseg setEnabled:NO forSegment:0];
 		[drawerseg setEnabled:NO forSegment:1];
-		[drawer close];
+		[self closeSidebar:nil];
 	}
 }
 
@@ -1324,8 +1446,6 @@ static NSMutableArray *controllers = nil;
 
 - (IBAction)cancel:(id)sender
 {
-	NSInteger state = [drawer state];
-
 	if ([self isCropping]) {
 		[imageview setTool:movetool];
 	} else if (fullscreenwindow) {
@@ -1336,8 +1456,8 @@ static NSMutableArray *controllers = nil;
 		}
 	} else if ([[maindelegate propertiesController] closeIfOpen]) {
 		return;
-	} else if (state == NSDrawerOpenState || state == NSDrawerOpeningState) {
-		[closebutton performClick:nil];
+	} else if ([self isSidebarOpen]) {
+		[self closeSidebar:nil];
 	} else {
 		[[[NSApplication sharedApplication] keyWindow] performClose:nil];
 	}

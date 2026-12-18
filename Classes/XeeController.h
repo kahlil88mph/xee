@@ -9,7 +9,6 @@ typedef NS_ENUM(int, XeeDrawerMode) {
 	XeeCopyMode = 2
 };
 
-#define XeeDrawerEdgeWidth 6.0
 
 extern NSString *const XeeFrontImageDidChangeNotification;
 
@@ -19,7 +18,7 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 @class XeeMoveTool, XeeCropTool;
 
 @interface XeeController
-	: NSObject <XeeImageSourceDelegate, NSToolbarDelegate, NSWindowDelegate> {
+	: NSObject <XeeImageSourceDelegate, NSToolbarDelegate, NSWindowDelegate, NSSplitViewDelegate> {
 	XeeImageSource *source;
 	XeeImage *currimage;
 
@@ -51,7 +50,9 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 	IBOutlet NSWindow *window;
 	IBOutlet XeeView *imageview;
 	IBOutlet XeeStatusBar *statusbar;
-	IBOutlet NSDrawer *drawer;
+	IBOutlet NSView *sidebarview; // the destination list, shown beside the image
+	NSSplitView *splitview;
+	CGFloat sidebarwidth;
 	IBOutlet NSSegmentedControl *drawerseg;
 	IBOutlet XeeDestinationView *destinationtable;
 	IBOutlet NSButton *closebutton;
@@ -96,7 +97,9 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 - (void)adoptNibObjects:(NSArray *)objects;
 - (XeeImageSource *)imageSource;
 - (XeeImage *)image;
-- (NSDrawer *)drawer;
+- (BOOL)isSidebarOpen;
+- (void)openSidebar;
+- (IBAction)closeSidebar:(id)sender;
 - (XeeFSRef *)currentRef;
 - (NSString *)currentFilename;
 - (NSArray *)currentProperties;
