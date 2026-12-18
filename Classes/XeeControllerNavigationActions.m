@@ -2,6 +2,8 @@
 #import "XeeImageSource.h"
 #import "XeePrefKeys.h"
 
+#import <IOKit/pwr_mgt/IOPMLib.h>
+
 @implementation XeeController (NavigationActions)
 
 - (IBAction)skipNext:(id)sender
@@ -145,9 +147,10 @@
 
 - (void)slideshowStep:(NSTimer *)timer
 {
-	// Prevent sleeping
-	// TODO: IOPMAssertionCreateWithName
-	UpdateSystemActivity(UsrActivity);
+	// Count each slide as user activity, so the display doesn't sleep and the
+	// screen saver doesn't start during a slideshow.
+	static IOPMAssertionID activity = kIOPMNullAssertionID;
+	IOPMAssertionDeclareUserActivity(CFSTR("Xee slideshow"), kIOPMUserActiveLocal, &activity);
 
 	NSInteger slideshowdelay = [[NSUserDefaults standardUserDefaults] integerForKey:XeeSlideshowDelayKey];
 	if (++slideshowcount >= slideshowdelay) {

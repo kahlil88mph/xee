@@ -1,6 +1,5 @@
 #import "XeeTypes.h"
 
-#include <Carbon/Carbon.h>
 #include <OpenGL/gl.h>
 #include <sys/time.h>
 #include <tgmath.h>
@@ -204,14 +203,6 @@ NSString *XeeHexDump(const uint8_t *data, NSInteger length, NSInteger maxlen)
 
 BOOL IsSmoothScrollEvent(NSEvent *event)
 {
-	const EventRef carbonevent = (EventRef)[event eventRef];
-	if (!carbonevent)
-		return NO;
-	if (GetEventKind(carbonevent) != kEventMouseScroll)
-		return NO;
-	if (![event respondsToSelector:@selector(scrollingDeltaX)])
-		return NO;
-	if (![event respondsToSelector:@selector(scrollingDeltaY)])
-		return NO;
-	return YES;
+	// Trackpads and Magic Mice report precise, pixel-based deltas; scroll wheels don't.
+	return [event type] == NSEventTypeScrollWheel && [event hasPreciseScrollingDeltas];
 }

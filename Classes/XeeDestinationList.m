@@ -5,7 +5,6 @@
 #import "CSKeyboardShortcuts.h"
 #import "XeeControllerFileActions.h"
 
-#include <Carbon/Carbon.h>
 
 NSString *const XeeDestinationUpdateNotification = @"XeeDestinationUpdate";
 

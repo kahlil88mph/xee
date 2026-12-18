@@ -17,7 +17,6 @@
 #import "XeePrefKeys.h"
 #import "XeeControllerFileActions.h"
 
-#include <Carbon/Carbon.h>
 
 extern CGFloat XeeZoomLevels[];
 extern NSInteger XeeNumberOfZoomLevels;
@@ -84,7 +83,7 @@ static NSMutableArray *controllers = nil;
 	[window release];
 	[fullscreenwindow release];
 	if (fullscreenwindow) {
-		SetSystemUIMode(kUIModeNormal, 0);
+		[NSApp setPresentationOptions:NSApplicationPresentationDefault];
 	}
 
 	CGImageRelease(copiedcgimage);
@@ -1297,7 +1296,7 @@ static NSMutableArray *controllers = nil;
 		[imageview setMenu:menu];
 
 		[[maindelegate propertiesController] setFullscreenMode:YES];
-		SetSystemUIMode(kUIModeAllHidden, kUIOptionAutoShowMenuBar);
+		[NSApp setPresentationOptions:NSApplicationPresentationHideDock | NSApplicationPresentationAutoHideMenuBar];
 
 		[self setStandardImageSize];
 		[imageview update];
@@ -1316,7 +1315,7 @@ static NSMutableArray *controllers = nil;
 		[imageview setMenu:nil];
 
 		[[maindelegate propertiesController] setFullscreenMode:NO];
-		SetSystemUIMode(kUIModeNormal, 0);
+		[NSApp setPresentationOptions:NSApplicationPresentationDefault];
 
 		[fullscreenwindow release];
 		fullscreenwindow = nil;

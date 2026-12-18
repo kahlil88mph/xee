@@ -1,6 +1,5 @@
 #import "XeeMultiImage.h"
 
-#include <Carbon/Carbon.h>
 
 @interface XeeImageIOImage : XeeMultiImage {
 	CGImageSourceRef source;

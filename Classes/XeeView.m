@@ -8,7 +8,6 @@
 
 #include <OpenGL/gl.h>
 #include <OpenGL/glu.h>
-#include <Carbon/Carbon.h>
 #include <ApplicationServices/ApplicationServices.h>
 
 static GLuint make_resize_texture(void);
@@ -422,7 +421,7 @@ static GLuint make_resize_texture(void);
 
 	double mult = 1.0;
 
-	if (GetCurrentKeyModifiers() & shiftKey)
+	if ([NSEvent modifierFlags] & NSEventModifierFlagShift)
 		mult = 3.0;
 
 	int delta = 1500.0 * mult * dt;

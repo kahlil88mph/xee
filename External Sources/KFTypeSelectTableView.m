@@ -1137,7 +1137,8 @@ static KFTypeSelectMatchAlgorithm defaultMatchAlgorith = KFPrefixMatchAlgorithm;
 // Written with reference to <http://developer.apple.com/qa/qa2004/qa1398.html>.
 static uint64_t SecondsToMachAbsolute(double seconds)
 {
-	double nanoseconds_d = seconds * 1000000000;
-	Nanoseconds nanoseconds_n = UInt64ToUnsignedWide((uint64_t)nanoseconds_d);
-	return UnsignedWideToUInt64(NanosecondsToAbsolute(nanoseconds_n));
+	static mach_timebase_info_data_t timebase;
+	if (timebase.denom == 0)
+		mach_timebase_info(&timebase);
+	return (uint64_t)(seconds * 1e9 * timebase.denom / timebase.numer);
 }
