@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F44B6067555AE64B7510BE17 /* XeeFSRefTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 7116DEB1524FDEECAC8DB02A /* XeeFSRefTests.m */; };
 		EAF8A10C0D418F3BBD172C1E /* XeeAppIntegrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */; };
 		2E22731B6349E0DC294BA0E3 /* XADMaster.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */; };
 		0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */; };
@@ -72,7 +73,7 @@
 		1BB983E80B18C363000B4425 /* XeeRenamePanel.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BB983E70B18C363000B4425 /* XeeRenamePanel.m */; };
 		1BB984070B18C479000B4425 /* CSFileTypeList.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BB984060B18C479000B4425 /* CSFileTypeList.m */; };
 		1BB98D6B0B1CBCCB000B4425 /* XeeKQueue.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BB98D6A0B1CBCCB000B4425 /* XeeKQueue.m */; };
-		1BB98F170B1E1E5A000B4425 /* XeeFSRef.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BB98F160B1E1E5A000B4425 /* XeeFSRef.m */; settings = {COMPILER_FLAGS = "-Wno-deprecated-declarations -fobjc-arc -fobjc-arc-exceptions"; }; };
+		1BB98F170B1E1E5A000B4425 /* XeeFSRef.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BB98F160B1E1E5A000B4425 /* XeeFSRef.m */; settings = {COMPILER_FLAGS = "-fobjc-arc -fobjc-arc-exceptions"; }; };
 		1BCA06980E9C3CDD0016D207 /* XeeListSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BCA06970E9C3CDD0016D207 /* XeeListSource.m */; };
 		1BCA08E50E9D75BF0016D207 /* XeeSWFSource.m in Sources */ = {isa = PBXBuildFile; fileRef = 1B0707840C9F3BC500FA8EBD /* XeeSWFSource.m */; };
 		1BDBF90E08EC663100C83392 /* XeeStatusBar.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BDBF90D08EC663100C83392 /* XeeStatusBar.m */; };
@@ -309,6 +310,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		7116DEB1524FDEECAC8DB02A /* XeeFSRefTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeFSRefTests.m; sourceTree = "<group>"; };
 		E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeAppIntegrationTests.m; sourceTree = "<group>"; };
 		0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeePNGLoaderTests.m; sourceTree = "<group>"; };
 		7A06EB100098AAFEE3A49045 /* pnglibconf.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pnglibconf.h; sourceTree = "<group>"; };
@@ -1223,6 +1225,7 @@
 			children = (
 				E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */,
 				557CBABF1E8AC3D4008A96AE /* XeeCoroutineTests.m */,
+				7116DEB1524FDEECAC8DB02A /* XeeFSRefTests.m */,
 				0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */,
 				557CBAC11E8AC3D4008A96AE /* Info.plist */,
 			);
@@ -1567,6 +1570,7 @@
 			files = (
 				EAF8A10C0D418F3BBD172C1E /* XeeAppIntegrationTests.m in Sources */,
 				557CBAC01E8AC3D4008A96AE /* XeeCoroutineTests.m in Sources */,
+				F44B6067555AE64B7510BE17 /* XeeFSRefTests.m in Sources */,
 				0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

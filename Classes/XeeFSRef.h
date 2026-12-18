@@ -2,22 +2,22 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-//__OSX_AVAILABLE_BUT_DEPRECATED(__MAC_10_0, __MAC_10_8, __IPHONE_NA, __IPHONE_NA)
+// A reference to a file that keeps pointing at the same file when it is renamed
+// or moved on its volume, like the Carbon FSRef this class used to wrap. It is now
+// built on NSURL file reference URLs. Every accessor reads the file system again,
+// so values are never stale.
 @interface XeeFSRef : NSObject <NSCopying> {
-	FSRef ref;
-	FSIterator iterator;
-	int hash;
+	NSURL *url;           // a file reference URL when the volume supports them, else a path URL
+	id<NSObject> identity; // NSURLFileResourceIdentifierKey, used for equality and hashing
+	NSDirectoryEnumerator<NSURL *> *enumerator;
 }
 
 + (nullable instancetype)refForPath:(NSString *)path NS_SWIFT_UNAVAILABLE("Use `init(path:)` instead");
 + (nullable instancetype)refWithFileURL:(NSURL *)path;
 
 - (nullable instancetype)initWithPath:(NSString *)path;
-- (nullable instancetype)initWithFileURL:(NSURL *)path;
-- (instancetype)initWithFSRef:(FSRef *)fsref NS_DESIGNATED_INITIALIZER;
+- (nullable instancetype)initWithFileURL:(NSURL *)path NS_DESIGNATED_INITIALIZER;
 - (instancetype)init UNAVAILABLE_ATTRIBUTE;
-
-@property (readonly) FSRef *FSRef NS_RETURNS_INNER_POINTER __OSX_AVAILABLE_BUT_DEPRECATED(__MAC_10_0, __MAC_10_8, __IPHONE_NA, __IPHONE_NA);
 
 @property (readonly, getter=isValid) BOOL valid;
 @property (readonly, getter=isDirectory) BOOL directory;
@@ -30,18 +30,12 @@ NS_ASSUME_NONNULL_BEGIN
 - (nullable XeeFSRef *)parent;
 
 @property (readonly) off_t dataSize;
-@property (readonly) off_t dataPhysicalSize;
-@property (readonly) off_t resourceSize;
-@property (readonly) off_t resourcePhysicalSize;
-
 @property (readonly) CFAbsoluteTime creationTime;
 @property (readonly) CFAbsoluteTime modificationTime;
-@property (readonly) CFAbsoluteTime attributeModificationTime;
-@property (readonly) CFAbsoluteTime accessTime;
-@property (readonly) CFAbsoluteTime backupTime;
 
+// The classic Mac OS type code in NSFileTypeForHFSTypeCode() form ('JPEG' with
+// the quotes), or nil if the file has none.
 @property (readonly, nullable) NSString *HFSTypeCode;
-@property (readonly, nullable) NSString *HFSCreatorCode;
 
 - (BOOL)startReadingDirectoryWithRecursion:(BOOL)recursive NS_SWIFT_UNAVAILABLE("Use the throwing version instead");
 - (BOOL)startReadingDirectoryWithRecursion:(BOOL)recursive error:(NSError **)error;
@@ -51,9 +45,6 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (NSComparisonResult)compare:(XeeFSRef *)other;
 - (NSComparisonResult)compare:(XeeFSRef *)other options:(NSStringCompareOptions)options;
-//-(NSUInteger)hash;
-
-//-(NSString *)description;
 
 @end
 

@@ -393,10 +393,10 @@
 		if ([name hasPrefix:@"._"])
 			continue;
 
+		// Check the extension first: reading the type code costs another file system call.
 		NSString *ext = [[name pathExtension] lowercaseString];
-		NSString *type = [subref HFSTypeCode];
-
-		if ([filetypes objectForKey:ext] || [filetypes objectForKey:type]) {
+		NSString *type = nil;
+		if ([filetypes objectForKey:ext] || ((type = [subref HFSTypeCode]) && [filetypes objectForKey:type])) {
 			XeeDirectoryEntry *entry = [oldentries objectForKey:subref];
 			if (!entry)
 				entry = [XeeDirectoryEntry entryWithRef:subref];
@@ -472,11 +472,10 @@
 			break;
 
 		default: {
-			HFSUniStr255 name;
-			FSGetCatalogInfo([ref FSRef], kFSCatInfoNone, NULL, &name, NULL, NULL);
-			pathbuf = malloc(name.length * sizeof(UniChar));
-			memcpy(pathbuf, name.unicode, name.length * sizeof(UniChar));
-			pathlen = name.length;
+			NSString *name = [ref name] ?: @"";
+			pathlen = [name length];
+			pathbuf = malloc(MAX(pathlen, 1) * sizeof(UniChar));
+			[name getCharacters:pathbuf];
 		} break;
 	}
 }

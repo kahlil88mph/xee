@@ -337,6 +337,8 @@ static void CollectColorWells(NSView *view, NSMutableArray *wells)
 
 	NSString *renamed = [folder stringByAppendingPathComponent:@"renamed.png"];
 	XCTAssertTrue(WaitFor(5, ^{ return [[NSFileManager defaultManager] fileExistsAtPath:renamed]; }));
+	XCTAssertTrue(WaitFor(5, ^{ return [[[controller window] title] isEqual:@"renamed.png"]; }),
+				  @"window still shows %@", [[controller window] title]);
 	XCTAssertTrue(WaitFor(5, ^{ return (BOOL)([[controller window] attachedSheet] == nil); }));
 	[self closeController:controller];
 }

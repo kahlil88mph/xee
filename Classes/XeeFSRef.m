@@ -1,8 +1,10 @@
 #import "XeeFSRef.h"
 
+// This file is compiled with ARC.
+
 @implementation XeeFSRef
 
-+ (id)refForPath:(NSString *)path
++ (instancetype)refForPath:(NSString *)path
 {
 	return [[self alloc] initWithPath:path];
 }
@@ -12,215 +14,107 @@
 	return [[self alloc] initWithFileURL:path];
 }
 
-- (id)initWithPath:(NSString *)path
+- (instancetype)initWithPath:(NSString *)path
 {
-	FSRef tmpRef;
-	if (FSPathMakeRef((const UInt8 *)[path fileSystemRepresentation], &tmpRef, NULL) != noErr) {
+	if (!path)
 		return nil;
-	}
-
-	return [self initWithFSRef:&tmpRef];
+	return [self initWithFileURL:[NSURL fileURLWithPath:path]];
 }
 
 - (instancetype)initWithFileURL:(NSURL *)path
 {
-	FSRef tmpRef;
-	if (!CFURLGetFSRef((CFURLRef)path, &tmpRef)) {
+	if (!(self = [super init]))
 		return nil;
-	}
 
-	return [self initWithFSRef:&tmpRef];
-}
+	if (![path isFileURL])
+		return nil;
 
-- (id)initWithFSRef:(FSRef *)fsref
-{
-	if (self = [super init]) {
-		ref = *fsref;
-		iterator = NULL;
+	// Like FSPathMakeRef, fail for files that don't exist.
+	id<NSObject> fileidentity = nil;
+	if (![path getResourceValue:&fileidentity forKey:NSURLFileResourceIdentifierKey error:NULL] || !fileidentity)
+		return nil;
 
-		FSCatalogInfo catinfo;
-		FSGetCatalogInfo(&ref, kFSCatInfoNodeID, &catinfo, NULL, NULL, NULL) /*!=noErr*/;
-		hash = catinfo.nodeID;
-	}
+	// A file reference URL follows the file through renames and moves. Some
+	// network volumes can't make one; a path URL is the best we can do there.
+	url = [path fileReferenceURL] ?: [path absoluteURL];
+	identity = fileidentity;
 	return self;
 }
 
-- (void)dealloc
+- (id)resourceValueForKey:(NSURLResourceKey)key
 {
-	if (iterator) {
-		FSCloseIterator(iterator);
-	}
-}
-
-- (FSRef *)FSRef
-{
-	return &ref;
+	[url removeCachedResourceValueForKey:key];
+	id value = nil;
+	if (![url getResourceValue:&value forKey:key error:NULL])
+		return nil;
+	return value;
 }
 
 - (BOOL)isValid
 {
-	return FSIsFSRefValid(&ref);
+	[url removeAllCachedResourceValues];
+	return [url checkResourceIsReachableAndReturnError:NULL];
 }
 
 - (BOOL)isDirectory
 {
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoNodeFlags, &catinfo, NULL, NULL, NULL) != noErr) {
-		return NO;
-	}
-	return (catinfo.nodeFlags & kFSNodeIsDirectoryMask) ? YES : NO;
+	return [[self resourceValueForKey:NSURLIsDirectoryKey] boolValue];
 }
 
 - (BOOL)isRemote
 {
-	NSURL *currentURL = CFBridgingRelease(CFURLCreateFromFSRef(kCFAllocatorDefault, &ref));
-	NSNumber *aNum = nil;
-
-	BOOL success = [currentURL getResourceValue:&aNum forKey:NSURLVolumeIsLocalKey error:NULL];
-	if (!success) {
-		return NO;
-	}
-	return ![aNum boolValue];
+	NSNumber *local = [self resourceValueForKey:NSURLVolumeIsLocalKey];
+	return local && ![local boolValue];
 }
 
-- (NSString *)name;
+- (NSString *)name
 {
-	HFSUniStr255 name;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoNone, NULL, &name, NULL, NULL) != noErr) {
-		return nil;
-	}
-	return [NSString stringWithCharacters:name.unicode length:MIN(name.length, 255)];
-}
-
-- (NSString *)path
-{
-	return self.URL.path;
-}
-
-- (const char *)fileSystemRepresentation
-{
-	if ([NSURL instancesRespondToSelector:@selector(fileSystemRepresentation)]) {
-		return self.URL.fileSystemRepresentation;
-	} else {
-		return self.path.fileSystemRepresentation;
-	}
+	return [self resourceValueForKey:NSURLNameKey];
 }
 
 - (NSURL *)URL
 {
-	return CFBridgingRelease(CFURLCreateFromFSRef(kCFAllocatorDefault, &ref));
+	return [url filePathURL];
+}
+
+- (NSString *)path
+{
+	return [[self URL] path];
+}
+
+- (const char *)fileSystemRepresentation
+{
+	return [[self URL] fileSystemRepresentation];
 }
 
 - (XeeFSRef *)parent
 {
-	FSRef parent;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoNone, NULL, NULL, NULL, &parent) != noErr)
-		return nil;
-	return [[XeeFSRef alloc] initWithFSRef:&parent];
+	NSURL *parent = [self resourceValueForKey:NSURLParentDirectoryURLKey];
+	return parent ? [[XeeFSRef alloc] initWithFileURL:parent] : nil;
 }
 
 - (off_t)dataSize
 {
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoDataSizes, &catinfo, NULL, NULL, NULL) != noErr)
-		return 0;
-	return catinfo.dataLogicalSize;
-}
-
-- (off_t)dataPhysicalSize
-{
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoDataSizes, &catinfo, NULL, NULL, NULL) != noErr)
-		return 0;
-	return catinfo.dataPhysicalSize;
-}
-
-- (off_t)resourceSize
-{
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoDataSizes, &catinfo, NULL, NULL, NULL) != noErr)
-		return 0;
-	return catinfo.rsrcLogicalSize;
-}
-
-- (off_t)resourcePhysicalSize
-{
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoDataSizes, &catinfo, NULL, NULL, NULL) != noErr)
-		return 0;
-	return catinfo.rsrcPhysicalSize;
+	return [[self resourceValueForKey:NSURLFileSizeKey] longLongValue];
 }
 
 - (CFAbsoluteTime)creationTime
 {
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoCreateDate, &catinfo, NULL, NULL, NULL) != noErr)
-		return 0;
-	CFAbsoluteTime res;
-	UCConvertUTCDateTimeToCFAbsoluteTime(&catinfo.createDate, &res);
-	return res;
+	return [[self resourceValueForKey:NSURLCreationDateKey] timeIntervalSinceReferenceDate];
 }
 
 - (CFAbsoluteTime)modificationTime
 {
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoAllDates, &catinfo, NULL, NULL, NULL) != noErr)
-		return 0;
-	CFAbsoluteTime res;
-	UCConvertUTCDateTimeToCFAbsoluteTime(&catinfo.contentModDate, &res);
-	return res;
-}
-
-- (CFAbsoluteTime)attributeModificationTime
-{
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoAllDates, &catinfo, NULL, NULL, NULL) != noErr)
-		return 0;
-	CFAbsoluteTime res;
-	UCConvertUTCDateTimeToCFAbsoluteTime(&catinfo.attributeModDate, &res);
-	return res;
-}
-
-- (CFAbsoluteTime)accessTime
-{
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoAccessDate, &catinfo, NULL, NULL, NULL) != noErr) {
-		return 0;
-	}
-	CFAbsoluteTime res;
-	UCConvertUTCDateTimeToCFAbsoluteTime(&catinfo.accessDate, &res);
-	return res;
-}
-
-- (CFAbsoluteTime)backupTime
-{
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoBackupDate, &catinfo, NULL, NULL, NULL) != noErr) {
-		return 0;
-	}
-	CFAbsoluteTime res;
-	UCConvertUTCDateTimeToCFAbsoluteTime(&catinfo.backupDate, &res);
-	return res;
+	return [[self resourceValueForKey:NSURLContentModificationDateKey] timeIntervalSinceReferenceDate];
 }
 
 - (NSString *)HFSTypeCode
 {
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoFinderInfo, &catinfo, NULL, NULL, NULL) != noErr)
+	NSString *path = [self path];
+	if (!path)
 		return nil;
-	struct FileInfo *info = (struct FileInfo *)&catinfo.finderInfo;
-	OSType type = info->fileType;
-	return CFBridgingRelease(UTCreateStringForOSType(type));
-}
-
-- (NSString *)HFSCreatorCode
-{
-	FSCatalogInfo catinfo;
-	if (FSGetCatalogInfo(&ref, kFSCatInfoFinderInfo, &catinfo, NULL, NULL, NULL) != noErr)
-		return nil;
-	struct FileInfo *info = (struct FileInfo *)&catinfo.finderInfo;
-	OSType type = info->fileType;
-	return CFBridgingRelease(UTCreateStringForOSType(type));
+	OSType type = [[[NSFileManager defaultManager] attributesOfItemAtPath:path error:NULL] fileHFSTypeCode];
+	return type ? NSFileTypeForHFSTypeCode(type) : nil;
 }
 
 - (BOOL)startReadingDirectoryWithRecursion:(BOOL)recursive
@@ -230,46 +124,39 @@
 
 - (BOOL)startReadingDirectoryWithRecursion:(BOOL)recursive error:(NSError **)error
 {
-	if (iterator)
-		FSCloseIterator(iterator);
-	// "Iteration over subtrees which do not originate at the root directory of a volume are not currently supported"
-	OSErr err = FSOpenIterator(&ref, recursive ? kFSIterateSubtree : kFSIterateFlat, &iterator);
-	if (err == noErr) {
-		return YES;
+	enumerator = nil;
+
+	NSURL *dir = [self URL];
+	if (!dir || ![self isDirectory]) {
+		if (error)
+			*error = [NSError errorWithDomain:NSCocoaErrorDomain code:NSFileReadNoSuchFileError
+									 userInfo:dir ? @{NSURLErrorKey : dir} : nil];
+		return NO;
 	}
-	if (error) {
-		*error = [NSError errorWithDomain:NSOSStatusErrorDomain code:err userInfo:nil];
-	}
-	return NO;
+
+	NSDirectoryEnumerationOptions options = recursive ? 0 : NSDirectoryEnumerationSkipsSubdirectoryDescendants;
+	enumerator = [[NSFileManager defaultManager] enumeratorAtURL:dir
+									  includingPropertiesForKeys:@[ NSURLFileResourceIdentifierKey ]
+														 options:options
+													errorHandler:nil];
+	return enumerator != nil;
 }
 
 - (void)stopReadingDirectory
 {
-	if (iterator) {
-		FSCloseIterator(iterator);
-	}
-	iterator = NULL;
+	enumerator = nil;
 }
 
 - (XeeFSRef *)nextDirectoryEntry
 {
-	if (!iterator)
-		return nil;
-
-	FSRef newref;
-	ItemCount num;
-	OSErr err = FSGetCatalogInfoBulk(iterator, 1, &num, NULL, kFSCatInfoNone, NULL, &newref, NULL, NULL);
-	// ignoring num
-
-	if (err == errFSNoMoreItems) {
-		FSCloseIterator(iterator);
-		iterator = NULL;
-		return nil;
-	} else if (err != noErr) {
-		return nil;
+	NSURL *entry;
+	while ((entry = [enumerator nextObject])) {
+		XeeFSRef *ref = [[XeeFSRef alloc] initWithFileURL:entry];
+		if (ref)
+			return ref; // skip entries that vanished while we were listing
 	}
-
-	return [[XeeFSRef alloc] initWithFSRef:&newref];
+	enumerator = nil;
+	return nil;
 }
 
 - (NSArray *)directoryContents
@@ -279,21 +166,22 @@
 
 	NSMutableArray *array = [NSMutableArray array];
 	XeeFSRef *entry;
-	while ((entry = [self nextDirectoryEntry])) {
+	while ((entry = [self nextDirectoryEntry]))
 		[array addObject:entry];
-	}
 
 	return [array copy];
 }
 
-- (BOOL)isEqual:(XeeFSRef *)other
+- (BOOL)isEqual:(id)other
 {
 	if (![other isKindOfClass:[XeeFSRef class]])
 		return NO;
-	//if(![self isValid]||![other isValid]) return NO; // This is REALLY SLOW for some reason.
-	if (hash != other->hash)
-		return NO;
-	return FSCompareFSRefs(&ref, &other->ref) == noErr;
+	return [identity isEqual:((XeeFSRef *)other)->identity];
+}
+
+- (NSUInteger)hash
+{
+	return [identity hash];
 }
 
 - (NSComparisonResult)compare:(XeeFSRef *)other
@@ -306,11 +194,6 @@
 	return [[self path] compare:[other path] options:options];
 }
 
-- (NSUInteger)hash
-{
-	return hash;
-}
-
 - (NSString *)description
 {
 	return [self path];
@@ -318,7 +201,7 @@
 
 - (id)copyWithZone:(NSZone *)zone
 {
-	return [[XeeFSRef alloc] initWithFSRef:&ref];
+	return self; // immutable
 }
 
 @end
