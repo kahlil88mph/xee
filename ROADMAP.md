@@ -48,10 +48,20 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 - [x] Visual check of the common formats (JPEG, PNG, TIFF, HEIC, GIF).
 - [ ] A 10.13 test target: a VM, or an old Mac.
 
-### M1: Fold in the unmerged branches
-- Merge `full64Bit`. A test merge conflicts in `project.pbxproj`, most xibs and the PDF sources,
-  so it is best resolved in Xcode.
-- Merge `aniPNGs`, `dieFSRef` and `noCSCoroutine` where they still apply.
+### M1: Fold in the unmerged branches (done, except the libpng update)
+- [x] `full64Bit`: ported file by file rather than merged (branch `m1-full64bit`). Took its ARC
+  migration (16 files, built with `-fobjc-arc -fobjc-arc-exceptions`) and 64-bit/modernization
+  fixes. Kept ours where it had worked around problems we've since solved: its `XeeImage`/`CSCoroutine`
+  (it compiled coroutines out and loaded synchronously), its PDF sources and XADMaster build, and
+  its nib loading (its `instantiateWithOwner:topLevelObjects:nil` let windows be freed while in use).
+  Skipped its Swift reimplementations, which would require bundling the Swift runtime on 10.13.
+  - Picked up a real fix: Packbits-compressed PSD files crashed with MacPaw's XADMaster (verified
+    before and after).
+- [ ] `aniPNGs`: not ported as-is. Its APNG code only detects animation and doesn't decode frames;
+  its real value is upgrading the bundled **libpng 1.2.56 (2015)**. Do that against the current
+  libpng 1.6 release instead of its 2017 snapshot. Animated PNG playback belongs in M3 via ImageIO.
+- [x] `dieFSRef`: a single first step; FSRef removal is redone fresh in M2.
+- [x] `noCSCoroutine`: superseded by the thread-based `CSCoroutine` (M0).
 
 ### M2: Remove dead and fragile APIs
 - QuickTime loader (`XeeQuicktimeLoader`): QuickTime is gone from the 64-bit SDK. Drop it and use ImageIO.
