@@ -15,6 +15,8 @@
 #import "XeeClipboardSource.h"
 
 #import "XeeImageIOLoader.h"
+#import "XeeWebPLoader.h"
+#import "XeeAVIFLoader.h"
 #import "XeeJPEGLoader.h"
 #import "XeePNGLoader.h"
 #import "XeeGIFLoader.h"
@@ -83,6 +85,9 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	[XeeImage registerImageClass:[XeePNMImage class]];
 	[XeeImage registerImageClass:[XeeXBMImage class]];
 	[XeeImage registerImageClass:[XeeXPMImage class]];
+	// Bundled decoders for what ImageIO can't read on older systems; they decline otherwise.
+	[XeeImage registerImageClass:[XeeWebPImage class]];
+	[XeeImage registerImageClass:[XeeAVIFImage class]];
 	[XeeImage registerImageClass:[XeeImageIOImage class]];
 
 	[XeeImageSaver registerSaverClass:[XeeLosslessSaver class]];

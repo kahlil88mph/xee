@@ -104,7 +104,7 @@ Branches `m2-legacy-apis` and `m2-arc`. Compiler warnings in Xee's own code went
     `MallocScribble`.
 - Hardened runtime, signing and notarization are covered in M7.
 
-### M3: Modern formats (3.x-style) (in progress)
+### M3: Modern formats (3.x-style) (done, except JPEG XL before macOS 14)
 Branch `m3-formats`.
 - [x] ImageIO is the fallback for everything the OS decodes: HEIC/HEIF, camera RAW (CR3, ARW,
   RW2 and the rest), WebP (macOS 11+), AVIF (macOS 13+), JPEG XL (macOS 14+), EXR, DDS and more.
@@ -116,8 +116,20 @@ Branch `m3-formats`.
 - [x] Animation through ImageIO: APNG, HEIC sequences, and animated WebP and AVIF where the OS
   decodes them. Frames are decoded as they play, not all held in memory; the file's loop count
   is honoured. The libpng loader passes APNGs (an `acTL` chunk) on to ImageIO.
-- [ ] Bundled decoders where the OS is too old: WebP before macOS 11, AVIF before 13, maybe
-  JPEG XL before 14. Needs vendored libwebp, libavif with dav1d, and libjxl.
+- [x] Bundled decoders where the OS is too old: WebP before macOS 11 (libwebp 1.6.0) and AVIF
+  before 13 (libavif 1.4.2 with dav1d 1.5.4), vendored by `Scripts/update-vendor.sh` from release
+  tarballs pinned by SHA-256, each built as its own static library. They step aside wherever
+  ImageIO reads the format; the hidden default `XeePreferBundledDecoders` makes them take it
+  anyway, for testing.
+  - dav1d is built as portable C, without its assembly (meson and nasm aren't part of the
+    build), which is slower but fine for still images and only used on older systems.
+  - Animated WebP and AVIF sequences play through the same `XeeAnimatedImage` base as ImageIO
+    animations. AVIF rotation (`irot`/`imir`), ICC profiles and P3/BT.2020 primaries are
+    honoured; AVIFs deeper than 8 bits are shown at 8.
+  - Tests decode samples from libwebp and libavif (and three made with libwebp's encoder,
+    in `XeeTests/Fixtures`) and compare every frame with ImageIO's decode.
+- [ ] JPEG XL before macOS 14: left to ImageIO for now. libjxl is a large C++ library with
+  several dependencies of its own.
 - [x] Xee's own loaders stay first for formats ImageIO lacks (ILBM, PCX, Maya IFF, PSD edge
   cases, ...) and for GIF, whose loader already animates.
 
@@ -140,3 +152,6 @@ Branch `m3-formats`.
 ### M7: Distribution
 - Developer ID signing and notarization; Sparkle 2 for updates (supports 10.13).
 - Release builds tested on 10.13, an Intel Mac on a current macOS, and Apple Silicon.
+- Ship the full license texts of the bundled libraries (libpng, libjpeg, libungif, exiftags,
+  XADMaster, UniversalDetector, libwebp, libavif with its libyuv copy, dav1d) in the app;
+  Credits.rtf only names them.

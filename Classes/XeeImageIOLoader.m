@@ -50,6 +50,16 @@ static void XeeImageIOReleaseInfo(void *info)
 	return types;
 }
 
++ (BOOL)canDecodeType:(NSString *)uti
+{
+	static NSSet *types;
+	static dispatch_once_t once;
+	dispatch_once(&once, ^{
+		types = [NSSet setWithArray:CFBridgingRelease(CGImageSourceCopyTypeIdentifiers())];
+	});
+	return [types containsObject:uti];
+}
+
 + (NSNumber *)frameDelayFromProperties:(NSDictionary *)cgproperties
 {
 	// Every animated format keeps its timing in its own sub-dictionary ({PNG}, {GIF},
@@ -64,8 +74,7 @@ static void XeeImageIOReleaseInfo(void *info)
 		if (![delay isKindOfClass:[NSNumber class]])
 			continue;
 		// Like browsers, treat tiny delays as "as fast as the author dared": 0.1 s.
-		double seconds = [delay doubleValue];
-		return @(seconds < 0.011 ? 0.1 : seconds);
+		return @([XeeAnimatedImage normalizedDelay:[delay doubleValue]]);
 	}
 	return nil;
 }
@@ -81,29 +90,6 @@ static NSInteger XeeLoopCountFromProperties(NSDictionary *cgproperties)
 		}
 	}
 	return 0; // forever
-}
-
-// Frames from ImageIO can be indexed, CMYK or Lab, which XeeCGImage can't show
-// directly: draw those into an RGB bitmap first.
-static CGImageRef XeeCreateDisplayableImage(CGImageRef cgimage) CF_RETURNS_RETAINED;
-static CGImageRef XeeCreateDisplayableImage(CGImageRef cgimage)
-{
-	CGColorSpaceModel model = CGColorSpaceGetModel(CGImageGetColorSpace(cgimage));
-	if ((model == kCGColorSpaceModelRGB || model == kCGColorSpaceModelMonochrome) && CGImageGetBitsPerComponent(cgimage) == 8)
-		return CGImageRetain(cgimage);
-
-	size_t pixelwidth = CGImageGetWidth(cgimage), pixelheight = CGImageGetHeight(cgimage);
-	CGColorSpaceRef space = CGColorSpaceCreateWithName(kCGColorSpaceSRGB);
-	CGContextRef context = CGBitmapContextCreate(NULL, pixelwidth, pixelheight, 8, 0, space,
-												 kCGImageAlphaPremultipliedFirst | kCGBitmapByteOrder32Host);
-	CGColorSpaceRelease(space);
-	if (!context)
-		return NULL;
-	CGContextSetBlendMode(context, kCGBlendModeCopy);
-	CGContextDrawImage(context, CGRectMake(0, 0, pixelwidth, pixelheight), cgimage);
-	CGImageRef result = CGBitmapContextCreateImage(context);
-	CGContextRelease(context);
-	return result;
 }
 
 + (BOOL)canOpenFile:(NSString *)name firstBlock:(NSData *)block attributes:(NSDictionary *)attributes
@@ -212,10 +198,7 @@ static CGImageRef XeeCreateDisplayableImage(CGImageRef cgimage)
 		[image setCorrectOrientation:[orientnum intValue]];
 
 	animsource = newsource;
-	animimage = image;
-	animframe = 0;
-	[self addSubImage:image];
-	[image setCompleted];
+	[self setAnimationWithFirstFrame:image delays:framedelays loopCount:loopcount];
 
 	loaded = YES;
 	return NULL;
@@ -223,109 +206,16 @@ static CGImageRef XeeCreateDisplayableImage(CGImageRef cgimage)
 
 - (void)dealloc
 {
-	[animtimer invalidate];
 	if (animsource)
 		CFRelease(animsource);
 }
 
-#pragma mark - Animation
-
-- (NSInteger)frames
+- (CGImageRef)createImageForFrame:(NSInteger)frame
 {
-	return animsource ? (NSInteger)[framedelays count] : [super frames];
-}
-
-- (NSInteger)frame
-{
-	return animsource ? animframe : [super frame];
-}
-
-- (void)setFrame:(NSInteger)frame
-{
-	if (!animsource) {
-		[super setFrame:frame];
-		return;
-	}
-
-	NSInteger count = [framedelays count];
-	if (frame < 0)
-		frame = 0;
-	if (frame >= count)
-		frame = count - 1;
-	if (frame == animframe)
-		return;
-
 	CGImageRef cgimage = CGImageSourceCreateImageAtIndex(animsource, frame, NULL);
-	CGImageRef displayable = cgimage ? XeeCreateDisplayableImage(cgimage) : NULL;
+	CGImageRef displayable = XeeCreateDisplayableImage(cgimage);
 	CGImageRelease(cgimage);
-	if (!displayable)
-		return;
-	BOOL ok = [animimage setCGImage:displayable];
-	CGImageRelease(displayable);
-	if (!ok)
-		return;
-
-	animframe = frame;
-	[animimage setCompleted];
-	[animimage invalidate]; // tells the view, through us
-}
-
-- (BOOL)animated
-{
-	return animsource != NULL;
-}
-
-- (BOOL)animating
-{
-	return animtimer != nil;
-}
-
-- (void)setAnimatingDefault
-{
-	[self setAnimating:YES];
-}
-
-- (void)setAnimating:(BOOL)animating
-{
-	[animtimer invalidate];
-	animtimer = nil;
-	if (!animating)
-		return;
-
-	loopsdone = 0;
-	// Until the image has loaded, check back shortly.
-	NSTimeInterval delay = animsource ? [[framedelays objectAtIndex:animframe] doubleValue] : 0.05;
-	[self scheduleNextFrameAfter:delay];
-}
-
-- (void)scheduleNextFrameAfter:(NSTimeInterval)delay
-{
-	// The timer retains the image while it runs; the view stops it when it lets go.
-	animtimer = [NSTimer timerWithTimeInterval:delay target:self selector:@selector(animate:) userInfo:nil repeats:NO];
-	[[NSRunLoop currentRunLoop] addTimer:animtimer forMode:NSRunLoopCommonModes];
-}
-
-- (void)animate:(NSTimer *)timer
-{
-	animtimer = nil;
-
-	if (!animsource) {
-		if (![self failed] && ![self loaded])
-			[self scheduleNextFrameAfter:0.05];
-		return;
-	}
-
-	NSInteger count = [framedelays count];
-	NSInteger next = animframe + 1;
-	if (next >= count) {
-		loopsdone++;
-		if (loopcount > 0 && loopsdone >= loopcount)
-			return; // played as many times as the file asks: stay on the last frame
-		next = 0;
-	}
-
-	[self setFrame:next];
-	[self scheduleNextFrameAfter:[[framedelays objectAtIndex:animframe] doubleValue]];
+	return displayable;
 }
 
 - (void)deallocLoader

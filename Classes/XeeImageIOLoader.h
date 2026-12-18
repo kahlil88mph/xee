@@ -1,21 +1,16 @@
-#import "XeeMultiImage.h"
+#import "XeeAnimatedImage.h"
 
-
-@class XeeCGImage;
-
-@interface XeeImageIOImage : XeeMultiImage {
+@interface XeeImageIOImage : XeeAnimatedImage {
 	CGImageSourceRef source;
 	int current_image;
 
-	// Animated images (APNG, animated WebP and AVIF, HEIC sequences) are decoded
-	// one frame at a time into a single subimage, from their own image source
-	// that outlives the loader.
+	// Animations (APNG, animated WebP and AVIF, HEIC sequences) decode their frames
+	// from this source over the whole file, which outlives the loader.
 	CGImageSourceRef animsource;
-	NSArray<NSNumber *> *framedelays;
-	NSInteger loopcount, loopsdone, animframe;
-	XeeCGImage *animimage;
-	NSTimer *animtimer;
 }
+
+/// Whether ImageIO decodes this type identifier on the running system.
++ (BOOL)canDecodeType:(NSString *)uti;
 
 + (NSArray<NSString *> *)fileTypes;
 + (BOOL)canOpenFile:(NSString *)name
