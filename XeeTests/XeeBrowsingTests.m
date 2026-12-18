@@ -14,6 +14,8 @@
 #import "XeeDelegate.h"
 #import "XeeImage.h"
 #import "XeeDestinationList.h"
+#import "XeeDirectorySource.h"
+#import "XeeFSRef.h"
 
 static NSData *BrowsingTestPNG(int width, int height)
 {
@@ -72,6 +74,23 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 - (NSPoint)draggedImageLocation
 {
 	return location;
+}
+@end
+
+// A source delegate that counts the image changes it hears about.
+@interface XeeCountingDelegate : NSObject <XeeImageSourceDelegate> {
+@public
+	int changes;
+}
+@end
+
+@implementation XeeCountingDelegate
+- (void)xeeImageSource:(XeeImageSource *)source imageListDidChange:(NSInteger)num
+{
+}
+- (void)xeeImageSource:(XeeImageSource *)source imageDidChange:(XeeImage *)newimage
+{
+	changes++;
 }
 @end
 
@@ -288,6 +307,81 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 	[XeeDestinationView updateTables];
 	[saveddefaults release];
 	[savedlist release];
+}
+
+- (void)testDeletingTheOpenFolderDoesNotCrash
+{
+	NSString *sub = [folder stringByAppendingPathComponent:@"open"];
+	[[NSFileManager defaultManager] createDirectoryAtPath:sub withIntermediateDirectories:NO attributes:nil error:NULL];
+	[BrowsingTestPNG(20, 20) writeToFile:[sub stringByAppendingPathComponent:@"b.png"] atomically:YES];
+	NSString *saved = folder;
+	folder = sub;
+	XeeController *controller = [self openImageNamed:@"a.png" size:NSMakeSize(30, 30)];
+	folder = saved;
+	if (!controller)
+		return;
+
+	// The folder disappears while its window is open: the window empties instead of crashing.
+	[[NSFileManager defaultManager] removeItemAtPath:sub error:NULL];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return (BOOL)([controller image] == nil); }));
+	BrowsingWaitFor(1, ^{ return NO; });
+
+	[self closeController:controller];
+}
+
+- (void)testDeletingAFolderAfterItsWindowClosesDoesNotCrash
+{
+	NSString *sub = [folder stringByAppendingPathComponent:@"closed"];
+	[[NSFileManager defaultManager] createDirectoryAtPath:sub withIntermediateDirectories:NO attributes:nil error:NULL];
+	NSString *saved = folder;
+	folder = sub;
+	XeeController *controller = [self openImageNamed:@"c.png" size:NSMakeSize(30, 30)];
+	folder = saved;
+	if (!controller)
+		return;
+
+	// The window goes away, then its folder does, while the source may still be watching it.
+	[self closeController:controller];
+	[[NSFileManager defaultManager] removeItemAtPath:sub error:NULL];
+	BrowsingWaitFor(1.5, ^{ return NO; });
+}
+
+- (void)testSourceOutlivingItsDelegateIgnoresFolderChanges
+{
+	NSString *sub = [folder stringByAppendingPathComponent:@"watched"];
+	[[NSFileManager defaultManager] createDirectoryAtPath:sub withIntermediateDirectories:NO attributes:nil error:NULL];
+	[BrowsingTestPNG(10, 10) writeToFile:[sub stringByAppendingPathComponent:@"x.png"] atomically:YES];
+
+	XeeDirectorySource *source = [[XeeDirectorySource alloc] initWithDirectory:[XeeFSRef refForPath:sub]];
+	XeeCountingDelegate *delegate = [[XeeCountingDelegate alloc] init];
+	[source setDelegate:delegate];
+	[source start];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return (BOOL)(delegate->changes > 0); }));
+
+	// The delegate goes away first, as a window controller can, and the folder then changes.
+	[delegate release];
+	XCTAssertNil([source delegate]);
+	[[NSFileManager defaultManager] removeItemAtPath:sub error:NULL];
+	BrowsingWaitFor(1, ^{ return NO; });
+
+	// A stopped source no longer watches its folder at all.
+	[[NSFileManager defaultManager] createDirectoryAtPath:sub withIntermediateDirectories:NO attributes:nil error:NULL];
+	XeeDirectorySource *stopped = [[XeeDirectorySource alloc] initWithDirectory:[XeeFSRef refForPath:sub]];
+	XeeCountingDelegate *watcher = [[XeeCountingDelegate alloc] init];
+	[stopped setDelegate:watcher];
+	[stopped start];
+	BrowsingWaitFor(0.5, ^{ return NO; });
+	[stopped stop];
+	int before = watcher->changes;
+	[BrowsingTestPNG(10, 10) writeToFile:[sub stringByAppendingPathComponent:@"y.png"] atomically:YES];
+	BrowsingWaitFor(1, ^{ return NO; });
+	XCTAssertEqual(watcher->changes, before);
+	XCTAssertEqual([stopped numberOfImages], 0);
+
+	[stopped setDelegate:nil];
+	[stopped release];
+	[watcher release];
+	[source release];
 }
 
 @end

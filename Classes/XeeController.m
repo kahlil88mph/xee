@@ -123,6 +123,7 @@ static NSMutableArray *controllers = nil;
 
 	[maindelegate controllerWillExit:self];
 
+	[source setDelegate:nil];
 	[source stop];
 
 	// kill slideshow timer

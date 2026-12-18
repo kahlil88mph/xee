@@ -121,7 +121,8 @@
 - (void)triggerForEvent:(struct kevent *)event
 {
 	ev = *event;
-	[target performSelectorOnMainThread:sel withObject:self waitUntilDone:NO];
+	id strongtarget = target; // nil once the observer is going away
+	[strongtarget performSelectorOnMainThread:sel withObject:self waitUntilDone:NO];
 }
 
 @end

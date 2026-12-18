@@ -29,7 +29,7 @@ NS_ASSUME_NONNULL_BEGIN
 @interface XeeKEvent : NSObject {
 	int fd;
 	XeeFSRef *ref;
-	__unsafe_unretained id target;
+	__weak id target; // read on the kqueue thread, so it must not dangle
 	SEL sel;
 	struct kevent ev;
 }

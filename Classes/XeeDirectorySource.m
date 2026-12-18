@@ -55,6 +55,17 @@
 	[[XeeKQueue defaultKQueue] removeObserver:self ref:imgref];
 }
 
+- (void)stop
+{
+	[super stop];
+
+	// Stop watching the folder and the current file, and drop pending updates.
+	[[XeeKQueue defaultKQueue] removeObserver:self ref:dirref];
+	[[XeeKQueue defaultKQueue] removeObserver:self ref:imgref];
+	[NSObject cancelPreviousPerformRequestsWithTarget:self selector:@selector(performScheduledTasks) object:nil];
+	scheduledimagerename = scheduledimagerefresh = scheduleddirrefresh = NO;
+}
+
 - (void)start
 {
 	[self startListUpdates];
@@ -198,7 +209,7 @@
 
 	[super setCurrentEntry:entry];
 
-	if (entry) {
+	if (entry && !exiting) {
 		imgref = [entry ref];
 		[[XeeKQueue defaultKQueue] addObserver:self
 									  selector:@selector(fileChanged:)
@@ -209,6 +220,9 @@
 
 - (void)fileChanged:(XeeKEvent *)event
 {
+	if (exiting)
+		return;
+
 	int flags = [event flags];
 	XeeFSRef *ref = [event ref];
 
@@ -236,6 +250,9 @@
 
 - (void)directoryChanged:(XeeKEvent *)event
 {
+	if (exiting)
+		return;
+
 	int flags = [event flags];
 	XeeFSRef *ref = [event ref];
 
@@ -276,6 +293,9 @@
 
 - (void)performScheduledTasks
 {
+	if (exiting)
+		return;
+
 	if (scheduledimagerename) {
 		[[currentry image] triggerPropertyChangeAction];
 		if (sortorder == XeeNameSortOrder)
