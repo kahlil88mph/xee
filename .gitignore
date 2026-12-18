@@ -17,3 +17,5 @@ profile
 DerivedData
 .idea/
 Crap
+# Code coverage output written when running Debug builds from the project folder
+*.profraw

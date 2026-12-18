@@ -1,0 +1,4 @@
+Vendored by Scripts/update-vendor.sh. Do not edit by hand; rerun the script.
+url: https://github.com/pnggroup/libpng.git (v1.6.59)
+commit: cd952f49f95bb27154ae77dbb103032d95f6e580
+local changes: library sources only; pnglibconf.h is scripts/pnglibconf.h.prebuilt

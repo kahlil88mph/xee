@@ -41,14 +41,14 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
   now MacPaw's maintained versions (XADMaster gets regular fixes, including security fixes), vendored
   under `Vendor/` by `Scripts/update-vendor.sh`, which records the upstream commit in each `UPSTREAM`
   file and raises their minimum macOS to 10.13 (needed to link with Xcode 15). Xcode builds them as
-  subprojects of `Xee.xcodeproj`. To update: `Scripts/update-vendor.sh [xad-ref] [detector-ref]`.
+  subprojects of `Xee.xcodeproj`. To update: `Scripts/update-vendor.sh xadmaster|universaldetector [ref]`.
   - MacPaw's XADMaster parses `.tar.gz`/`.tar.bz2`/`.tar.xz` as a compressor holding one `.tar`;
     `XeeArchiveSource` now opens that inner tar as a sub-archive.
   - Fixed a crash when pasting a PICT image (`+multiHandleWithHandles:` no longer exists).
 - [x] Visual check of the common formats (JPEG, PNG, TIFF, HEIC, GIF).
 - [ ] A 10.13 test target: a VM, or an old Mac.
 
-### M1: Fold in the unmerged branches (done, except the libpng update)
+### M1: Fold in the unmerged branches (done)
 - [x] `full64Bit`: ported file by file rather than merged (branch `m1-full64bit`). Took its ARC
   migration (16 files, built with `-fobjc-arc -fobjc-arc-exceptions`) and 64-bit/modernization
   fixes. Kept ours where it had worked around problems we've since solved: its `XeeImage`/`CSCoroutine`
@@ -57,9 +57,11 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
   Skipped its Swift reimplementations, which would require bundling the Swift runtime on 10.13.
   - Picked up a real fix: Packbits-compressed PSD files crashed with MacPaw's XADMaster (verified
     before and after).
-- [ ] `aniPNGs`: not ported as-is. Its APNG code only detects animation and doesn't decode frames;
-  its real value is upgrading the bundled **libpng 1.2.56 (2015)**. Do that against the current
-  libpng 1.6 release instead of its 2017 snapshot. Animated PNG playback belongs in M3 via ImageIO.
+- [x] `aniPNGs`: not ported as-is (its APNG code only detected animation). Instead the bundled
+  libpng went from **1.2.56 (2015) to 1.6.59**, vendored by `Scripts/update-vendor.sh libpng`
+  (ARM NEON paths included). `XeeTests/XeePNGLoaderTests.m` decodes generated PNGs of every color
+  type, bit depth, transparency and interlace mode with Xee and with ImageIO and compares the
+  pixels. Animated PNG playback belongs in M3 via ImageIO.
 - [x] `dieFSRef`: a single first step; FSRef removal is redone fresh in M2.
 - [x] `noCSCoroutine`: superseded by the thread-based `CSCoroutine` (M0).
 
