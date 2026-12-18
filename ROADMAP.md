@@ -65,13 +65,31 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 - [x] `dieFSRef`: a single first step; FSRef removal is redone fresh in M2.
 - [x] `noCSCoroutine`: superseded by the thread-based `CSCoroutine` (M0).
 
-### M2: Remove dead and fragile APIs
-- QuickTime loader (`XeeQuicktimeLoader`): QuickTime is gone from the 64-bit SDK. Drop it and use ImageIO.
-- ~~`CSCoroutine`~~: done in M0 (thread-based). Longer term, loaders could move to plain GCD.
-- `XeeFSRef` and Carbon file APIs: switch to NSURL.
-- Carbon event and hotkey code: switch to Cocoa equivalents.
-- OpenGL renderer: deprecated in 10.14 but still works on 10.13–15. Keep it for now; later move to Core Animation or Metal.
-- Finish ARC migration, then turn on hardened runtime, signing and notarization.
+### M2: Remove dead and fragile APIs (done, except finishing ARC)
+Branch `m2-legacy-apis`. Compiler warnings in Xee's own code went from 91 to 19.
+- [x] QuickTime loader and PICT clipboard export removed (already compiled out of 64-bit builds).
+- [x] Carbon calls replaced: presentation options for full screen, an IOKit user-activity
+  assertion during slideshows, `NSEvent` for modifier keys and trackpad scroll detection,
+  `mach_timebase_info` for timing. Only `CSKeyboardShortcuts` still uses Carbon, for keyboard
+  layouts (TIS), which have no Cocoa replacement.
+- [x] `XeeFSRef` rebuilt on NSURL file reference URLs (same interface; still follows renamed and
+  moved files). Fixed on the way: files with a Finder type code and no extension were never
+  recognized.
+- [x] Deprecated AppKit/Foundation calls replaced: 10.12 constant names, Trash via
+  `NSFileManager`, sheets via `NSWindow`, nib loading via `instantiateWithOwner:topLevelObjects:`
+  (through a helper that keeps the old ownership), GLU calls via core OpenGL.
+- [x] Fixed a bug inherited from the base code: background colors are stored as keyed archives but
+  were read with the old unarchiver, so windows drew black instead of gray and the Preferences
+  color wells showed black. Colors saved by older versions are converted at launch.
+- [x] Clipboard paste also accepts PNG (screenshots and browsers often provide only PNG and TIFF).
+- [x] Tests: `XeeAppIntegrationTests` (runs inside the app: full screen, slideshow, Trash, paste,
+  sheets, Preferences, encrypted archives), `XeeFSRefTests`, `XeePNGLoaderTests`. 24 tests.
+- Moved to M4, since they are UI work and still function on current macOS: `NSDrawer` (the
+  file/destination drawer) and the old `dragImage:` drag calls.
+- Left as is: Launch Services calls whose replacements need macOS 11/12; OpenGL renderer (works
+  on 10.13–15; later move to Core Animation or Metal).
+- [ ] Finish the ARC migration (most of `Classes/` is still manual retain/release). Hardened
+  runtime, signing and notarization are covered in M7.
 
 ### M3: Modern formats (3.x-style)
 - Generic ImageIO loader as the fallback: HEIC/HEIF (10.13+), RAW (via ImageIO/Core Image), plus everything else the OS decodes.
@@ -80,6 +98,8 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 - Animation: GIF, APNG, animated WebP.
 
 ### M4: Browsing and UI
+- Replace the `NSDrawer` (deprecated in 10.13) with a sidebar or split view, and move dragging to
+  `beginDraggingSessionWithItems:` (destination list, shortcut editor).
 - Native full screen, dark mode (`NSAppearance`, 10.14+, guarded), retina assets throughout.
 - Thumbnail strip or grid browser; sort options; faster folder and archive scanning.
 - Better archive browsing on current XADMaster (RAR5, 7z, etc.).
