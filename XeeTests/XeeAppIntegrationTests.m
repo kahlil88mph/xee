@@ -146,22 +146,79 @@ static void CollectColorWells(NSView *view, NSMutableArray *wells)
 	WaitFor(2, ^{ return (BOOL)![[controller window] isVisible]; });
 }
 
-- (void)testFullScreenSetsPresentationOptions
+- (void)testNativeFullScreen
 {
 	XeeController *controller = [self openTestImages];
 	if (!controller)
 		return;
 
+	NSWindow *window = [controller window];
+	NSView *statusbar = [controller valueForKey:@"statusbar"];
+	NSView *imageview = [controller valueForKey:@"imageview"];
+	BOOL statushidden = [statusbar isHidden];
+	NSRect frame = [window frame];
+
+	XCTAssertTrue([window collectionBehavior] & NSWindowCollectionBehaviorFullScreenPrimary);
+
+	// Toggling is ignored while a transition runs, so wait for each one to finish.
+	__block BOOL entered = NO, exited = NO;
+	NSNotificationCenter *center = [NSNotificationCenter defaultCenter];
+	id enterobserver = [center addObserverForName:NSWindowDidEnterFullScreenNotification object:window queue:nil
+										   usingBlock:^(NSNotification *note) { entered = YES; }];
+	id exitobserver = [center addObserverForName:NSWindowDidExitFullScreenNotification object:window queue:nil
+										  usingBlock:^(NSNotification *note) { exited = YES; }];
+
+	// The same window goes full screen, showing only the image.
 	[controller fullScreen:nil];
-	XCTAssertTrue(WaitFor(5, ^{ return [controller isFullscreen]; }));
-	NSApplicationPresentationOptions options = [NSApp presentationOptions];
-	XCTAssertTrue(options & NSApplicationPresentationHideDock);
-	XCTAssertTrue(options & NSApplicationPresentationAutoHideMenuBar);
+	XCTAssertTrue(WaitFor(10, ^{ return entered; }));
+	XCTAssertTrue([window styleMask] & NSWindowStyleMaskFullScreen);
+	XCTAssertTrue([controller isFullscreen]);
+	XCTAssertTrue(NSEqualSizes([window frame].size, [[window screen] frame].size));
+	NSApplicationPresentationOptions proposed = NSApplicationPresentationFullScreen | NSApplicationPresentationAutoHideMenuBar | NSApplicationPresentationAutoHideDock;
+	XCTAssertEqual([controller window:window willUseFullScreenPresentationOptions:proposed], proposed | NSApplicationPresentationAutoHideToolbar);
+	XCTAssertTrue([statusbar isHidden]);
+	XCTAssertFalse([[imageview valueForKey:@"drawresize"] boolValue]);
+	XCTAssertEqual([imageview window], window);
+	XCTAssertFalse([controller validateAction:@selector(toggleStatusBar:)]);
+
+	// Sheets still attach to the window in full screen.
+	XCTAssertTrue([controller validateAction:@selector(copyFile:)]);
 
 	[controller fullScreen:nil];
-	XCTAssertTrue(WaitFor(5, ^{ return (BOOL)![controller isFullscreen]; }));
-	XCTAssertEqual([NSApp presentationOptions], NSApplicationPresentationDefault);
+	XCTAssertTrue(WaitFor(10, ^{ return exited; }));
+	[center removeObserver:enterobserver];
+	[center removeObserver:exitobserver];
+	XCTAssertFalse([window styleMask] & NSWindowStyleMaskFullScreen);
+	XCTAssertFalse([controller isFullscreen]);
+	XCTAssertEqual([statusbar isHidden], statushidden);
+	XCTAssertEqualWithAccuracy(NSMidX([window frame]), NSMidX(frame), 2);
+	XCTAssertEqualWithAccuracy(NSMidY([window frame]), NSMidY(frame), 2);
 
+	[self closeController:controller];
+}
+
+- (void)testStatusBarToggleResizesImageArea
+{
+	XeeController *controller = [self openTestImages];
+	if (!controller)
+		return;
+
+	NSView *statusbar = [controller valueForKey:@"statusbar"];
+	NSView *split = [controller valueForKey:@"splitview"];
+	NSView *imageview = [controller valueForKey:@"imageview"];
+	BOOL wasHidden = [statusbar isHidden];
+
+	[controller setStatusBarHidden:NO];
+	CGFloat shown = [split frame].size.height;
+	XCTAssertGreaterThan(NSMinY([split frame]), NSMaxY([statusbar frame]) - 1);
+
+	[controller setStatusBarHidden:YES];
+	XCTAssertTrue([statusbar isHidden]);
+	XCTAssertEqualWithAccuracy([split frame].size.height, shown + [statusbar frame].size.height + 1, 0.5);
+	XCTAssertEqualWithAccuracy(NSMinY([split frame]), 0, 0.5);
+	XCTAssertEqualWithAccuracy([imageview frame].size.height, [split frame].size.height, 0.5);
+
+	[controller setStatusBarHidden:wasHidden];
 	[self closeController:controller];
 }
 

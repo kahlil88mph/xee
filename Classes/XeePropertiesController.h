@@ -25,7 +25,7 @@
 @end
 
 @interface XeePropertyOutlineView : NSOutlineView {
-	NSColor *top_normal, *bottom_normal;
+	NSColor *top_normal, *bottom_normal, *top_dark, *bottom_dark;
 	NSDictionary *attrs_normal;
 	NSColor *top_selected, *bottom_selected;
 	NSDictionary *attrs_selected;

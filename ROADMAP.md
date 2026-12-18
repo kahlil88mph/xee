@@ -155,3 +155,6 @@ Branch `m3-formats`.
 - Ship the full license texts of the bundled libraries (libpng, libjpeg, libungif, exiftags,
   XADMaster, UniversalDetector, libwebp, libavif with its libyuv copy, dav1d) in the app;
   Credits.rtf only names them.
+- New app and document icon artwork up to 1024 pixels. The original artwork stops at 128 pixels
+  (the app icon has no other size), so Finder and the Dock enlarge it; the status bar's
+  CMYK-with-alpha depth image also lacks a Retina version.

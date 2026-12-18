@@ -10,6 +10,9 @@
 
 - (void)awakeFromNib
 {
+	// The panel can float over a full-screen image window.
+	[infopanel setCollectionBehavior:[infopanel collectionBehavior] | NSWindowCollectionBehaviorFullScreenAuxiliary];
+
 	dataarray = nil;
 	dateFormatter = [[NSDateFormatter alloc] init];
 	dateFormatter.dateFormat = @"Y-MM-dd HH:mm";
@@ -68,10 +71,10 @@
 - (void)setFullscreenMode:(BOOL)fullscreen
 {
 	if (fullscreen) {
-		[outlineview setBackgroundColor:[[NSColor whiteColor] colorWithAlphaComponent:0.5]];
+		[outlineview setBackgroundColor:[[NSColor controlBackgroundColor] colorWithAlphaComponent:0.5]];
 		[infopanel setOpaque:NO];
 	} else {
-		[outlineview setBackgroundColor:[NSColor whiteColor]];
+		[outlineview setBackgroundColor:[NSColor controlBackgroundColor]];
 		[infopanel setOpaque:YES];
 	}
 }
@@ -242,6 +245,8 @@
 
 		top_normal = [NSColor colorWithCalibratedWhite:0.95 alpha:alpha];
 		bottom_normal = [NSColor colorWithCalibratedWhite:0.8 alpha:alpha];
+		top_dark = [NSColor colorWithCalibratedWhite:0.32 alpha:alpha];
+		bottom_dark = [NSColor colorWithCalibratedWhite:0.24 alpha:alpha];
 		attrs_normal = [NSDictionary dictionaryWithObjectsAndKeys:
 										  [NSFont boldSystemFontOfSize:14], NSFontAttributeName,
 										  [NSColor controlTextColor], NSForegroundColorAttributeName,
@@ -272,6 +277,10 @@
 			top = top_selected;
 			bottom = bottom_selected;
 			attrs = attrs_selected;
+		} else if (XeeIsDarkAppearance(self)) {
+			top = top_dark;
+			bottom = bottom_dark;
+			attrs = attrs_normal;
 		} else {
 			top = top_normal;
 			bottom = bottom_normal;

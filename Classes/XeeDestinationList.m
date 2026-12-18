@@ -97,8 +97,8 @@ static NSArray<NSString *> *XeeDroppedFolders(NSPasteboard *pboard)
 	}
 
 	if (row >= droprow && row < droprow + dropnum) {
-		//[[[NSColor blueColor] colorWithAlphaComponent:0.2] set];
-		[[NSColor colorWithDeviceWhite:0 alpha:0.2] set];
+		// Dark on a light list, light on a dark one.
+		[[[NSColor controlTextColor] colorWithAlphaComponent:0.2] set];
 		XeeDrawRoundedBar([self rectOfRow:row]);
 	}
 

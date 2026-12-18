@@ -38,7 +38,7 @@
 
 	[source setActionsBlocked:YES];
 
-	[renamepanel run:fullscreenwindow ? nil : window
+	[renamepanel run:window
 			  filename:[source filenameOfCurrentImage]
 			  delegate:self
 		didEndSelector:@selector(renamePanelEnd:returnCode:filename:)];
@@ -159,14 +159,10 @@
 
 	[source setActionsBlocked:YES];
 
-	if (fullscreenwindow) {
-		[self deleteAlertEnd:alert returnCode:[alert runModal] contextInfo:NULL];
-	} else {
-		[alert beginSheetModalForWindow:window
-					  completionHandler:^(NSModalResponse returnCode) {
-						  [self deleteAlertEnd:alert returnCode:returnCode contextInfo:NULL];
-					  }];
-	}
+	[alert beginSheetModalForWindow:window
+				  completionHandler:^(NSModalResponse returnCode) {
+					  [self deleteAlertEnd:alert returnCode:returnCode contextInfo:NULL];
+				  }];
 	[self setResizeBlock:NO];
 }
 
@@ -296,8 +292,6 @@
 {
 	if (!currimage)
 		return;
-	if (fullscreenwindow)
-		return; // just to be safe
 
 	if ([drawerseg selectedSegment] == 0) {
 		drawer_mode = XeeCopyMode;
@@ -374,7 +368,7 @@
 
 		[source setActionsBlocked:YES];
 
-		[collisionpanel run:fullscreenwindow ? nil : window
+		[collisionpanel run:window
 				sourceImage:currimage
 					   size:[source sizeOfCurrentImage]
 					   date:[source dateOfCurrentImage]

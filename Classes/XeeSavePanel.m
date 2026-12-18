@@ -26,14 +26,10 @@
 		panel.directoryURL = [NSURL fileURLWithPath:directory];
 		panel.nameFieldStringValue = filename;
 
-		if ([controller fullScreenWindow]) {
-			[panel savePanelDidEnd:panel returnCode:[panel runModal] contextInfo:NULL];
-		} else {
-			[panel beginSheetModalForWindow:[controller window]
-						  completionHandler:^(NSInteger result) {
-							  [panel savePanelDidEnd:panel returnCode:result contextInfo:NULL];
-						  }];
-		}
+		[panel beginSheetModalForWindow:[controller window]
+					  completionHandler:^(NSInteger result) {
+						  [panel savePanelDidEnd:panel returnCode:result contextInfo:NULL];
+					  }];
 	}
 }
 

@@ -23,6 +23,15 @@ static void XeeGradientFree(void *infoptr)
 	free(infoptr);
 }
 
+BOOL XeeIsDarkAppearance(NSView *view)
+{
+	if (@available(macOS 10.14, *)) {
+		NSAppearanceName name = [[view effectiveAppearance] bestMatchFromAppearancesWithNames:@[ NSAppearanceNameAqua, NSAppearanceNameDarkAqua ]];
+		return [name isEqualToString:NSAppearanceNameDarkAqua];
+	}
+	return NO;
+}
+
 CGShadingRef XeeMakeGradient(NSColor *startcol, NSColor *endcol, NSPoint start, NSPoint end)
 {
 	static const CGFloat input_value_range[2] = {0, 1};

@@ -12,7 +12,7 @@ typedef NS_ENUM(int, XeeDrawerMode) {
 
 extern NSString *const XeeFrontImageDidChangeNotification;
 
-@class XeeImage, XeeImageSource, XeeView, XeeDisplayWindow, XeeFullScreenWindow;
+@class XeeImage, XeeImageSource, XeeView, XeeDisplayWindow;
 @class XeeCollisionPanel, XeeRenamePanel, XeePasswordPanel, XeeStatusBar,
 	XeeDestinationView;
 @class XeeMoveTool, XeeCropTool;
@@ -35,9 +35,7 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 	NSArray *toolbaridentifiers;
 	NSUndoManager *undo;
 
-	XeeFullScreenWindow *fullscreenwindow;
-	NSView *savedsuperview;
-	NSRect savedframe;
+	BOOL infullscreen, statusbarhiddenbeforefullscreen;
 
 	NSTimer *slideshowtimer;
 	int slideshowcount;
@@ -91,7 +89,6 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 - (void)xeeView:(XeeView *)view imagePropertiesDidChange:(XeeImage *)image;
 
 - (NSWindow *)window;
-- (XeeFullScreenWindow *)fullScreenWindow;
 // Takes ownership of the top-level objects of the nib that created this controller,
 // including the controller itself; -dismantle lets them go when the window closes.
 - (void)adoptNibObjects:(NSArray *)objects;
@@ -164,8 +161,3 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 
 @end
 
-@interface XeeFullScreenWindow : NSWindow
-
-- (BOOL)canBecomeKeyWindow;
-
-@end

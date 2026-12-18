@@ -119,13 +119,8 @@
 		delay = [[NSUserDefaults standardUserDefaults] integerForKey:XeeSlideshowDelayKey];
 	[delayfield setIntegerValue:delay];
 
-	if (fullscreenwindow) {
-		[delaypanel makeKeyAndOrderFront:nil];
-		delaysheet = NO;
-	} else {
-		[window beginSheet:delaypanel completionHandler:nil];
-		delaysheet = YES;
-	}
+	[window beginSheet:delaypanel completionHandler:nil];
+	delaysheet = YES;
 }
 
 - (IBAction)delayPanelOK:(id)sender

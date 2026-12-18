@@ -395,7 +395,7 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 		NSSize size = [[key image] size];
 
 		if (key == dropbefore) {
-			[[NSColor colorWithCalibratedWhite:0 alpha:0.33] set];
+			[[[NSColor controlTextColor] colorWithAlphaComponent:0.33] set];
 			[NSBezierPath fillRect:NSMakeRect(point.x, point.y, dropsize.width, dropsize.height)];
 			point.x += dropsize.width + spacing;
 		}
@@ -406,7 +406,7 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 						fraction:1];
 
 		if (key == selected) {
-			[[NSColor colorWithCalibratedWhite:0 alpha:0.33] set];
+			[[[NSColor controlTextColor] colorWithAlphaComponent:0.33] set];
 			[NSBezierPath fillRect:NSMakeRect(point.x, point.y, size.width, size.height)];
 		}
 
@@ -414,7 +414,7 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 	}
 
 	if (!dropbefore && dropsize.width) { // drop at end
-		[[NSColor colorWithCalibratedWhite:0 alpha:0.33] set];
+		[[[NSColor controlTextColor] colorWithAlphaComponent:0.33] set];
 		[NSBezierPath fillRect:NSMakeRect(point.x, point.y, dropsize.width, dropsize.height)];
 	}
 }

@@ -53,7 +53,7 @@ static NSMutableArray *controllers = nil;
 		toolbaridentifiers = nil;
 		undo = [[NSUndoManager alloc] init];
 
-		fullscreenwindow = nil;
+		infullscreen = NO;
 
 		slideshowtimer = nil;
 
@@ -74,10 +74,6 @@ static NSMutableArray *controllers = nil;
 
 - (void)dealloc
 {
-	if (fullscreenwindow) {
-		[NSApp setPresentationOptions:NSApplicationPresentationDefault];
-	}
-
 	CGImageRelease(copiedcgimage);
 
 	[[NSNotificationCenter defaultCenter] removeObserver:self];
@@ -111,6 +107,8 @@ static NSMutableArray *controllers = nil;
 	toolbar.autosavesConfiguration = YES;
 	[self setupToolbarItems];
 	window.toolbar = toolbar;
+
+	[window setCollectionBehavior:[window collectionBehavior] | NSWindowCollectionBehaviorFullScreenPrimary];
 
 	[self setStatusBarHidden:[[NSUserDefaults standardUserDefaults] boolForKey:XeeHideStatusBarKey]];
 
@@ -146,7 +144,7 @@ static NSMutableArray *controllers = nil;
 - (void)windowWillClose:(NSNotification *)notification
 {
 	if ([notification object] != window)
-		return; // ignore messages from the fullscreen window
+		return;
 	[self performSelector:@selector(dismantle) withObject:nil afterDelay:0];
 }
 
@@ -158,22 +156,20 @@ static NSMutableArray *controllers = nil;
 
 - (void)windowDidResignMain:(NSNotification *)notification
 {
-	if (fullscreenwindow)
-		return; // ignore messages when switching to and from the fullscreen window
 	[[NSNotificationCenter defaultCenter] postNotificationName:XeeFrontImageDidChangeNotification object:nil];
 	[statusbar setNeedsDisplay:YES];
 }
 
 - (void)windowDidMove:(NSNotification *)notification
 {
-	if ([notification object] != window)
+	if ([notification object] != window || infullscreen)
 		return;
 	[self updateWindowPosition];
 }
 
 - (void)windowDidResize:(NSNotification *)notification
 {
-	if ([notification object] != window)
+	if ([notification object] != window || infullscreen)
 		return;
 	[self updateWindowPosition];
 }
@@ -200,6 +196,11 @@ static NSMutableArray *controllers = nil;
 
 - (void)setStatusBarHiddenNotification:(NSNotification *)notification
 {
+	if (infullscreen) {
+		// Full screen hides the status bar; apply the setting on the way out.
+		statusbarhiddenbeforefullscreen = [[notification object] boolValue];
+		return;
+	}
 	[self setStatusBarHidden:[[notification object] boolValue]];
 	[self setZoom:zoom]; // well, better than not doing it, I guess
 }
@@ -329,7 +330,7 @@ static NSMutableArray *controllers = nil;
 
 	//[source setActionsBlocked:YES];
 
-	return [passwordpanel runModalForPasswordWindow:fullscreenwindow ? nil : window];
+	return [passwordpanel runModalForPasswordWindow:window];
 }
 
 - (void)xeeView:(XeeView *)view imageDidChange:(XeeImage *)image
@@ -377,10 +378,6 @@ static NSMutableArray *controllers = nil;
 	return window;
 }
 
-- (XeeFullScreenWindow *)fullScreenWindow
-{
-	return fullscreenwindow;
-}
 
 
 - (XeeFSRef *)currentRef
@@ -519,7 +516,7 @@ static NSMutableArray *controllers = nil;
 
 - (BOOL)isFullscreen
 {
-	return fullscreenwindow != nil;
+	return infullscreen;
 }
 
 - (void)setImageSource:(XeeImageSource *)newsource
@@ -555,7 +552,7 @@ static NSMutableArray *controllers = nil;
 	}
 
 	NSWindow *keywin = [[NSApplication sharedApplication] mainWindow];
-	if (keywin == window || keywin == fullscreenwindow) {
+	if (keywin == window) {
 		[[NSNotificationCenter defaultCenter] postNotificationName:XeeFrontImageDidChangeNotification object:self];
 	}
 
@@ -621,7 +618,7 @@ static NSMutableArray *controllers = nil;
 		return;
 	}
 
-	if (fullscreenwindow) {
+	if (infullscreen) {
 		return;
 	}
 
@@ -752,8 +749,8 @@ static NSMutableArray *controllers = nil;
 
 - (NSSize)maxViewSize
 {
-	if (fullscreenwindow) {
-		return [fullscreenwindow frame].size;
+	if (infullscreen) {
+		return [imageview bounds].size;
 	} else if ([self isResizeBlocked]) {
 		return [imageview bounds].size;
 	} else {
@@ -937,14 +934,10 @@ static NSMutableArray *controllers = nil;
 
 - (void)displayAlert:(NSAlert *)alert
 {
-	if (fullscreenwindow) {
-		[alert runModal];
-	} else {
-		[alert beginSheetModalForWindow:window
-					  completionHandler:^(NSModalResponse returnCode){
-						  // do nothing
-					  }];
-	}
+	[alert beginSheetModalForWindow:window
+				  completionHandler:^(NSModalResponse returnCode){
+					  // do nothing
+				  }];
 }
 
 - (void)detachBackgroundTaskWithMessage:(NSString *)message selector:(SEL)selector target:(id)target object:(id)object
@@ -1156,7 +1149,7 @@ static NSMutableArray *controllers = nil;
 	BOOL wrap = [[NSUserDefaults standardUserDefaults] boolForKey:XeeWrapImageBrowsingKey];
 
 	if (action == @selector(toggleStatusBar:))
-		return fullscreenwindow ? NO : YES;
+		return ![self isFullscreen];
 
 	else if (action == @selector(save:))
 		return [undo canUndo] && currimage && ![currimage needsLoading] &&
@@ -1215,9 +1208,9 @@ static NSMutableArray *controllers = nil;
 	else if (action == @selector(printFileFromMenu:))
 		return currimage ? YES : NO;
 	else if (action == @selector(moveFile:))
-		return [source canMoveCurrentImage] && !fullscreenwindow;
+		return [source canMoveCurrentImage];
 	else if (action == @selector(copyFile:))
-		return [source canCopyCurrentImage] && !fullscreenwindow;
+		return [source canCopyCurrentImage];
 	else if (action == @selector(launchAppFromMenu:))
 		return currimage && [currimage filename];
 	else if (action == @selector(launchDefaultEditor:))
@@ -1310,28 +1303,32 @@ static NSMutableArray *controllers = nil;
 
 - (void)setStatusBarHidden:(BOOL)hidden
 {
-	NSRect imageframe = [imageview frame];
-	NSRect statusframe = [statusbar frame];
-
-	if ([statusbar isHidden]) {
-		if (hidden) {
-			return;
-		}
-		[statusbar setHidden:NO];
-		imageframe.size.height -= statusframe.size.height + 1;
-		imageframe.origin.y += statusframe.size.height + 1;
-		[imageview setFrame:imageframe];
-		[imageview setDrawResizeCorner:NO];
-	} else {
-		if (!hidden) {
-			return;
-		}
-		[statusbar setHidden:YES];
-		imageframe.size.height += statusframe.size.height + 1;
-		imageframe.origin.y -= statusframe.size.height + 1;
-		[imageview setFrame:imageframe];
-		[imageview setDrawResizeCorner:YES];
+	if (hidden == [statusbar isHidden]) {
+		return;
 	}
+
+	// The split view holding the image and sidebar takes up or gives back the
+	// status bar's space; the separator line above the status bar goes with it.
+	NSView *main = splitview ? splitview : imageview;
+	NSRect mainframe = [main frame];
+	CGFloat height = [statusbar frame].size.height + 1;
+
+	[statusbar setHidden:hidden];
+	for (NSView *view in [[statusbar superview] subviews]) {
+		if ([view isKindOfClass:[NSBox class]] && [(NSBox *)view boxType] == NSBoxSeparator) {
+			[view setHidden:hidden];
+		}
+	}
+
+	if (hidden) {
+		mainframe.size.height += height;
+		mainframe.origin.y -= height;
+	} else {
+		mainframe.size.height -= height;
+		mainframe.origin.y += height;
+	}
+	[main setFrame:mainframe];
+	[imageview setDrawResizeCorner:hidden && !infullscreen];
 }
 
 - (BOOL)isStatusBarHidden
@@ -1375,59 +1372,55 @@ static NSMutableArray *controllers = nil;
 
 - (IBAction)fullScreen:(id)sender
 {
-	if (!fullscreenwindow) {
-		fullscreenwindow = [[XeeFullScreenWindow alloc] initWithContentRect:[[window screen] frame]
-																  styleMask:NSWindowStyleMaskBorderless
-																	backing:NSBackingStoreBuffered
-																	  defer:YES];
-		[fullscreenwindow setDelegate:self];
-		[fullscreenwindow setAcceptsMouseMovedEvents:YES];
-
-		[window orderOut:nil];
-
-		savedsuperview = [imageview superview];
-		savedframe = [imageview frame];
-		[imageview removeFromSuperview];
-		[[fullscreenwindow contentView] addSubview:imageview];
-		[fullscreenwindow makeFirstResponder:imageview];
-
-		imageview.frame = [[fullscreenwindow contentView] bounds];
-		[fullscreenwindow setFrame:[[window screen] frame] display:NO];
-
-		NSMenu *menu = [[NSApplication sharedApplication] mainMenu];
-		[[menu itemAtIndex:0] setTitle:@"Xee"]; // eek, hack!
-		[imageview setMenu:menu];
-
-		[[maindelegate propertiesController] setFullscreenMode:YES];
-		[NSApp setPresentationOptions:NSApplicationPresentationHideDock | NSApplicationPresentationAutoHideMenuBar];
-
-		[self setStandardImageSize];
-		[imageview update];
-		[fullscreenwindow makeKeyAndOrderFront:nil];
-
-		[imageview setCursorShouldHide:YES];
-	} else {
-		[fullscreenwindow orderOut:nil];
-
-		[imageview removeFromSuperview];
-		[savedsuperview addSubview:imageview];
-		[window makeFirstResponder:imageview];
-
-		[imageview setFrame:savedframe];
-
-		[imageview setMenu:nil];
-
-		[[maindelegate propertiesController] setFullscreenMode:NO];
-		[NSApp setPresentationOptions:NSApplicationPresentationDefault];
-
-		fullscreenwindow = nil;
-
-		[self setStandardImageSize];
-		[window makeKeyAndOrderFront:nil];
-
-		[imageview setCursorShouldHide:NO];
-	}
+	[window toggleFullScreen:sender];
 	autofullscreen = NO;
+}
+
+- (NSApplicationPresentationOptions)window:(NSWindow *)win willUseFullScreenPresentationOptions:(NSApplicationPresentationOptions)proposed
+{
+	// Only the image: the toolbar comes back with the menu bar.
+	return proposed | NSApplicationPresentationAutoHideToolbar;
+}
+
+- (void)windowWillEnterFullScreen:(NSNotification *)notification
+{
+	infullscreen = YES;
+	statusbarhiddenbeforefullscreen = [statusbar isHidden];
+	[self setStatusBarHidden:YES];
+	[imageview setDrawResizeCorner:NO]; // nothing to resize in full screen
+	[[maindelegate propertiesController] setFullscreenMode:YES];
+	[imageview invalidate];
+}
+
+- (void)windowDidEnterFullScreen:(NSNotification *)notification
+{
+	[self setStandardImageSize];
+	[imageview setCursorShouldHide:YES];
+}
+
+- (void)windowWillExitFullScreen:(NSNotification *)notification
+{
+	[imageview setCursorShouldHide:NO];
+}
+
+- (void)windowDidExitFullScreen:(NSNotification *)notification
+{
+	[self leaveFullScreenState];
+}
+
+- (void)windowDidFailToEnterFullScreen:(NSWindow *)win
+{
+	[self leaveFullScreenState];
+}
+
+- (void)leaveFullScreenState
+{
+	infullscreen = NO;
+	[self setStatusBarHidden:statusbarhiddenbeforefullscreen];
+	[imageview setDrawResizeCorner:[statusbar isHidden]];
+	[[maindelegate propertiesController] setFullscreenMode:NO];
+	[imageview invalidate];
+	[self setStandardImageSize];
 }
 
 - (void)autoFullScreen
@@ -1449,7 +1442,7 @@ static NSMutableArray *controllers = nil;
 {
 	if ([self isCropping]) {
 		[imageview setTool:movetool];
-	} else if (fullscreenwindow) {
+	} else if (infullscreen) {
 		if (autofullscreen) {
 			[self dismantle];
 		} else {
@@ -1466,16 +1459,3 @@ static NSMutableArray *controllers = nil;
 
 @end
 
-@implementation XeeFullScreenWindow
-
-- (BOOL)canBecomeKeyWindow
-{
-	return YES;
-}
-
-- (BOOL)canBecomeMainWindow
-{
-	return YES;
-}
-
-@end

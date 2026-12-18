@@ -133,7 +133,7 @@ static GLuint make_resize_texture(void);
 		bounds = imgrect;
 
 		NSString *key;
-		if ([[self window] isKindOfClass:[XeeFullScreenWindow class]])
+		if ([[self window] styleMask] & NSWindowStyleMaskFullScreen)
 			key = XeeFullScreenBackgroundKey;
 		else
 			key = XeeWindowBackgroundKey;

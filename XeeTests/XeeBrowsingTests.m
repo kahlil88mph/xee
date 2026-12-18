@@ -14,6 +14,7 @@
 #import "XeeDelegate.h"
 #import "XeeImage.h"
 #import "XeeDestinationList.h"
+#import "XeeGraphicsStuff.h"
 #import "XeeDirectorySource.h"
 #import "XeeFSRef.h"
 
@@ -307,6 +308,35 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 	[XeeDestinationView updateTables];
 	[saveddefaults release];
 	[savedlist release];
+}
+
+- (void)testDarkAppearanceDetection
+{
+	NSView *view = [[[NSView alloc] initWithFrame:NSMakeRect(0, 0, 10, 10)] autorelease];
+	[view setAppearance:[NSAppearance appearanceNamed:NSAppearanceNameAqua]];
+	XCTAssertFalse(XeeIsDarkAppearance(view));
+	if (@available(macOS 10.14, *)) {
+		[view setAppearance:[NSAppearance appearanceNamed:NSAppearanceNameDarkAqua]];
+		XCTAssertTrue(XeeIsDarkAppearance(view));
+	}
+}
+
+- (void)testOneFullScreenMenuItem
+{
+	// Xee's own Full Screen item; AppKit must not add a second "Enter Full Screen".
+	__block NSInteger count = 0;
+	__block void (^walk)(NSMenu *);
+	walk = ^(NSMenu *menu) {
+		[menu update];
+		for (NSMenuItem *item in [menu itemArray]) {
+			if ([item action] == @selector(fullScreen:) || [item action] == @selector(toggleFullScreen:))
+				count++;
+			if ([item submenu])
+				walk([item submenu]);
+		}
+	};
+	walk([NSApp mainMenu]);
+	XCTAssertEqual(count, 1);
 }
 
 - (void)testDeletingTheOpenFolderDoesNotCrash

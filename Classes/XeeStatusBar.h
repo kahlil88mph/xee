@@ -2,7 +2,7 @@
 
 @interface XeeStatusBar : NSView {
 	NSMutableArray *cells;
-	CGShadingRef shading;
+	CGShadingRef shading, darkshading;
 }
 
 - (instancetype)initWithFrame:(NSRect)frame;

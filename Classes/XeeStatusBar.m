@@ -13,6 +13,12 @@
 			[NSColor colorWithCalibratedWhite:0.7
 										alpha:1],
 			NSMakePoint(0, frame.size.height), NSMakePoint(0, 0));
+		darkshading = XeeMakeGradient(
+			[NSColor colorWithCalibratedWhite:0.27
+										alpha:1],
+			[NSColor colorWithCalibratedWhite:0.18
+										alpha:1],
+			NSMakePoint(0, frame.size.height), NSMakePoint(0, 0));
 	}
 	return self;
 }
@@ -20,6 +26,7 @@
 - (void)dealloc
 {
 	CGShadingRelease(shading);
+	CGShadingRelease(darkshading);
 }
 
 - (void)drawRect:(NSRect)rect
@@ -28,7 +35,7 @@
 
 	if ([[self window] isMainWindow]) {
 		NSGraphicsContext *context = [NSGraphicsContext currentContext];
-		CGContextDrawShading((CGContextRef)[context graphicsPort], shading);
+		CGContextDrawShading((CGContextRef)[context graphicsPort], XeeIsDarkAppearance(self) ? darkshading : shading);
 	}
 
 	int borderleft = 4;
