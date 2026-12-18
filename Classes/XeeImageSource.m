@@ -10,6 +10,7 @@ NSString *XeeErrorDomain = @"XeeErrorDomain";
 @synthesize delegate;
 @synthesize icon;
 @synthesize sortOrder = sortorder;
+@synthesize sortReversed = sortreversed;
 
 - (id)init
 {
@@ -53,6 +54,16 @@ NSString *XeeErrorDomain = @"XeeErrorDomain";
 }
 
 - (NSString *)windowTitle
+{
+	return nil;
+}
+
+- (NSString *)nameOfImageAtIndex:(NSInteger)index
+{
+	return nil;
+}
+
+- (NSString *)pathOfImageAtIndex:(NSInteger)index
 {
 	return nil;
 }

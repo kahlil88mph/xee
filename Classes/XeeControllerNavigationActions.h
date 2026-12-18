@@ -14,6 +14,7 @@
 - (IBAction)skipRandomPrev:(id)sender;
 
 - (IBAction)setSortOrder:(id)sender;
+- (IBAction)toggleSortReversed:(id)sender;
 
 - (IBAction)runSlideshow:(id)sender;
 - (IBAction)setSlideshowDelay:(id)sender;

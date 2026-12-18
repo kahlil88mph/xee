@@ -41,6 +41,8 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)startReadingDirectoryWithRecursion:(BOOL)recursive error:(NSError **)error;
 - (void)stopReadingDirectory;
 - (nullable XeeFSRef *)nextDirectoryEntry;
+// The same, also giving the name the entry was listed under, which costs no extra lookup.
+- (nullable XeeFSRef *)nextDirectoryEntryWithName:(NSString *_Nullable __autoreleasing *_Nullable)name;
 - (nullable NSArray<XeeFSRef *> *)directoryContents;
 
 - (NSComparisonResult)compare:(XeeFSRef *)other;

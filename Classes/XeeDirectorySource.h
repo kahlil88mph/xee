@@ -58,6 +58,7 @@
 
 @interface XeeDirectoryEntry : XeeFileEntry {
 	XeeFSRef *ref;
+	NSString *name; // as last listed or looked up; asking the file system each time is slow
 	uint64_t size;
 	NSTimeInterval time;
 }
@@ -70,6 +71,8 @@
 - (id)initAsCopyOf:(XeeDirectoryEntry *)other;
 
 - (void)prepareForSortingBy:(XeeSortOrder)sortorder;
+- (void)setListedName:(NSString *)listedname;
+- (void)refreshName; // after the file was renamed
 
 @property (readonly, copy) NSString *descriptiveName;
 @property (readonly, strong) XeeFSRef *ref;

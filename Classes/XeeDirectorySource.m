@@ -297,6 +297,7 @@
 		return;
 
 	if (scheduledimagerename) {
+		[(XeeDirectoryEntry *)currentry refreshName];
 		[[currentry image] triggerPropertyChangeAction];
 		if (sortorder == XeeNameSortOrder)
 			[self sortFiles];
@@ -399,8 +400,8 @@
 	[self removeAllEntries];
 
 	XeeFSRef *subref;
-	while ((subref = [dirref nextDirectoryEntry])) {
-		NSString *name = [subref name];
+	NSString *name;
+	while ((subref = [dirref nextDirectoryEntryWithName:&name])) {
 		if ([name hasPrefix:@"._"])
 			continue;
 
@@ -411,6 +412,7 @@
 			XeeDirectoryEntry *entry = [oldentries objectForKey:subref];
 			if (!entry)
 				entry = [XeeDirectoryEntry entryWithRef:subref];
+			[entry setListedName:name]; // also catches a renamed file kept from the last listing
 			[self addEntry:entry];
 		}
 	}
@@ -459,6 +461,7 @@
 {
 	if (self = [super initAsCopyOf:other]) {
 		ref = other->ref;
+		name = other->name;
 		size = other->size;
 		time = other->time;
 	}
@@ -477,17 +480,17 @@
 			break;
 
 		default: {
-			NSString *name = [ref name] ?: @"";
-			pathlen = [name length];
+			NSString *sortname = [self filename] ?: @"";
+			pathlen = [sortname length];
 			pathbuf = malloc(MAX(pathlen, 1) * sizeof(UniChar));
-			[name getCharacters:pathbuf];
+			[sortname getCharacters:pathbuf];
 		} break;
 	}
 }
 
 - (NSString *)descriptiveName
 {
-	return [[ref name] stringByMappingColonToSlash];
+	return [[self filename] stringByMappingColonToSlash];
 }
 
 - (NSString *)path
@@ -497,7 +500,19 @@
 
 - (NSString *)filename
 {
-	return [ref name];
+	if (!name)
+		name = [ref name];
+	return name;
+}
+
+- (void)setListedName:(NSString *)listedname
+{
+	name = [listedname copy];
+}
+
+- (void)refreshName
+{
+	name = [ref name];
 }
 
 - (BOOL)matchesObject:(id)obj

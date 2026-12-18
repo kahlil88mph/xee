@@ -577,15 +577,20 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 - (void)updateSortMenu:(NSMenu *)menu
 {
 	NSInteger sortorder = 0;
+	BOOL reversed = NO;
 
 	XeeController *controller = [self focusedController];
-	if (controller)
+	if (controller) {
 		sortorder = [[controller imageSource] sortOrder];
+		reversed = [[controller imageSource] sortReversed];
+	}
 
 	NSInteger num = [sortmenu numberOfItems];
 	for (int i = 0; i < num; i++) {
 		NSMenuItem *item = [sortmenu itemAtIndex:i];
-		if ([item tag] == sortorder)
+		if ([item action] == @selector(toggleSortReversed:))
+			[item setState:reversed ? NSOnState : NSOffState];
+		else if ([item tag] == sortorder)
 			[item setState:NSOnState];
 		else
 			[item setState:NSOffState];

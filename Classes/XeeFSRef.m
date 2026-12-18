@@ -147,11 +147,19 @@
 
 - (XeeFSRef *)nextDirectoryEntry
 {
+	return [self nextDirectoryEntryWithName:NULL];
+}
+
+- (XeeFSRef *)nextDirectoryEntryWithName:(NSString *__autoreleasing *)name
+{
 	NSURL *entry;
 	while ((entry = [enumerator nextObject])) {
 		XeeFSRef *ref = [[XeeFSRef alloc] initWithFileURL:entry];
-		if (ref)
+		if (ref) {
+			if (name)
+				*name = [entry lastPathComponent];
 			return ref; // skip entries that vanished while we were listing
+		}
 	}
 	enumerator = nil;
 	return nil;

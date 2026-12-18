@@ -60,6 +60,20 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 	[self sortFiles];
 }
 
+- (void)setSortReversed:(BOOL)reversed
+{
+	[super setSortReversed:reversed];
+	[self sortFiles];
+}
+
+- (NSString *)pathOfImageAtIndex:(NSInteger)index
+{
+	[listlock lock];
+	NSString *path = index >= 0 && index < [entries count] ? [(XeeFileEntry *)[entries objectAtIndex:index] path] : nil;
+	[listlock unlock];
+	return path;
+}
+
 - (void)runSorter
 {
 	NSEnumerator *enumerator = [entries objectEnumerator];
@@ -74,9 +88,17 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 		case XeeSizeSortOrder:
 			[entries sortUsingSelector:@selector(compareSizes:)];
 			break;
+		case XeeKindSortOrder:
+			[entries sortUsingSelector:@selector(compareKinds:)];
+			break;
 		default:
 			[entries sortUsingSelector:@selector(comparePaths:)];
 			break;
+	}
+
+	if (sortreversed) {
+		NSArray *reversed = [[entries reverseObjectEnumerator] allObjects];
+		[entries setArray:reversed];
 	}
 
 	[entries makeObjectsPerformSelector:@selector(finishSorting)];
@@ -405,6 +427,17 @@ static NSString *findCoreAudioSoundNamed(NSString *name)
 							 kUCCollatePunctuationSignificantMask,
 						 pathbuf, pathlen, other->pathbuf, other->pathlen, NULL, &res);
 	return res;
+}
+
+- (NSComparisonResult)compareKinds:(XeeFileEntry *)other
+{
+	// By file extension, then by name within each kind.
+	NSString *ext1 = [[[self descriptiveName] pathExtension] lowercaseString];
+	NSString *ext2 = [[[other descriptiveName] pathExtension] lowercaseString];
+	NSComparisonResult res = [ext1 compare:ext2];
+	if (res != NSOrderedSame)
+		return res;
+	return [self comparePaths:other];
 }
 
 - (NSComparisonResult)compareSizes:(XeeFileEntry *)other

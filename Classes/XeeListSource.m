@@ -42,6 +42,14 @@
 	return [currentry descriptiveName];
 }
 
+- (NSString *)nameOfImageAtIndex:(NSInteger)index
+{
+	[listlock lock];
+	NSString *name = index >= 0 && index < [entries count] ? [[entries objectAtIndex:index] descriptiveName] : nil;
+	[listlock unlock];
+	return name;
+}
+
 - (void)pickImageAtIndex:(NSInteger)index next:(NSInteger)next
 {
 	[listlock lock];

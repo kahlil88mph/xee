@@ -17,6 +17,8 @@
 #import "XeeGraphicsStuff.h"
 #import "XeeDirectorySource.h"
 #import "XeeFSRef.h"
+#import "XeeThumbnailStrip.h"
+#import "XeeControllerNavigationActions.h"
 
 static NSData *BrowsingTestPNG(int width, int height)
 {
@@ -111,6 +113,7 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 - (void)tearDown
 {
 	[[NSUserDefaults standardUserDefaults] removeObjectForKey:@"sidebarWidth"];
+	[[NSUserDefaults standardUserDefaults] removeObjectForKey:@"showThumbnails"];
 	[[NSFileManager defaultManager] removeItemAtPath:folder error:NULL];
 	[folder release];
 	folder = nil;
@@ -412,6 +415,173 @@ static BOOL BrowsingWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 	[stopped release];
 	[watcher release];
 	[source release];
+}
+
+static NSArray *ImageNames(XeeImageSource *source)
+{
+	NSMutableArray *names = [NSMutableArray array];
+	for (NSInteger i = 0; i < [source numberOfImages]; i++)
+		[names addObject:[source nameOfImageAtIndex:i]];
+	return names;
+}
+
+- (void)testSortByKindAndReversed
+{
+	for (NSString *name in @[ @"b.png", @"a.tif", @"c.png", @"d.bmp" ])
+		[BrowsingTestPNG(4, 4) writeToFile:[folder stringByAppendingPathComponent:name] atomically:YES];
+
+	XeeDirectorySource *source = [[[XeeDirectorySource alloc] initWithDirectory:[XeeFSRef refForPath:folder]] autorelease];
+	[source start];
+	XCTAssertEqual([source numberOfImages], 4);
+
+	[source setSortOrder:XeeNameSortOrder];
+	XCTAssertEqualObjects(ImageNames(source), (@[ @"a.tif", @"b.png", @"c.png", @"d.bmp" ]));
+	XCTAssertEqualObjects([[source pathOfImageAtIndex:0] lastPathComponent], @"a.tif");
+	XCTAssertNil([source nameOfImageAtIndex:4]);
+	XCTAssertNil([source pathOfImageAtIndex:-1]);
+
+	[source setSortOrder:XeeKindSortOrder];
+	XCTAssertEqualObjects(ImageNames(source), (@[ @"d.bmp", @"b.png", @"c.png", @"a.tif" ]));
+
+	[source setSortReversed:YES];
+	XCTAssertEqualObjects(ImageNames(source), (@[ @"a.tif", @"c.png", @"b.png", @"d.bmp" ]));
+
+	[source setSortOrder:XeeNameSortOrder];
+	XCTAssertEqualObjects(ImageNames(source), (@[ @"d.bmp", @"c.png", @"b.png", @"a.tif" ]));
+	[source stop];
+}
+
+- (void)testThumbnailCache
+{
+	NSString *png = [folder stringByAppendingPathComponent:@"big.png"];
+	[BrowsingTestPNG(400, 200) writeToFile:png atomically:YES];
+	NSString *text = [folder stringByAppendingPathComponent:@"notes.txt"];
+	[@"no picture" writeToFile:text atomically:YES encoding:NSUTF8StringEncoding error:NULL];
+
+	XeeThumbnailCache *cache = [XeeThumbnailCache sharedCache];
+	__block NSImage *made = nil;
+	__block BOOL textdone = NO;
+	XCTAssertNil([cache thumbnailForPath:png pixelSize:100 completion:^(NSImage *image) { made = [image retain]; }]);
+	XCTAssertNil([cache thumbnailForPath:text pixelSize:100 completion:^(NSImage *image) {
+		XCTAssertNil(image);
+		textdone = YES;
+	}]);
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return (BOOL)(made && textdone); }));
+	XCTAssertEqualWithAccuracy([made size].width, 100, 1);
+	XCTAssertEqualWithAccuracy([made size].height, 50, 1);
+
+	// Now it comes straight from the cache.
+	NSImage *cached = [cache thumbnailForPath:png pixelSize:100 completion:^(NSImage *image) { XCTFail(@"not cached"); }];
+	XCTAssertEqual(cached, made);
+	[made release];
+
+	// A missing file gets no thumbnail and no callback.
+	XCTAssertNil([cache thumbnailForPath:[folder stringByAppendingPathComponent:@"gone.png"] pixelSize:100 completion:^(NSImage *image) { XCTFail(@"called"); }]);
+}
+
+- (void)testThumbnailStrip
+{
+	[BrowsingTestPNG(30, 20) writeToFile:[folder stringByAppendingPathComponent:@"strip-b.png"] atomically:YES];
+	[BrowsingTestPNG(30, 20) writeToFile:[folder stringByAppendingPathComponent:@"strip-c.png"] atomically:YES];
+	XeeController *controller = [self openImageNamed:@"strip-a.png" size:NSMakeSize(300, 200)];
+	if (!controller)
+		return;
+	[[controller imageSource] setSortOrder:XeeNameSortOrder];
+
+	NSWindow *window = [controller window];
+	NSView *imageview = [controller valueForKey:@"imageview"];
+	NSView *split = [controller valueForKey:@"splitview"];
+	NSView *statusbar = [controller valueForKey:@"statusbar"];
+	NSSize imagesize = [imageview frame].size;
+	CGFloat windowheight = [window frame].size.height;
+	XCTAssertFalse([controller isThumbnailStripShown]);
+
+	// Showing the strip grows the window by its height; the image keeps its size.
+	[controller toggleThumbnails:nil];
+	XCTAssertTrue([controller isThumbnailStripShown]);
+	XCTAssertTrue([[NSUserDefaults standardUserDefaults] boolForKey:@"showThumbnails"]);
+	XeeThumbnailStrip *strip = [controller valueForKey:@"thumbstrip"];
+	CGFloat height = [XeeThumbnailStrip stripHeight];
+	XCTAssertEqualWithAccuracy([window frame].size.height, windowheight + height, 1);
+	XCTAssertEqualWithAccuracy([imageview frame].size.height, imagesize.height, 1);
+	XCTAssertEqualWithAccuracy(NSMinY([split frame]), NSMaxY([strip frame]), 0.5);
+	if (![statusbar isHidden])
+		XCTAssertGreaterThanOrEqual(NSMinY([strip frame]), NSMaxY([statusbar frame]));
+
+	NSCollectionView *collection = [strip collectionView];
+	XCTAssertEqual([collection numberOfItemsInSection:0], 3);
+	NSIndexPath *first = [NSIndexPath indexPathForItem:0 inSection:0];
+	XCTAssertEqualObjects([collection selectionIndexPaths], [NSSet setWithObject:first]);
+
+	// Thumbnails replace the placeholder icons once made.
+	[collection layoutSubtreeIfNeeded];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{
+		NSImage *image = [[[collection itemAtIndexPath:first] imageView] image];
+		CGFloat side = 72 * [window backingScaleFactor]; // thumbnails are capped at the strip's pixel size
+		return (BOOL)NSEqualSizes([image size], NSMakeSize(side, round(side * 2 / 3)));
+	}));
+
+	// Clicking a thumbnail shows that image and keeps the keyboard on the image view.
+	NSIndexPath *third = [NSIndexPath indexPathForItem:2 inSection:0];
+	[collection selectItemsAtIndexPaths:[NSSet setWithObject:third] scrollPosition:NSCollectionViewScrollPositionNone];
+	[strip collectionView:collection didSelectItemsAtIndexPaths:[NSSet setWithObject:third]];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return [[window title] isEqual:@"strip-c.png"]; }));
+	XCTAssertEqual([window firstResponder], imageview);
+
+	// Browsing moves the selection with it.
+	[controller skipPrev:nil];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return [[window title] isEqual:@"strip-b.png"]; }));
+	XCTAssertEqualObjects([collection selectionIndexPaths], [NSSet setWithObject:[NSIndexPath indexPathForItem:1 inSection:0]]);
+
+	// A new file in the folder shows up in the strip.
+	[BrowsingTestPNG(30, 20) writeToFile:[folder stringByAppendingPathComponent:@"strip-d.png"] atomically:YES];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return (BOOL)([collection numberOfItemsInSection:0] == 4); }));
+
+	// The status bar and strip stack without gaps either way.
+	BOOL statushidden = [statusbar isHidden];
+	[controller setStatusBarHidden:!statushidden];
+	XCTAssertEqualWithAccuracy(NSMinY([strip frame]), statushidden ? NSMaxY([statusbar frame]) + 1 : 0, 0.5);
+	XCTAssertEqualWithAccuracy(NSMinY([split frame]), NSMaxY([strip frame]), 0.5);
+	[controller setStatusBarHidden:statushidden];
+
+	// Hiding it shrinks the window by its height, leaving the image as it was.
+	windowheight = [window frame].size.height;
+	imagesize = [imageview frame].size;
+	[controller toggleThumbnails:nil];
+	XCTAssertFalse([controller isThumbnailStripShown]);
+	XCTAssertEqualWithAccuracy([window frame].size.height, windowheight - height, 1);
+	XCTAssertEqualWithAccuracy([imageview frame].size.height, imagesize.height, 1);
+
+	[self closeController:controller];
+}
+
+- (void)testRenamedFilesShowNewNames
+{
+	NSFileManager *fm = [NSFileManager defaultManager];
+	[BrowsingTestPNG(4, 4) writeToFile:[folder stringByAppendingPathComponent:@"a.png"] atomically:YES];
+	[BrowsingTestPNG(4, 4) writeToFile:[folder stringByAppendingPathComponent:@"b.png"] atomically:YES];
+
+	XeeDirectorySource *source = [[XeeDirectorySource alloc] initWithDirectory:[XeeFSRef refForPath:folder]];
+	XeeCountingDelegate *delegate = [[XeeCountingDelegate alloc] init];
+	[source setDelegate:delegate];
+	[source setSortOrder:XeeNameSortOrder];
+	[source start];
+	XCTAssertEqualObjects(ImageNames(source), (@[ @"a.png", @"b.png" ]));
+	XCTAssertEqualObjects([source descriptiveNameOfCurrentImage], @"a.png");
+
+	// Another file renamed behind Xee's back: the folder is reread under the new name.
+	[fm moveItemAtPath:[folder stringByAppendingPathComponent:@"b.png"] toPath:[folder stringByAppendingPathComponent:@"0.png"] error:NULL];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return [ImageNames(source) isEqual:(@[ @"0.png", @"a.png" ])]; }), @"%@", ImageNames(source));
+
+	// The current file renamed: its new name shows too.
+	[fm moveItemAtPath:[folder stringByAppendingPathComponent:@"a.png"] toPath:[folder stringByAppendingPathComponent:@"c.png"] error:NULL];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return [[source descriptiveNameOfCurrentImage] isEqual:@"c.png"]; }), @"%@", [source descriptiveNameOfCurrentImage]);
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return [ImageNames(source) isEqual:(@[ @"0.png", @"c.png" ])]; }), @"%@", ImageNames(source));
+
+	[source stop];
+	[source setDelegate:nil];
+	[source release];
+	[delegate release];
 }
 
 @end

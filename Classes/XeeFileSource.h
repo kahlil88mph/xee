@@ -13,6 +13,7 @@
 - (BOOL)isCurrentImageAtPath:(NSString *)path;
 
 - (void)setSortOrder:(XeeSortOrder)order;
+- (void)setSortReversed:(BOOL)reversed;
 
 - (void)runSorter;
 - (void)sortFiles;
@@ -55,5 +56,6 @@
 - (NSComparisonResult)comparePaths:(XeeFileEntry *)other;
 - (NSComparisonResult)compareSizes:(XeeFileEntry *)other;
 - (NSComparisonResult)compareTimes:(XeeFileEntry *)other;
+- (NSComparisonResult)compareKinds:(XeeFileEntry *)other;
 
 @end

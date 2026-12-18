@@ -12,7 +12,7 @@ typedef NS_ENUM(int, XeeDrawerMode) {
 
 extern NSString *const XeeFrontImageDidChangeNotification;
 
-@class XeeImage, XeeImageSource, XeeView, XeeDisplayWindow;
+@class XeeImage, XeeImageSource, XeeView, XeeDisplayWindow, XeeThumbnailStrip;
 @class XeeCollisionPanel, XeeRenamePanel, XeePasswordPanel, XeeStatusBar,
 	XeeDestinationView;
 @class XeeMoveTool, XeeCropTool;
@@ -35,7 +35,8 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 	NSArray *toolbaridentifiers;
 	NSUndoManager *undo;
 
-	BOOL infullscreen, statusbarhiddenbeforefullscreen;
+	BOOL infullscreen, statusbarhiddenbeforefullscreen, thumbnailsshownbeforefullscreen;
+	XeeThumbnailStrip *thumbstrip;
 
 	NSTimer *slideshowtimer;
 	int slideshowcount;
@@ -83,7 +84,7 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 
 - (void)xeeImageSource:(XeeImageSource *)msgsource
 		imageDidChange:(XeeImage *)image;
-- (void)xeeImageSource:(XeeImageSource *)source imageListDidChange:(int)num;
+- (void)xeeImageSource:(XeeImageSource *)source imageListDidChange:(NSInteger)num;
 - (void)xeeView:(XeeView *)view imageDidChange:(XeeImage *)image;
 - (void)xeeView:(XeeView *)view imageSizeDidChange:(XeeImage *)image;
 - (void)xeeView:(XeeView *)view imagePropertiesDidChange:(XeeImage *)image;
@@ -97,6 +98,10 @@ extern NSString *const XeeFrontImageDidChangeNotification;
 - (BOOL)isSidebarOpen;
 - (void)openSidebar;
 - (IBAction)closeSidebar:(id)sender;
+
+- (BOOL)isThumbnailStripShown;
+- (void)setThumbnailStripShown:(BOOL)shown;
+- (IBAction)toggleThumbnails:(id)sender;
 - (XeeFSRef *)currentRef;
 - (NSString *)currentFilename;
 - (NSArray *)currentProperties;

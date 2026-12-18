@@ -19,6 +19,7 @@
 #import "XeeStringAdditions.h"
 #import "XeePrefKeys.h"
 #import "XeeControllerFileActions.h"
+#import "XeeThumbnailStrip.h"
 
 extern CGFloat XeeZoomLevels[];
 extern NSInteger XeeNumberOfZoomLevels;
@@ -111,6 +112,7 @@ static NSMutableArray *controllers = nil;
 	[window setCollectionBehavior:[window collectionBehavior] | NSWindowCollectionBehaviorFullScreenPrimary];
 
 	[self setStatusBarHidden:[[NSUserDefaults standardUserDefaults] boolForKey:XeeHideStatusBarKey]];
+	[self setThumbnailStripShown:[[NSUserDefaults standardUserDefaults] boolForKey:XeeShowThumbnailsKey]];
 
 	[self updateWindowPosition];
 }
@@ -314,11 +316,13 @@ static NSMutableArray *controllers = nil;
 
 	[self setImage:image];
 	[self updateStatusBar];
+	[thumbstrip showCurrentImage];
 }
 
-- (void)xeeImageSource:(XeeImageSource *)source imageListDidChange:(int)num
+- (void)xeeImageSource:(XeeImageSource *)source imageListDidChange:(NSInteger)num
 {
 	[self updateStatusBar];
+	[thumbstrip reloadImages];
 }
 
 - (NSString *)xeeImageSourceDemandsPassword:(XeeImageSource *)source
@@ -529,6 +533,7 @@ static NSMutableArray *controllers = nil;
 
 	source = newsource;
 	[source setDelegate:self];
+	[thumbstrip setImageSource:source];
 	[source start];
 	//[source pickCurrentImage];
 
@@ -899,6 +904,78 @@ static NSMutableArray *controllers = nil;
 	return fmin(proposed, [view bounds].size.width - XeeSidebarMinWidth - [view dividerThickness]);
 }
 
+//
+// Thumbnail strip
+//
+
+- (BOOL)isThumbnailStripShown
+{
+	return thumbstrip && [thumbstrip superview] != nil;
+}
+
+- (void)setThumbnailStripShown:(BOOL)shown
+{
+	if (shown == [self isThumbnailStripShown] || !splitview) {
+		return;
+	}
+
+	if (!thumbstrip) {
+		thumbstrip = [[XeeThumbnailStrip alloc] initWithFrame:NSMakeRect(0, 0, [splitview frame].size.width, [XeeThumbnailStrip stripHeight])];
+		[thumbstrip setTarget:self];
+		[thumbstrip setAction:@selector(thumbnailClicked:)];
+		[thumbstrip setImageSource:source];
+	}
+
+	CGFloat height = [XeeThumbnailStrip stripHeight];
+	BOOL resizewindow = !infullscreen && ![window isZoomed];
+
+	if (shown) {
+		// Grow the window downwards so the image keeps its size, as the sidebar does.
+		if (resizewindow) {
+			NSRect frame = [window frame];
+			NSRect visible = [[window screen] visibleFrame];
+			frame.origin.y -= height;
+			frame.size.height += height;
+			if (frame.origin.y < visible.origin.y) {
+				frame.origin.y = visible.origin.y;
+				frame.size.height = fmin(frame.size.height, NSMaxY(visible) - frame.origin.y);
+			}
+			[window setFrame:frame display:NO];
+		}
+		[[splitview superview] addSubview:thumbstrip];
+		[self layoutMainArea];
+		[thumbstrip reloadImages];
+	} else {
+		if ([window firstResponder] == [thumbstrip collectionView]) {
+			[window makeFirstResponder:imageview];
+		}
+		[thumbstrip removeFromSuperview];
+		[self layoutMainArea];
+		if (resizewindow) {
+			NSRect frame = [window frame];
+			frame.origin.y += height;
+			frame.size.height = fmax(frame.size.height - height, [window minSize].height);
+			[window setFrame:frame display:YES];
+		}
+	}
+}
+
+- (IBAction)toggleThumbnails:(id)sender
+{
+	BOOL shown = ![self isThumbnailStripShown];
+	[self setThumbnailStripShown:shown];
+	[[NSUserDefaults standardUserDefaults] setBool:shown forKey:XeeShowThumbnailsKey];
+}
+
+- (void)thumbnailClicked:(XeeThumbnailStrip *)strip
+{
+	NSInteger index = [strip clickedIndex];
+	[window makeFirstResponder:imageview]; // keep the arrow keys for browsing
+	if (index != NSNotFound && index != [source indexOfCurrentImage]) {
+		[source pickImageAtIndex:index];
+	}
+}
+
 - (BOOL)splitView:(NSSplitView *)view canCollapseSubview:(NSView *)subview
 {
 	return NO;
@@ -1139,6 +1216,9 @@ static NSMutableArray *controllers = nil;
 
 - (BOOL)validateMenuItem:(NSMenuItem *)item
 {
+	if ([item action] == @selector(toggleThumbnails:)) {
+		[item setState:[self isThumbnailStripShown] ? NSOnState : NSOffState];
+	}
 	return [self validateAction:[item action]];
 }
 
@@ -1148,7 +1228,7 @@ static NSMutableArray *controllers = nil;
 	NSInteger curr = [source indexOfCurrentImage];
 	BOOL wrap = [[NSUserDefaults standardUserDefaults] boolForKey:XeeWrapImageBrowsingKey];
 
-	if (action == @selector(toggleStatusBar:))
+	if (action == @selector(toggleStatusBar:) || action == @selector(toggleThumbnails:))
 		return ![self isFullscreen];
 
 	else if (action == @selector(save:))
@@ -1195,7 +1275,7 @@ static NSMutableArray *controllers = nil;
 	else if (action == @selector(skipRandom:) ||
 			 action == @selector(skipRandomPrev:))
 		return count > 1;
-	else if (action == @selector(setSortOrder:))
+	else if (action == @selector(setSortOrder:) || action == @selector(toggleSortReversed:))
 		return [source canSort];
 
 	else if (action == @selector(revealInFinder:))
@@ -1307,12 +1387,7 @@ static NSMutableArray *controllers = nil;
 		return;
 	}
 
-	// The split view holding the image and sidebar takes up or gives back the
-	// status bar's space; the separator line above the status bar goes with it.
-	NSView *main = splitview ? splitview : imageview;
-	NSRect mainframe = [main frame];
-	CGFloat height = [statusbar frame].size.height + 1;
-
+	// The separator line above the status bar goes with it.
 	[statusbar setHidden:hidden];
 	for (NSView *view in [[statusbar superview] subviews]) {
 		if ([view isKindOfClass:[NSBox class]] && [(NSBox *)view boxType] == NSBoxSeparator) {
@@ -1320,15 +1395,24 @@ static NSMutableArray *controllers = nil;
 		}
 	}
 
-	if (hidden) {
-		mainframe.size.height += height;
-		mainframe.origin.y -= height;
-	} else {
-		mainframe.size.height -= height;
-		mainframe.origin.y += height;
-	}
-	[main setFrame:mainframe];
+	[self layoutMainArea];
 	[imageview setDrawResizeCorner:hidden && !infullscreen];
+}
+
+- (void)layoutMainArea
+{
+	// From the bottom up: the status bar, the thumbnail strip, then the image and sidebar.
+	NSView *main = splitview ? splitview : imageview;
+	NSRect bounds = [[main superview] bounds];
+	CGFloat y = [statusbar isHidden] ? 0 : [statusbar frame].size.height + 1;
+
+	if ([self isThumbnailStripShown]) {
+		CGFloat height = [XeeThumbnailStrip stripHeight];
+		[thumbstrip setFrame:NSMakeRect(0, y, bounds.size.width, height)];
+		y += height;
+	}
+
+	[main setFrame:NSMakeRect(0, y, bounds.size.width, fmax(bounds.size.height - y, 0))];
 }
 
 - (BOOL)isStatusBarHidden
@@ -1387,6 +1471,8 @@ static NSMutableArray *controllers = nil;
 	infullscreen = YES;
 	statusbarhiddenbeforefullscreen = [statusbar isHidden];
 	[self setStatusBarHidden:YES];
+	thumbnailsshownbeforefullscreen = [self isThumbnailStripShown];
+	[self setThumbnailStripShown:NO];
 	[imageview setDrawResizeCorner:NO]; // nothing to resize in full screen
 	[[maindelegate propertiesController] setFullscreenMode:YES];
 	[imageview invalidate];
@@ -1417,6 +1503,7 @@ static NSMutableArray *controllers = nil;
 {
 	infullscreen = NO;
 	[self setStatusBarHidden:statusbarhiddenbeforefullscreen];
+	[self setThumbnailStripShown:thumbnailsshownbeforefullscreen];
 	[imageview setDrawResizeCorner:[statusbar isHidden]];
 	[[maindelegate propertiesController] setFullscreenMode:NO];
 	[imageview invalidate];

@@ -38,5 +38,6 @@
 #define XeeWindowBackgroundKey @"windowBackground"
 #define XeeFullScreenBackgroundKey @"fullScreenBackground"
 #define XeeHideStatusBarKey @"hideStatusBar"
+#define XeeShowThumbnailsKey @"showThumbnails"
 
 #endif /* XeePrefKeys_h */
