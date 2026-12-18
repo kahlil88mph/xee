@@ -77,6 +77,10 @@ extern NSString *XeeErrorDomain;
 // Per-image details for browsing, such as the thumbnail strip. Index as in pickImageAtIndex:.
 - (NSString *)nameOfImageAtIndex:(NSInteger)index;
 - (NSString *)pathOfImageAtIndex:(NSInteger)index; // nil if there is no file to read
+// Whether pathOfImageAtIndex: names files that only exist once extracted (archives).
+- (BOOL)imageFilesNeedExtracting;
+// Makes the file at a path from pathOfImageAtIndex: exist. Any thread; may be slow.
+- (BOOL)extractImageFileAtPath:(NSString *)path;
 
 - (void)setActionsBlocked:(BOOL)blocked;
 

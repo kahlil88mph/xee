@@ -186,8 +186,16 @@ static NSUserInterfaceItemIdentifier const XeeThumbnailItemIdentifier = @"XeeThu
 	if (path) {
 		CGFloat scale = [[self window] backingScaleFactor] ?: 2;
 		__weak XeeThumbnailItem *weakitem = item;
+		BOOL (^prepare)(void) = nil;
+		if ([imageSource imageFilesNeedExtracting]) {
+			__weak XeeImageSource *weaksource = imageSource;
+			prepare = ^BOOL {
+				return [weaksource extractImageFileAtPath:path];
+			};
+		}
 		thumbnail = [[XeeThumbnailCache sharedCache] thumbnailForPath:path
 															pixelSize:XeeThumbnailSide * scale
+															  prepare:prepare
 														   completion:^(NSImage *image) {
 															   XeeThumbnailItem *strongitem = weakitem;
 															   if (image && [[strongitem representedPath] isEqual:path])
@@ -243,12 +251,25 @@ static NSUserInterfaceItemIdentifier const XeeThumbnailItemIdentifier = @"XeeThu
 
 - (NSImage *)thumbnailForPath:(NSString *)path pixelSize:(CGFloat)pixels completion:(void (^)(NSImage *image))completion
 {
-	// Key on the modification time too, so an edited file gets a new thumbnail.
-	struct stat st;
-	if (stat([path fileSystemRepresentation], &st) != 0) {
-		return nil; // not there (yet): an archive entry not extracted, say
+	return [self thumbnailForPath:path pixelSize:pixels prepare:nil completion:completion];
+}
+
+- (NSImage *)thumbnailForPath:(NSString *)path
+					pixelSize:(CGFloat)pixels
+					  prepare:(BOOL (^)(void))prepare
+				   completion:(void (^)(NSImage *image))completion
+{
+	NSString *key;
+	if (prepare) {
+		key = [NSString stringWithFormat:@"%@|prepared|%d", path, (int)pixels];
+	} else {
+		// Key on the modification time too, so an edited file gets a new thumbnail.
+		struct stat st;
+		if (stat([path fileSystemRepresentation], &st) != 0) {
+			return nil;
+		}
+		key = [NSString stringWithFormat:@"%@|%ld.%09ld|%d", path, (long)st.st_mtimespec.tv_sec, (long)st.st_mtimespec.tv_nsec, (int)pixels];
 	}
-	NSString *key = [NSString stringWithFormat:@"%@|%ld.%09ld|%d", path, (long)st.st_mtimespec.tv_sec, (long)st.st_mtimespec.tv_nsec, (int)pixels];
 
 	id cached = [cache objectForKey:key];
 	if (cached) {
@@ -263,7 +284,9 @@ static NSUserInterfaceItemIdentifier const XeeThumbnailItemIdentifier = @"XeeThu
 	[waiting setObject:[NSMutableArray arrayWithObject:[completion copy]] forKey:key];
 
 	[queue addOperationWithBlock:^{
-		NSImage *image = [XeeThumbnailCache makeThumbnailForPath:path pixelSize:pixels];
+		NSImage *image = nil;
+		if (!prepare || prepare())
+			image = [XeeThumbnailCache makeThumbnailForPath:path pixelSize:pixels];
 		dispatch_async(dispatch_get_main_queue(), ^{
 			[self->cache setObject:image ?: (id)[NSNull null] forKey:key];
 			NSArray *done = [self->waiting objectForKey:key];

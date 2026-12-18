@@ -584,4 +584,71 @@ static NSArray *ImageNames(XeeImageSource *source)
 	[delegate release];
 }
 
+- (void)testComicArchiveThumbnails
+{
+	NSString *pages = [folder stringByAppendingPathComponent:@"pages"];
+	[[NSFileManager defaultManager] createDirectoryAtPath:pages withIntermediateDirectories:NO attributes:nil error:NULL];
+	NSArray *names = @[ @"p1.png", @"p2.png", @"p3.png" ];
+	NSArray *sizes = @[ [NSValue valueWithSize:NSMakeSize(300, 200)], [NSValue valueWithSize:NSMakeSize(200, 300)], [NSValue valueWithSize:NSMakeSize(40, 40)] ];
+	NSMutableArray *args = [NSMutableArray arrayWithObjects:@"-j", @"-q", [folder stringByAppendingPathComponent:@"comic.cbz"], nil];
+	for (NSUInteger i = 0; i < 3; i++) {
+		NSSize size = [[sizes objectAtIndex:i] sizeValue];
+		NSString *page = [pages stringByAppendingPathComponent:[names objectAtIndex:i]];
+		[BrowsingTestPNG(size.width, size.height) writeToFile:page atomically:YES];
+		[args addObject:page];
+	}
+	NSTask *zip = [NSTask launchedTaskWithLaunchPath:@"/usr/bin/zip" arguments:args];
+	[zip waitUntilExit];
+	XCTAssertEqual([zip terminationStatus], 0);
+
+	XCTAssertTrue([(id)[NSApp delegate] application:NSApp openFile:[folder stringByAppendingPathComponent:@"comic.cbz"]]);
+	__block XeeController *controller = nil;
+	XCTAssertTrue(BrowsingWaitFor(10, ^{
+		for (NSWindow *window in [NSApp windows])
+			if ([[window delegate] isKindOfClass:[XeeController class]] && [window isVisible] && [[window title] hasPrefix:@"comic.cbz"])
+				controller = (XeeController *)[window delegate];
+		return (BOOL)(controller && [controller image] && ![[controller image] needsLoading]);
+	}));
+	if (!controller)
+		return;
+
+	XeeImageSource *source = [controller imageSource];
+	XCTAssertTrue([source imageFilesNeedExtracting]);
+	XCTAssertEqualObjects(ImageNames(source), names);
+
+	// Pages not yet viewed get real thumbnails too: the strip extracts them in the background.
+	[controller toggleThumbnails:nil];
+	XeeThumbnailStrip *strip = [controller valueForKey:@"thumbstrip"];
+	NSCollectionView *collection = [strip collectionView];
+	XCTAssertEqual([collection numberOfItemsInSection:0], 3);
+	[collection layoutSubtreeIfNeeded];
+	CGFloat side = 72 * [[controller window] backingScaleFactor];
+	NSArray *expected = @[ [NSValue valueWithSize:NSMakeSize(side, round(side * 2 / 3))],
+						   [NSValue valueWithSize:NSMakeSize(round(side * 2 / 3), side)],
+						   [NSValue valueWithSize:NSMakeSize(40, 40)] ];
+	for (NSInteger i = 0; i < 3; i++) {
+		NSSize want = [[expected objectAtIndex:i] sizeValue];
+		XCTAssertTrue(BrowsingWaitFor(5, ^{
+			NSImage *image = [[[collection itemAtIndexPath:[NSIndexPath indexPathForItem:i inSection:0]] imageView] image];
+			return (BOOL)NSEqualSizes([image size], want);
+		}), @"page %ld", (long)i + 1);
+	}
+
+	// The extracted pages still open as images.
+	[source pickImageAtIndex:2];
+	XCTAssertTrue(BrowsingWaitFor(5, ^{ return (BOOL)([[controller image] width] == 40 && ![[controller image] needsLoading]); }));
+
+	[controller toggleThumbnails:nil];
+	[self closeController:controller];
+}
+
+- (void)testComicArchiveTypesAreDeclared
+{
+	NSMutableSet *extensions = [NSMutableSet set];
+	for (NSDictionary *type in [[NSBundle mainBundle] objectForInfoDictionaryKey:@"CFBundleDocumentTypes"])
+		[extensions addObjectsFromArray:[type objectForKey:@"CFBundleTypeExtensions"]];
+	for (NSString *ext in @[ @"cbz", @"cbr", @"cb7", @"cbt" ])
+		XCTAssertTrue([extensions containsObject:ext], @"%@", ext);
+}
+
 @end

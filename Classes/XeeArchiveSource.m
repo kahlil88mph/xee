@@ -45,6 +45,7 @@
 		filename = [archivename copy];
 
 		parser = nil;
+		extractlock = [[NSLock alloc] init];
 		tmpdir = [NSTemporaryDirectory() stringByAppendingPathComponent:
 											  [NSString stringWithFormat:@"Xee-archive-%04lx%04lx%04lx", random() & 0xffff, random() & 0xffff, random() & 0xffff]];
 
@@ -134,10 +135,30 @@
 		[self addEntry:[[XeeArchiveEntry alloc]
 						   initWithArchiveParser:entryparser
 										   entry:dict
-										realPath:realpath]];
+										realPath:realpath
+									 extractLock:extractlock]];
 	} else if (entryparser == parser && ([ext isEqual:@"tar"] || [ext isEqual:@"cpio"])) {
 		[subarchives addObject:dict];
 	}
+}
+
+- (BOOL)imageFilesNeedExtracting
+{
+	return YES;
+}
+
+- (BOOL)extractImageFileAtPath:(NSString *)path
+{
+	XeeArchiveEntry *found = nil;
+	[listlock lock];
+	for (XeeArchiveEntry *entry in entries) {
+		if ([[entry path] isEqual:path]) {
+			found = entry;
+			break;
+		}
+	}
+	[listlock unlock];
+	return [found ref] != nil;
 }
 
 - (void)archiveParserNeedsPassword:(XADArchiveParser *)entryparser
@@ -179,8 +200,14 @@
 
 - (id)initWithArchiveParser:(XADArchiveParser *)parent entry:(NSDictionary *)entry realPath:(NSString *)realpath
 {
+	return [self initWithArchiveParser:parent entry:entry realPath:realpath extractLock:[[NSLock alloc] init]];
+}
+
+- (id)initWithArchiveParser:(XADArchiveParser *)parent entry:(NSDictionary *)entry realPath:(NSString *)realpath extractLock:(NSLock *)lock
+{
 	if (self = [super init]) {
 		parser = parent;
+		extractlock = lock;
 		dict = [entry copy];
 		path = [realpath copy];
 		ref = nil;
@@ -200,6 +227,7 @@
 {
 	if (self = [super initAsCopyOf:other]) {
 		parser = other->parser;
+		extractlock = other->extractlock;
 		dict = [other->dict copy];
 		ref = other->ref;
 		path = [other->path copy];
@@ -216,10 +244,23 @@
 
 - (XeeFSRef *)ref
 {
+	// The image loader and the thumbnail strip both extract, on different threads.
+	[extractlock lock];
+	@try {
+		[self extractIfNeeded];
+	}
+	@finally {
+		[extractlock unlock];
+	}
+	return ref;
+}
+
+- (void)extractIfNeeded
+{
 	if (!ref) {
 		int fh = open([path fileSystemRepresentation], O_WRONLY | O_CREAT | O_TRUNC, 0666);
 		if (fh == -1)
-			return nil;
+			return;
 
 		@try {
 			CSHandle *srchandle = [parser handleForEntryWithDictionary:dict wantChecksum:NO];
@@ -238,14 +279,14 @@
 		@catch (id e) {
 			NSLog(@"Error extracting file %@ from archive %@.", [self descriptiveName], [parser filename]);
 			close(fh);
-			return nil;
+			unlink([path fileSystemRepresentation]);
+			return;
 		}
 
 		close(fh);
 
 		ref = [[XeeFSRef alloc] initWithPath:path];
 	}
-	return ref;
 }
 
 - (NSString *)filename

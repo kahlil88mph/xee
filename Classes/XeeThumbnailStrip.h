@@ -30,6 +30,12 @@
 // The cached thumbnail, or nil, in which case it is made and handed to the block on the
 // main thread. The block gets nil if the file has no picture ImageIO can read.
 - (NSImage *)thumbnailForPath:(NSString *)path pixelSize:(CGFloat)pixels completion:(void (^)(NSImage *image))completion;
+// The same for a file that may not exist yet: prepare runs first, off the main thread, and
+// must make it exist (by extracting it from an archive, say). Such files must never change.
+- (NSImage *)thumbnailForPath:(NSString *)path
+					pixelSize:(CGFloat)pixels
+					  prepare:(BOOL (^)(void))prepare
+				   completion:(void (^)(NSImage *image))completion;
 
 - (void)removeAllThumbnails;
 

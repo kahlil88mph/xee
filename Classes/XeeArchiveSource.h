@@ -7,6 +7,7 @@
 	XADArchiveParser *parser;
 	NSMutableArray<NSDictionary *> *subarchives;
 	NSString *tmpdir;
+	NSLock *extractlock; // the archive's entries share one file handle: extract one at a time
 	int n;
 }
 
@@ -27,6 +28,7 @@
 
 @interface XeeArchiveEntry : XeeFileEntry {
 	XADArchiveParser *parser;
+	NSLock *extractlock;
 	NSDictionary *dict;
 	XeeFSRef *ref;
 	NSString *path;
@@ -37,6 +39,10 @@
 - (instancetype)initWithArchiveParser:(XADArchiveParser *)parent
 								entry:(NSDictionary *)entry
 							 realPath:(NSString *)realpath;
+- (instancetype)initWithArchiveParser:(XADArchiveParser *)parent
+								entry:(NSDictionary *)entry
+							 realPath:(NSString *)realpath
+						  extractLock:(NSLock *)lock;
 - (instancetype)initAsCopyOf:(XeeArchiveEntry *)other;
 
 - (NSString *)descriptiveName;

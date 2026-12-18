@@ -68,6 +68,16 @@ NSString *XeeErrorDomain = @"XeeErrorDomain";
 	return nil;
 }
 
+- (BOOL)imageFilesNeedExtracting
+{
+	return NO;
+}
+
+- (BOOL)extractImageFileAtPath:(NSString *)path
+{
+	return path && [[NSFileManager defaultManager] fileExistsAtPath:path];
+}
+
 - (NSString *)windowRepresentedFilename
 {
 	return nil;

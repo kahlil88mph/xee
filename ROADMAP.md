@@ -133,12 +133,32 @@ Branch `m3-formats`.
 - [x] Xee's own loaders stay first for formats ImageIO lacks (ILBM, PCX, Maya IFF, PSD edge
   cases, ...) and for GIF, whose loader already animates.
 
-### M4: Browsing and UI
-- Replace the `NSDrawer` (deprecated in 10.13) with a sidebar or split view, and move dragging to
-  `beginDraggingSessionWithItems:` (destination list, shortcut editor).
-- Native full screen, dark mode (`NSAppearance`, 10.14+, guarded), retina assets throughout.
-- Thumbnail strip or grid browser; sort options; faster folder and archive scanning.
-- Better archive browsing on current XADMaster (RAR5, 7z, etc.).
+### M4: Browsing and UI (done, except Retina icon artwork)
+Branch `m4-browsing`.
+- [x] The destination drawer is now a sidebar in a split view beside the image. Opening it widens
+  the window so the image keeps its size; its width is remembered.
+- [x] Dragging in the destination list and the shortcut editor uses
+  `beginDraggingSessionWithItems:`, reverse-DNS pasteboard types, and file URLs instead of
+  `NSFilenamesPboardType`.
+  - Fixed: the saved destination list loaded in reverse order on every launch, and several
+    folders dropped at once were reversed.
+- [x] Native full screen: the browser window itself goes full screen (its own space, toolbar and
+  menu bar hidden until needed) instead of moving the image view into a borderless window.
+  Sheets, the sidebar and copy/move work there; the info panel can float over it.
+- [x] Dark mode: the status bar, info panel section headers, destination shortcuts and drop
+  marks get dark variants (`effectiveAppearance`, guarded for 10.14).
+- [ ] Retina artwork: toolbar and status bar images have @2x versions, but the app and document
+  icons stop at 128 pixels in the original artwork. New icons are listed under M7.
+- [x] Thumbnail strip (View > Show Thumbnails, Command-T) along the bottom of the window, made in
+  the background with ImageIO and cached; archive pages are extracted for it in the background.
+- [x] Sort Order gains By Kind and Reversed.
+- [x] Faster folder reading: entries keep the name they were listed under. Opening 5,000 files
+  went from 0.35 s to 0.08 s, sorting them by name from 0.12 s to 0.005 s (Debug build).
+- [x] Archives: XADMaster is MacPaw's current version (RAR5, 7-Zip and the rest, from M1).
+  Comic-book `.cb7` and `.cbt` are now declared document types alongside `.cbz` and `.cbr`.
+  Not tested here with real RAR5 or 7-Zip files: this Mac has no tools to make them.
+- [x] Fixed a crash: a folder source outliving its window messaged the freed controller when the
+  folder changed (seen in three test runs that xcodebuild still reported as passing).
 
 ### M5: File management
 - Extend 2.x's move/copy destinations: editable destination list, per-destination shortcuts, undo.
