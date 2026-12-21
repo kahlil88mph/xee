@@ -16,6 +16,7 @@
 #import "XeeImageSource.h"
 #import "XeeProperties.h"
 #import "XeeFileOperations.h"
+#import "XeeImageMetadata.h"
 
 static BOOL EditWaitFor(NSTimeInterval timeout, BOOL (^condition)(void))
 {
@@ -303,6 +304,96 @@ static BOOL EditAddXMPOrientation(NSString *path, int orientation)
 		[defaults setObject:saved forKey:@"useOrientation"];
 	else
 		[defaults removeObjectForKey:@"useOrientation"];
+}
+
+- (void)testMetadataLabelsAndValues
+{
+	XCTAssertEqualObjects([XeeImageMetadata labelForKey:@"LensModel"], @"Lens Model");
+	XCTAssertEqualObjects([XeeImageMetadata labelForKey:@"XResolution"], @"X Resolution");
+	XCTAssertEqualObjects([XeeImageMetadata labelForKey:@"ISOSpeedLatitudeyyy"], @"ISO Speed Latitudeyyy");
+	XCTAssertEqualObjects([XeeImageMetadata labelForKey:@"ISOSpeedRatings"], @"ISO");
+	XCTAssertEqualObjects([XeeImageMetadata valueString:@0.004 forKey:@"ExposureTime"], @"1/250 s");
+	XCTAssertEqualObjects([XeeImageMetadata valueString:@2 forKey:@"ExposureTime"], @"2 s");
+	XCTAssertEqualObjects([XeeImageMetadata valueString:@2.8 forKey:@"FNumber"], @"f/2.8");
+	XCTAssertEqualObjects([XeeImageMetadata valueString:@4.25 forKey:@"FocalLength"], @"4.25 mm");
+	XCTAssertEqualObjects([XeeImageMetadata valueString:(@[ @100, @200 ]) forKey:@"ISOSpeedRatings"], @"100, 200");
+	XCTAssertEqualObjects([XeeImageMetadata coordinate:37.775 reference:@"N"], @"37\u00B046\u203230.0\u2033 N");
+	XCTAssertEqualObjects([XeeImageMetadata coordinate:122.99999 reference:@"W"], @"123\u00B00\u20320.0\u2033 W");
+}
+
+// Writes a photo with camera details, a location, and XMP keywords, all in one metadata set.
+static BOOL EditWritePhoto(NSString *path, CFStringRef type)
+{
+	CGImageRef image = EditTestImage(64, 32);
+	CGImageDestinationRef dest = CGImageDestinationCreateWithURL((CFURLRef)[NSURL fileURLWithPath:path], type, 1, NULL);
+	if (!dest) {
+		CGImageRelease(image);
+		return NO;
+	}
+	CGMutableImageMetadataRef metadata = CGImageMetadataCreateMutable();
+	CGImageMetadataSetValueWithPath(metadata, NULL, CFSTR("dc:creator"), (CFArrayRef)@[ @"Test Photographer" ]);
+	CGImageMetadataSetValueWithPath(metadata, NULL, CFSTR("xmp:Rating"), CFSTR("4"));
+	// Rationals as strings, or they are rounded to whole numbers.
+	CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyExifDictionary, kCGImagePropertyExifFNumber, CFSTR("28/10"));
+	CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyExifDictionary, kCGImagePropertyExifExposureTime, CFSTR("1/250"));
+	CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyGPSDictionary, kCGImagePropertyGPSLatitude, (CFNumberRef)@37.775);
+	CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyGPSDictionary, kCGImagePropertyGPSLatitudeRef, CFSTR("N"));
+	CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyGPSDictionary, kCGImagePropertyGPSLongitude, (CFNumberRef)@122.4194);
+	CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyGPSDictionary, kCGImagePropertyGPSLongitudeRef, CFSTR("W"));
+	CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyGPSDictionary, kCGImagePropertyGPSAltitude, (CFNumberRef)@12);
+	CGImageDestinationAddImageAndMetadata(dest, image, metadata, NULL);
+	BOOL ok = CGImageDestinationFinalize(dest);
+	CFRelease(metadata);
+	CFRelease(dest);
+	CGImageRelease(image);
+	return ok;
+}
+
+// The item with this label in the section with this title, or nil.
+static id EditProperty(NSArray *sections, NSString *title, NSString *label)
+{
+	for (XeePropertyItem *section in sections)
+		if ([[section label] isEqual:title] && [[section value] isKindOfClass:[NSArray class]])
+			for (XeePropertyItem *item in [section value])
+				if ([[item label] isEqual:[label stringByAppendingString:@":"]]) // as shown
+					return [item value];
+	return nil;
+}
+
+- (void)checkMetadataOf:(NSString *)name type:(CFStringRef)type wholeSections:(BOOL)whole
+{
+	NSString *path = [folder stringByAppendingPathComponent:name];
+	XCTAssertTrue(EditWritePhoto(path, type), @"%@", name);
+	XCTAssertNotNil(EditFileProperties(path)[(NSString *)kCGImagePropertyGPSDictionary], @"%@ was written with GPS", name);
+	XeeController *controller = [self open:path];
+	NSArray *sections = [[controller image] properties];
+	NSString *position = EditProperty(sections, @"Location", @"Position");
+	XCTAssertEqualObjects(position, @"37\u00B046\u203230.0\u2033 N, 122\u00B025\u20329.8\u2033 W", @"%@", name);
+	XCTAssertEqualObjects(EditProperty(sections, @"Location", @"Coordinates"), @"37.775000, -122.419400");
+	XCTAssertEqualObjects(EditProperty(sections, @"Location", @"Altitude"), @"12 m");
+	if (whole) {
+		XCTAssertEqualObjects(EditProperty(sections, @"EXIF", @"Aperture"), @"f/2.8");
+		XCTAssertEqualObjects(EditProperty(sections, @"EXIF", @"Exposure Time"), @"1/250 s");
+		XCTAssertEqualObjects(EditProperty(sections, @"XMP", @"Creator"), @"Test Photographer");
+		XCTAssertEqualObjects(EditProperty(sections, @"XMP", @"Rating"), @"4");
+		XCTAssertNotNil(EditProperty(sections, @"Image details", @"Color Profile"));
+		XCTAssertNil(EditProperty(sections, @"Image details", @"Pixel Width"), @"shown in Xee's own section");
+		XCTAssertNil(EditProperty(sections, @"XMP", @"Has XMP"));
+		for (XeePropertyItem *section in sections)
+			XCTAssertFalse([[section label] hasPrefix:@"{"], @"raw section name %@", [section label]);
+	}
+	[self close:controller];
+}
+
+- (void)testMetadataOfImageIOFormats
+{
+	[self checkMetadataOf:@"photo.heic" type:CFSTR("public.heic") wholeSections:YES];
+}
+
+- (void)testJPEGsShowTheirLocation
+{
+	// Xee's own JPEG loader keeps its EXIF sections and gains the location.
+	[self checkMetadataOf:@"photo.jpg" type:kUTTypeJPEG wholeSections:NO];
 }
 
 @end

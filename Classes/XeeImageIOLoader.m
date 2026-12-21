@@ -1,4 +1,5 @@
 #import "XeeImageIOLoader.h"
+#import "XeeImageMetadata.h"
 #import "XeeCGImage.h"
 
 @implementation XeeImageIOImage
@@ -143,7 +144,7 @@ static NSInteger XeeLoopCountFromProperties(NSDictionary *cgproperties)
 		[self setCorrectOrientation:[orientnum intValue]];
 	}
 
-	[properties addObjectsFromArray:[self convertCGProperties:cgproperties]];
+	[properties addObjectsFromArray:[XeeImageMetadata propertySectionsForSource:source index:0]];
 
 	current_image = 0;
 
@@ -441,52 +442,6 @@ static NSInteger XeeLoopCountFromProperties(NSDictionary *cgproperties)
 	} else {
 		return type;
 	}
-}
-
-- (NSArray *)convertCGProperties:(NSDictionary *)cgproperties
-{
-	NSMutableArray *array = [NSMutableArray array];
-	NSBundle *imageio = [NSBundle bundleWithIdentifier:@"com.apple.ImageIO.framework"];
-
-	for (NSString *key in cgproperties) {
-		id value = [cgproperties objectForKey:key];
-		if (![value isKindOfClass:[NSDictionary class]]) {
-			continue;
-		}
-
-		NSString *keyname = [imageio localizedStringForKey:key value:key table:@"CGImageSource"];
-
-		[array addObject:[XeePropertyItem itemWithLabel:keyname
-												  value:[self convertCGPropertyValues:value imageIOBundle:imageio]
-											 identifier:[NSString stringWithFormat:@"%@.%@", @"imageio", key]]];
-	}
-
-	[array sortUsingSelector:@selector(compare:)];
-
-	[array addObject:[XeePropertyItem itemWithLabel:
-										  NSLocalizedString(@"More properties", @"More properties (from ImageIO.framework) section title")
-											  value:[self convertCGPropertyValues:cgproperties imageIOBundle:imageio]]];
-
-	return array;
-}
-
-- (NSArray *)convertCGPropertyValues:(NSDictionary *)cgproperties imageIOBundle:(NSBundle *)imageio
-{
-	NSMutableArray *array = [NSMutableArray array];
-	for (__strong NSString *key in cgproperties) {
-		id value = [cgproperties objectForKey:key];
-		key = [imageio localizedStringForKey:key value:key table:@"CGImageSource"];
-
-		if ([value isKindOfClass:[NSDictionary class]]) {
-			continue;
-		} else if ([value isKindOfClass:[NSArray class]]) {
-			[array addObjectsFromArray:[XeePropertyItem itemsWithLabel:key valueArray:value]];
-		} else {
-			[array addObject:[XeePropertyItem itemWithLabel:key value:value]];
-		}
-	}
-	[array sortUsingSelector:@selector(compare:)];
-	return array;
 }
 
 @end

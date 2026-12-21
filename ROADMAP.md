@@ -181,10 +181,25 @@ Branch `m5-files`.
   loader crashed the app when the next image's file vanished just before it was opened.
 - Translations: Open With is translated; the other new menu items and sheet text are English.
 
-### M6: Editing basics
-- Lossless JPEG rotate, flip and crop (2.x has `XeeJPEGLosslessSaving`; modernize and extend).
-- Metadata panel driven by ImageIO properties (EXIF/IPTC/XMP/GPS) alongside the existing parsers.
-- Auto-rotate by EXIF orientation.
+### M6: Editing basics (done)
+Branch `m6-editing`.
+- [x] Lossless JPEG rotate, flip and crop (2.x's `XeeJPEGLosslessSaving`) now saves safely: the
+  result goes to a temporary file, is checked to decode at the expected size, and only then
+  replaces the original's contents in place, so the file keeps its identity, permissions and
+  dates, and its old bytes go back if that write fails. 2.x wrote over the file while making
+  it. XMP orientation is reset along with EXIF's.
+- [x] Turns and flips of PNG, TIFF, HEIC and Photoshop files save losslessly too, as a new
+  orientation tag written by ImageIO (no re-encoding). Offered only while Xee honours
+  orientations; not for cropped images or multi-image files. GIF, BMP and JPEG 2000 can't.
+- [x] Auto-rotate by EXIF orientation is on by default (2.x defaulted to off; an explicit
+  choice in Preferences is kept). A photo shown as its orientation says isn't "changed".
+- [x] Info panel for ImageIO formats (HEIC, RAW, WebP, AVIF, ...): readable section and field
+  names, exposure as 1/250 s, aperture as f/2.8, a Location section (degrees, signed
+  coordinates for pasting into a map, altitude), maker notes, IPTC, and the file's own XMP.
+  JPEGs keep their 2.x EXIF, IPTC and XMP sections and gain the Location section.
+- [x] Fixed a crash opening the info panel: a section builder read past the end of its
+  argument list, which ARC (M2) turned into a retain of garbage.
+- Not done: editing metadata, or lossless crops for formats other than JPEG.
 
 ### M7: Distribution
 - Developer ID signing and notarization; Sparkle 2 for updates (supports 10.13).

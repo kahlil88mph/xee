@@ -30,12 +30,13 @@
 	va_list va;
 	va_start(va, first);
 	for (;;) {
-		NSString *label = first ? first : va_arg(va, NSString *);
-		id value = va_arg(va, id);
-
-		if (!label || !value) {
+		// Read nothing past the closing nil, and nothing ARC would retain before checking it.
+		__unsafe_unretained NSString *label = first ? first : va_arg(va, NSString *);
+		if (!label)
 			break;
-		}
+		__unsafe_unretained id value = va_arg(va, id);
+		if (!value)
+			break;
 
 		[array addObject:[self itemWithLabel:label value:value]];
 

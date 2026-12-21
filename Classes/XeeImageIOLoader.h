@@ -31,8 +31,5 @@
 			  properties:(NSDictionary *)properties;
 - (NSString *)formatForType:(NSString *)type;
 
-- (NSArray *)convertCGProperties:(NSDictionary *)cgproperties;
-- (NSArray *)convertCGPropertyValues:(NSDictionary *)cgproperties
-					   imageIOBundle:(NSBundle *)imageio;
 
 @end

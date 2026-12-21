@@ -288,6 +288,8 @@ static void PixelAt(CGImageRef image, int x, int y, int rgba[4])
 		XCTAssertEqual([image correctOrientation], orientation ? [orientation intValue] : 1);
 		XCTAssertNotEqual([image correctOrientation], 1, @"the file is rotated");
 		CGImageRelease(reference);
+		// Compare the stored pixels: by default Xee shows them turned as the file says.
+		[image setOrientation:XeeNoTransformation];
 		[self checkFrame:0 of:image name:name tolerance:2];
 	}
 }

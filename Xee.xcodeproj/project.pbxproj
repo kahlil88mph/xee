@@ -40,6 +40,7 @@
 		06BF92302D284ECBA86748BF /* XeeThumbnailStrip.m in Sources */ = {isa = PBXBuildFile; fileRef = 8DB77B78A5F84DE5BC68717B /* XeeThumbnailStrip.m */; };
 		AA7E78DD1BC143F9BF3016F5 /* XeeBatchRename.m in Sources */ = {isa = PBXBuildFile; fileRef = 4E2386120A614C1C9E62597A /* XeeBatchRename.m */; };
 		A0B6BB4256D7458189D85C3A /* XeeFileOperations.m in Sources */ = {isa = PBXBuildFile; fileRef = E398AC7CEEDC464596583700 /* XeeFileOperations.m */; };
+		D64740B070FFA7C31480C078 /* XeeImageMetadata.m in Sources */ = {isa = PBXBuildFile; fileRef = 448DC4EEE8087FADFF2529F5 /* XeeImageMetadata.m */; };
 		ABF1B74074CE44A88E581EBA /* XeeWebPLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 948BB884BC7747AFAC8F593A /* XeeWebPLoader.m */; };
 		48BB7459C19C4D2AB76CBAB1 /* XeeAVIFLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 8309949F801F4156A5C96D2F /* XeeAVIFLoader.m */; };
 		1B1D4F700B000077009AA7EB /* XeeMayaLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 1B1D4F6F0B000077009AA7EB /* XeeMayaLoader.m */; };
@@ -508,10 +509,12 @@
 		145B8C25AC574BB2A468FA07 /* XeeThumbnailStrip.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeThumbnailStrip.h; sourceTree = "<group>"; };
 		D67A393942CC4BA4A08CD7C4 /* XeeBatchRename.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeBatchRename.h; sourceTree = "<group>"; };
 		FA2234E724F447F0A4BF0FED /* XeeFileOperations.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeFileOperations.h; sourceTree = "<group>"; };
+		96743D9D67CCC9A5A886DF42 /* XeeImageMetadata.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeImageMetadata.h; sourceTree = "<group>"; };
 		B11C49C8D4464C42BFF41D35 /* XeeAnimatedImage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeAnimatedImage.m; sourceTree = "<group>"; };
 		8DB77B78A5F84DE5BC68717B /* XeeThumbnailStrip.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeThumbnailStrip.m; sourceTree = "<group>"; };
 		4E2386120A614C1C9E62597A /* XeeBatchRename.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeBatchRename.m; sourceTree = "<group>"; };
 		E398AC7CEEDC464596583700 /* XeeFileOperations.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeFileOperations.m; sourceTree = "<group>"; };
+		448DC4EEE8087FADFF2529F5 /* XeeImageMetadata.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeImageMetadata.m; sourceTree = "<group>"; };
 		FE33D4316D144F49B86A48FD /* XeeWebPLoader.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeWebPLoader.h; sourceTree = "<group>"; };
 		948BB884BC7747AFAC8F593A /* XeeWebPLoader.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeWebPLoader.m; sourceTree = "<group>"; };
 		04C142D2A3A14F58A627C1CB /* XeeAVIFLoader.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeAVIFLoader.h; sourceTree = "<group>"; };
@@ -1244,10 +1247,12 @@
 				145B8C25AC574BB2A468FA07 /* XeeThumbnailStrip.h */,
 				D67A393942CC4BA4A08CD7C4 /* XeeBatchRename.h */,
 				FA2234E724F447F0A4BF0FED /* XeeFileOperations.h */,
+				96743D9D67CCC9A5A886DF42 /* XeeImageMetadata.h */,
 				B11C49C8D4464C42BFF41D35 /* XeeAnimatedImage.m */,
 				8DB77B78A5F84DE5BC68717B /* XeeThumbnailStrip.m */,
 				4E2386120A614C1C9E62597A /* XeeBatchRename.m */,
 				E398AC7CEEDC464596583700 /* XeeFileOperations.m */,
+				448DC4EEE8087FADFF2529F5 /* XeeImageMetadata.m */,
 				FE33D4316D144F49B86A48FD /* XeeWebPLoader.h */,
 				948BB884BC7747AFAC8F593A /* XeeWebPLoader.m */,
 				04C142D2A3A14F58A627C1CB /* XeeAVIFLoader.h */,
@@ -2297,6 +2302,7 @@
 				06BF92302D284ECBA86748BF /* XeeThumbnailStrip.m in Sources */,
 				AA7E78DD1BC143F9BF3016F5 /* XeeBatchRename.m in Sources */,
 				A0B6BB4256D7458189D85C3A /* XeeFileOperations.m in Sources */,
+				D64740B070FFA7C31480C078 /* XeeImageMetadata.m in Sources */,
 				ABF1B74074CE44A88E581EBA /* XeeWebPLoader.m in Sources */,
 				48BB7459C19C4D2AB76CBAB1 /* XeeAVIFLoader.m in Sources */,
 				1B1D4F700B000077009AA7EB /* XeeMayaLoader.m in Sources */,

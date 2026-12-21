@@ -7,6 +7,7 @@
 #import "Xee8BIMParser.h"
 #import "XeeIPTCParser.h"
 #import "XeeXMPParser.h"
+#import "XeeImageMetadata.h"
 #import "XeeDuckyParser.h"
 #import "XeePrefKeys.h"
 
@@ -561,6 +562,11 @@
 			}
 
 			[properties addObjectsFromArray:[exif propertyArray]];
+
+			// Xee's EXIF parser skips GPS: take the location from ImageIO.
+			XeePropertyItem *location = ref ? [XeeImageMetadata locationSectionForURL:[ref URL]] : nil;
+			if (location)
+				[properties addObject:location];
 		}
 	}
 
