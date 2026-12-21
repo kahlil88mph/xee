@@ -183,24 +183,28 @@
 	return [[self currentSubImage] createCGImage];
 }
 
+// The current page saves itself if it can (a JPEG's own lossless transforms); otherwise a
+// file holding just this one image can take a new orientation tag.
 - (XeeSaveFormatFlags)losslessSaveFlags
 {
-	return [[self currentSubImage] losslessSaveFlags];
+	return [[self currentSubImage] losslessSaveFlags] ?: [super losslessSaveFlags];
 }
 
 - (NSString *)losslessFormat
 {
-	return [[self currentSubImage] losslessFormat];
+	return [[self currentSubImage] losslessSaveFlags] ? [[self currentSubImage] losslessFormat] : [super losslessFormat];
 }
 
 - (NSString *)losslessExtension
 {
-	return [[self currentSubImage] losslessExtension];
+	return [[self currentSubImage] losslessSaveFlags] ? [[self currentSubImage] losslessExtension] : [super losslessExtension];
 }
 
 - (BOOL)losslessSaveTo:(NSString *)path flags:(XeeSaveFormatFlags)flags
 {
-	return [[self currentSubImage] losslessSaveTo:path flags:flags];
+	if ([[self currentSubImage] losslessSaveFlags])
+		return [[self currentSubImage] losslessSaveTo:path flags:flags];
+	return [super losslessSaveTo:path flags:flags];
 }
 
 - (NSInteger)width

@@ -2,6 +2,8 @@
 #import "XeeMultiImage.h"
 #import "XeeStringAdditions.h"
 #import "XeePrefKeys.h"
+#import "XeeFileOperations.h"
+#import <ImageIO/ImageIO.h>
 
 #include <pthread.h>
 #include <unistd.h>
@@ -344,24 +346,87 @@ static inline SEL XeeRunLoaderStep(id image, SEL step)
 	return NULL;
 }
 
+// Formats whose orientation ImageIO can change without decoding and encoding the pixels.
+static NSArray *XeeOrientationSavableTypes(void)
+{
+	return @[ @"public.png", @"public.tiff", @"public.heic", @"public.heif", @"com.adobe.photoshop-image" ];
+}
+
+// Whether this image is a whole single-image file that can take a new orientation tag. The
+// tag only shows when orientations are honoured, which Xee itself only does when set to.
+- (BOOL)canSaveOrientationAsMetadata
+{
+	if (![[NSUserDefaults standardUserDefaults] boolForKey:XeeUseOrientationKey] || !ref)
+		return NO;
+	if (!orientationsavable) {
+		orientationsavable = 2;
+		CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)[ref URL], NULL);
+		if (source) {
+			NSString *type = (__bridge NSString *)CGImageSourceGetType(source);
+			if (type && [XeeOrientationSavableTypes() containsObject:type] && CGImageSourceGetCount(source) == 1)
+				orientationsavable = 1;
+			CFRelease(source);
+		}
+	}
+	return orientationsavable == 1;
+}
+
 - (XeeSaveFormatFlags)losslessSaveFlags
 {
-	return 0;
+	// Turns and flips only: cropping would need new pixels.
+	if ([self isCropped] || ![self canSaveOrientationAsMetadata])
+		return 0;
+	return XeeCanSaveLosslesslyFlag | XeeCanOverwriteLosslesslyFlag;
 }
 
 - (NSString *)losslessFormat
 {
-	return nil;
+	return [self canSaveOrientationAsMetadata] ? [self format] : nil;
 }
 
 - (NSString *)losslessExtension
 {
-	return nil;
+	return [self canSaveOrientationAsMetadata] ? [[[ref path] pathExtension] lowercaseString] : nil;
 }
 
 - (BOOL)losslessSaveTo:(NSString *)path flags:(XeeSaveFormatFlags)flags
 {
-	return NO;
+	if (![self canSaveOrientationAsMetadata] || [self isCropped])
+		return NO;
+
+	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)[ref URL], NULL);
+	if (!source)
+		return NO;
+	CFStringRef type = CGImageSourceGetType(source);
+	NSString *tmppath = [NSTemporaryDirectory() stringByAppendingPathComponent:
+													[NSString stringWithFormat:@"Xee-save-%@.%@", [[NSUUID UUID] UUIDString], [[ref path] pathExtension]]];
+	CGImageDestinationRef dest = CGImageDestinationCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:tmppath], type, 1, NULL);
+	BOOL ok = NO;
+	if (dest) {
+		XeeTransformation newOrientation = [self orientation] ?: XeeNoTransformation;
+		CFErrorRef error = NULL;
+		ok = CGImageDestinationCopyImageSource(dest, source, (__bridge CFDictionaryRef) @{(NSString *)kCGImageDestinationOrientation : @(newOrientation)}, &error);
+		if (!ok)
+			NSLog(@"Couldn't save the orientation of %@: %@", [ref path], (__bridge NSError *)error);
+		if (error)
+			CFRelease(error);
+		CFRelease(dest);
+	}
+	CFRelease(source);
+
+	// Check the result reads back with the new orientation before it replaces anything.
+	if (ok) {
+		CGImageSourceRef check = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:tmppath], NULL);
+		NSDictionary *props = check ? CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(check, 0, NULL)) : nil;
+		ok = [[props objectForKey:(NSString *)kCGImagePropertyPixelWidth] integerValue] > 0 &&
+			 [[props objectForKey:(NSString *)kCGImagePropertyOrientation] intValue] == ([self orientation] ?: XeeNoTransformation);
+		if (check)
+			CFRelease(check);
+	}
+	if (ok)
+		ok = XeeReplaceFileContents(path, tmppath);
+	[[NSFileManager defaultManager] removeItemAtPath:tmppath error:NULL];
+	return ok;
 }
 
 - (NSString *)filename

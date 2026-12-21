@@ -244,4 +244,65 @@ static BOOL EditAddXMPOrientation(NSString *path, int orientation)
 	[self close:controller];
 }
 
+- (void)saveTurnOf:(NSString *)name type:(CFStringRef)type
+{
+	NSString *path = [folder stringByAppendingPathComponent:name];
+	XCTAssertTrue(EditWriteImage(path, type, 1), @"%@", name);
+	NSData *pixelsbefore = nil;
+	{
+		CGImageSourceRef source = CGImageSourceCreateWithURL((CFURLRef)[NSURL fileURLWithPath:path], NULL);
+		CGImageRef image = CGImageSourceCreateImageAtIndex(source, 0, NULL);
+		pixelsbefore = [(NSData *)CGDataProviderCopyData(CGImageGetDataProvider(image)) autorelease];
+		CGImageRelease(image);
+		CFRelease(source);
+	}
+
+	XeeController *controller = [self open:path];
+	XCTAssertFalse([controller validateAction:@selector(save:)]);
+	[controller rotateCW:nil];
+	XCTAssertTrue([controller validateAction:@selector(save:)], @"%@", name);
+	[controller save:nil];
+	XCTAssertTrue(EditWaitFor(10, ^{ return (BOOL)([EditFileProperties(path)[(NSString *)kCGImagePropertyOrientation] intValue] == 6); }), @"%@", name);
+	XCTAssertTrue(EditWaitFor(5, ^{ return (BOOL)![controller validateAction:@selector(save:)]; }));
+
+	// Only the tag changed: the stored pixels are the same.
+	CGImageSourceRef source = CGImageSourceCreateWithURL((CFURLRef)[NSURL fileURLWithPath:path], NULL);
+	CGImageRef image = CGImageSourceCreateImageAtIndex(source, 0, NULL);
+	NSData *pixelsafter = [(NSData *)CGDataProviderCopyData(CGImageGetDataProvider(image)) autorelease];
+	CGImageRelease(image);
+	CFRelease(source);
+	XCTAssertEqualObjects(pixelsafter, pixelsbefore, @"%@", name);
+	XCTAssertEqual([[controller image] width], 32, @"still shown turned after reloading");
+
+	// Cropped, it can't be saved this way.
+	[controller rotateCW:nil];
+	[[controller image] setCroppingRect:NSMakeRect(0, 0, 10, 10)];
+	XCTAssertFalse([controller validateAction:@selector(save:)]);
+	[self close:controller];
+}
+
+- (void)testSavingATurnAsAnOrientationTag
+{
+	[self saveTurnOf:@"turn.png" type:kUTTypePNG];
+	[self saveTurnOf:@"turn.tiff" type:kUTTypeTIFF];
+	[self saveTurnOf:@"turn.heic" type:CFSTR("public.heic")];
+}
+
+- (void)testNoOrientationSavingWhenOrientationsAreIgnored
+{
+	NSUserDefaults *defaults = [NSUserDefaults standardUserDefaults];
+	id saved = [[defaults persistentDomainForName:[[NSBundle mainBundle] bundleIdentifier]] objectForKey:@"useOrientation"];
+	[defaults setBool:NO forKey:@"useOrientation"];
+	NSString *path = [folder stringByAppendingPathComponent:@"ignored.png"];
+	XCTAssertTrue(EditWriteImage(path, kUTTypePNG, 1));
+	XeeController *controller = [self open:path];
+	[controller rotateCW:nil];
+	XCTAssertFalse([controller validateAction:@selector(save:)], @"the tag wouldn't show here");
+	[self close:controller];
+	if (saved)
+		[defaults setObject:saved forKey:@"useOrientation"];
+	else
+		[defaults removeObjectForKey:@"useOrientation"];
+}
+
 @end

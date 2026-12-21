@@ -43,6 +43,7 @@ typedef NS_OPTIONS(unsigned int, XeeSaveFormatFlags) {
 	XeeTransformation orientation, correctorientation;
 	NSInteger crop_x, crop_y, crop_width, crop_height;
 	NSMutableArray *properties;
+	int orientationsavable; // 0 not yet known, 1 yes, 2 no: whether the file can take a new orientation tag
 
 	__unsafe_unretained id<XeeImageDelegate> delegate;
 }
