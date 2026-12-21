@@ -20,7 +20,7 @@ int main(int argc, char *argv[])
 											   @YES, XeePNGStrip16BitKey,
 											   @NO, XeeForce2DKey,
 											   @2, XeeAntialiasQualityKey,
-											   @NO, XeeUseOrientationKey,
+											   @YES, XeeUseOrientationKey, // as cameras and phones intend; 2.x defaulted to off
 											   @NO, XeeRememberZoomKey,
 											   @NO, XeeRememberFocusKey,
 											   @1, XeeSavedZoomKey,

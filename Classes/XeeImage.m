@@ -434,9 +434,10 @@ static inline SEL XeeRunLoaderStep(id image, SEL step)
 		return YES;
 	}
 	if ([[NSUserDefaults standardUserDefaults] boolForKey:XeeUseOrientationKey]) {
+		// Shown as the file asks is not a change.
 		XeeTransformation corr = [self correctOrientation];
 		if (corr) {
-			return corr == [self orientation];
+			return corr != [self orientation];
 		}
 	}
 	return XeeTransformationIsNonTrivial([self orientation]);

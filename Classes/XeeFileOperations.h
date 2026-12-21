@@ -40,4 +40,9 @@ typedef void (^XeeFileRestoredBlock)(NSString *path);
 
 @end
 
+// Puts the bytes of the file at source into the file at path and removes source. The file
+// at path stays the same file (aliases and Xee's own tracking still find it) with its
+// attributes; if the write fails part way, the old bytes go back. A new path just moves.
+BOOL XeeReplaceFileContents(NSString *path, NSString *source);
+
 NS_ASSUME_NONNULL_END

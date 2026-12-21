@@ -203,3 +203,41 @@ static void XeeReportUndoError(NSError *error)
 }
 
 @end
+
+// Puts the bytes of the file at source into the file at path, keeping path's file (its
+// identity, so aliases and Xee's own tracking still find it, and its attributes). If the
+// write fails part way, the old bytes go back.
+BOOL XeeReplaceFileContents(NSString *path, NSString *source)
+{
+	NSFileManager *fm = [NSFileManager defaultManager];
+	if (![fm fileExistsAtPath:path])
+		return [fm moveItemAtPath:source toPath:path error:NULL];
+
+	NSData *newdata = [NSData dataWithContentsOfFile:source];
+	NSData *olddata = [NSData dataWithContentsOfFile:path];
+	NSFileHandle *fh = [NSFileHandle fileHandleForUpdatingAtPath:path];
+	if (!newdata || !olddata || !fh)
+		return NO;
+
+	BOOL ok = NO;
+	@try {
+		[fh writeData:newdata];
+		[fh truncateFileAtOffset:[newdata length]];
+		[fh synchronizeFile];
+		ok = YES;
+	}
+	@catch (id e) {
+		@try {
+			[fh seekToFileOffset:0];
+			[fh writeData:olddata];
+			[fh truncateFileAtOffset:[olddata length]];
+		}
+		@catch (id e2) {
+			NSLog(@"Couldn't put back %@ after a failed save: %@", path, e2);
+		}
+	}
+	[fh closeFile];
+	if (ok)
+		[fm removeItemAtPath:source error:NULL];
+	return ok;
+}

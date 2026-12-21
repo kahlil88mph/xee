@@ -5,6 +5,37 @@
 #import "XeeTileImage.h"
 
 #import "libjpeg/transupp.h"
+#import <ImageIO/ImageIO.h>
+#import "XeeFileOperations.h"
+
+// Whether the file is a complete image ImageIO can read, of the given size.
+static BOOL XeeFileIsReadableJPEG(NSString *path, size_t width, size_t height)
+{
+	CGImageSourceRef source = CGImageSourceCreateWithURL((__bridge CFURLRef)[NSURL fileURLWithPath:path], NULL);
+	if (!source)
+		return NO;
+	NSDictionary *props = CFBridgingRelease(CGImageSourceCopyPropertiesAtIndex(source, 0, NULL));
+	CGImageRef image = CGImageSourceCreateImageAtIndex(source, 0, NULL);
+	BOOL ok = image && CGImageGetWidth(image) == width && CGImageGetHeight(image) == height &&
+			  [[props objectForKey:(NSString *)kCGImagePropertyPixelWidth] unsignedLongValue] == width;
+	CGImageRelease(image);
+	CFRelease(source);
+	return ok;
+}
+
+// The XMP packet with any orientation set back to 1 (normal), as the pixels now are.
+static NSData *XeeXMPWithNormalOrientation(const uint8_t *bytes, NSUInteger length)
+{
+	NSMutableData *data = [NSMutableData dataWithBytes:bytes length:length];
+	NSString *xmp = [[NSString alloc] initWithData:data encoding:NSISOLatin1StringEncoding]; // byte for byte
+	NSRegularExpression *re = [NSRegularExpression regularExpressionWithPattern:@"(tiff:Orientation\\s*(?:=\\s*[\"']|>)\\s*)[1-8]" options:0 error:NULL];
+	NSArray *matches = [re matchesInString:xmp options:0 range:NSMakeRange(0, [xmp length])];
+	for (NSTextCheckingResult *match in matches) {
+		NSRange digit = NSMakeRange(NSMaxRange([match rangeAtIndex:1]), 1);
+		[data replaceBytesInRange:digit withBytes:"1"];
+	}
+	return data;
+}
 
 @implementation XeeJPEGImage (LosslessSaving)
 
@@ -64,8 +95,9 @@
 	overwriting = YES;
 
 	BOOL res = NO;
-	//	NSString *tmppath=[[path stringByDeletingLastPathComponent] stringByAppendingPathComponent:
-	//	[NSString stringWithFormat:@".xee__%@.tmp",[path lastPathComponent]]];
+	// Written aside first, so a failure part way can't damage the original.
+	NSString *tmppath = [NSTemporaryDirectory() stringByAppendingPathComponent:
+													[NSString stringWithFormat:@"Xee-save-%@.jpg", [[NSUUID UUID] UUIDString]]];
 
 	static JXFORM_CODE transform_table[9] =
 		{
@@ -176,7 +208,7 @@
 
 		// /*Close input file and*/ open output file.
 		//		fh=fopen([tmppath fileSystemRepresentation],"wb");
-		fh = fopen([path fileSystemRepresentation], "wb");
+		fh = fopen([tmppath fileSystemRepresentation], "wb");
 		if (!fh)
 			@throw @"Couldn't open destination file";
 		jpeg_stdio_dest(&dest, fh);
@@ -241,6 +273,13 @@
 				}
 			}
 
+			// XMP can carry the orientation too; others read it as well as EXIF's.
+			if (XeeTestJPEGMarker(marker, 1, 29, "http://ns.adobe.com/xap/1.0/\000")) {
+				NSData *xmp = XeeXMPWithNormalOrientation(marker->data, marker->data_length);
+				jpeg_write_marker(&dest, marker->marker, [xmp bytes], (unsigned int)[xmp length]);
+				continue;
+			}
+
 			jpeg_write_marker(&dest, marker->marker, marker->data, marker->data_length);
 		}
 
@@ -256,20 +295,18 @@
 		NSLog(@"JPEG lossless saver error: %@", e);
 	}
 
+	JDIMENSION outwidth = dest.image_width, outheight = dest.image_height;
 	jpeg_destroy_compress(&dest);
 	jpeg_destroy_decompress(&src);
 	if (fh)
 		fclose(fh);
 
-	/*	if(res)
-	{
-		[[NSFileManager defaultManager] removeFileAtPath:path handler:nil];
-		[[NSFileManager defaultManager] movePath:tmppath toPath:path handler:nil];
+	if (res) {
+		res = XeeFileIsReadableJPEG(tmppath, outwidth, outheight) && XeeReplaceFileContents(path, tmppath);
+		if (!res)
+			NSLog(@"JPEG lossless saver: the result didn't check out, so %@ was left as it was", path);
 	}
-	else
-	{
-		[[NSFileManager defaultManager] removeFileAtPath:tmppath handler:nil];
-	}*/
+	[[NSFileManager defaultManager] removeItemAtPath:tmppath error:NULL];
 
 	overwriting = NO;
 
