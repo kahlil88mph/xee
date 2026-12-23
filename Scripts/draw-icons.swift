@@ -34,7 +34,7 @@ func shadow(_ c: CGContext, _ dx: CGFloat, _ dy: CGFloat, _ blur: CGFloat, _ col
 	c.setShadow(offset: CGSize(width: dx * s, height: -dy * s), blur: blur * s, color: color)
 }
 
-// The app: an open ring, which is also a C, around an eye.
+// The app: an open ring around an amber eye.
 func drawApp(_ c: CGContext) {
 	let tile = CGPath(roundedRect: CGRect(x: 50, y: 50, width: 412, height: 412), cornerWidth: 93, cornerHeight: 93, transform: nil)
 	c.saveGState()

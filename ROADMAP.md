@@ -21,10 +21,11 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 
 ## Before any public release
 
-- **Name and bundle ID: still to settle.** MacPaw sells "Xee³", so the continuation needs its own
-  name and identifier. The working name is Cee; it is one letter from Xee and can sound the same,
-  so get it checked before release. The identifier is still Xee's. Both are set in `Config/App.xcconfig`; `Scripts/release.sh` refuses to make
-  a public build until they change.
+- **Name: Ambereye.** MacPaw sells "Xee³", so the continuation needs its own name. No app of this
+  name turned up in the US App Store in December 2026; trademark registers and web domains are
+  still to be checked.
+- **Bundle ID: still to choose.** It is still Xee's. Both are set in `Config/App.xcconfig`;
+  `Scripts/release.sh` refuses to make a public build until the identifier changes.
 - **License: found.** The author released Xee 2 into the public domain (its About box says so, and
   the Google Code archive lists it as BSD). XADMaster and UniversalDetector are LGPL 2.1, so the
   source has to be published along with the app.

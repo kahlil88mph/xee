@@ -1,11 +1,11 @@
-Cee
-===
+Ambereye
+========
 
 An image viewer for macOS, continuing the public domain Xee 2 by Dag Ågren. It runs on
 macOS 10.13 and later, on Intel and Apple Silicon. [ROADMAP.md](ROADMAP.md) has the plan
 and what has been done.
 
-Cee is a working name. The project isn't connected with MacPaw's Xee³.
+The project isn't connected with MacPaw's Xee³.
 
 Installing
 ----------
