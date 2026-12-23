@@ -102,6 +102,23 @@
 
 @end
 
+// A template image in the current text color, which follows Dark Mode. Others are returned as they are.
+static NSImage *XeeTintedImage(NSImage *image)
+{
+	if (![image isTemplate])
+		return image;
+	NSImage *tinted = [NSImage imageWithSize:[image size]
+									 flipped:NO
+							  drawingHandler:^BOOL(NSRect rect) {
+								  [image drawInRect:rect];
+								  [[NSColor controlTextColor] set];
+								  NSRectFillUsingOperation(rect, NSCompositingOperationSourceAtop);
+								  return YES;
+							  }];
+	[tinted setCacheMode:NSImageCacheNever];
+	return tinted;
+}
+
 @implementation XeeStatusCell
 
 static NSDictionary *attributes;
@@ -116,6 +133,7 @@ static NSDictionary *attributes;
 		if (!attributes) {
 			attributes = [NSDictionary dictionaryWithObjectsAndKeys:
 											[NSFont labelFontOfSize:0], NSFontAttributeName,
+											[NSColor controlTextColor], NSForegroundColorAttributeName,
 											nil];
 		}
 
@@ -148,7 +166,7 @@ static NSDictionary *attributes;
 	NSSize textsize = [title sizeWithAttributes:attributes];
 
 	if (image) {
-		[image drawAtPoint:NSMakePoint(frame.origin.x, frame.origin.y + (frame.size.height - imagesize.height) / 2)
+		[XeeTintedImage(image) drawAtPoint:NSMakePoint(frame.origin.x, frame.origin.y + (frame.size.height - imagesize.height) / 2)
 				  fromRect:NSZeroRect
 				 operation:NSCompositingOperationSourceOver
 				  fraction:1];

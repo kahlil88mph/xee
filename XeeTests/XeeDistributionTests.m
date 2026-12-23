@@ -1,6 +1,8 @@
 #import <XCTest/XCTest.h>
 
+#import "CSKeyboardShortcuts.h"
 #import "XeeApplicationName.h"
+#import "XeeStatusBar.h"
 #import "XeeUpdater.h"
 
 @interface XeeDistributionTests : XCTestCase
@@ -87,6 +89,9 @@ static NSMenuItem *DistributionItem(NSMenu *menu, SEL action)
 
 - (void)testRenaming
 {
+	for (CSAction *action in [[CSKeyboardShortcuts defaultShortcuts] actions])
+		XCTAssertFalse(![XeeApplicationName() isEqual:@"Xee"] && [[action title] containsString:@"Xee"], @"%@", [action title]);
+
 	NSMenu *menu = [[[NSMenu alloc] initWithTitle:@"Xee"] autorelease];
 	[menu addItemWithTitle:@"About Xee" action:NULL keyEquivalent:@""];
 	[[menu addItemWithTitle:@"More" action:NULL keyEquivalent:@""] setSubmenu:[[[NSMenu alloc] initWithTitle:@"Sub"] autorelease]];
@@ -110,6 +115,60 @@ static NSMenuItem *DistributionItem(NSMenu *menu, SEL action)
 	XeeApplyNameToWindow(window, @"Glance");
 	XCTAssertEqualObjects([window title], @"Glance Preferences");
 	XCTAssertEqualObjects([label stringValue], @"Use Glance to open images");
+}
+
+// Average brightness of the solid pixels of an image drawn in an appearance.
+static CGFloat DistributionBrightness(NSAppearanceName name, NSSize size, void (^draw)(void))
+{
+	NSBitmapImageRep *rep = [[[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL pixelsWide:size.width pixelsHigh:size.height bitsPerSample:8 samplesPerPixel:4 hasAlpha:YES isPlanar:NO colorSpaceName:NSCalibratedRGBColorSpace bytesPerRow:0 bitsPerPixel:0] autorelease];
+	NSAppearance *saved = [NSAppearance currentAppearance];
+	[NSGraphicsContext saveGraphicsState];
+	[NSGraphicsContext setCurrentContext:[NSGraphicsContext graphicsContextWithBitmapImageRep:rep]];
+	[NSAppearance setCurrentAppearance:[NSAppearance appearanceNamed:name]];
+	draw();
+	[NSAppearance setCurrentAppearance:saved];
+	[NSGraphicsContext restoreGraphicsState];
+	CGFloat sum = 0;
+	int count = 0;
+	for (int y = 0; y < size.height; y++)
+		for (int x = 0; x < size.width; x++) {
+			NSColor *color = [rep colorAtX:x y:y];
+			if ([color alphaComponent] > 0.7) {
+				sum += [[color colorUsingColorSpaceName:NSCalibratedRGBColorSpace] brightnessComponent];
+				count++;
+			}
+		}
+	XCTAssertGreaterThan(count, 5);
+	return count ? sum / count : 0;
+}
+
+- (void)testIconsAndTextFollowDarkMode
+{
+	if (@available(macOS 10.14, *)) {
+		for (NSString *name in @[ @"tool/next", @"tool/zoomfit", @"tool/crop", @"size", @"zoom", @"filesize", @"frames" ])
+			XCTAssertTrue([[NSImage imageNamed:name] isTemplate], @"%@", name);
+
+		NSView *view = [[[NSView alloc] initWithFrame:NSMakeRect(0, 0, 100, 20)] autorelease];
+		for (NSString *icon in @[ @"", @"size", @"zoom" ]) {
+			NSCell *cell = [XeeStatusCell statusWithImageNamed:icon title:[icon length] ? @"" : @"MMMM"];
+			void (^draw)(void) = ^{ [cell drawWithFrame:NSMakeRect(0, 0, 100, 20) inView:view]; };
+			XCTAssertLessThan(DistributionBrightness(NSAppearanceNameAqua, NSMakeSize(100, 20), draw), 0.3, @"%@", icon);
+			XCTAssertGreaterThan(DistributionBrightness(NSAppearanceNameDarkAqua, NSMakeSize(100, 20), draw), 0.7, @"%@", icon);
+		}
+
+		// The same through the Preferences table's action.
+		CSAction *action = [CSAction actionWithTitle:@"Test" identifier:@"test" selector:NULL defaultShortcut:[CSKeyStroke keyForCharacter:@"a" modifiers:0]];
+		NSImage *row = [action shortcutsImage];
+		void (^drawrow)(void) = ^{ [row drawInRect:NSMakeRect(0, 0, [row size].width, [row size].height)]; };
+		XCTAssertGreaterThan(DistributionBrightness(NSAppearanceNameAqua, [row size], drawrow), 0.7);
+		XCTAssertLessThan(DistributionBrightness(NSAppearanceNameDarkAqua, [row size], drawrow), 0.55);
+
+		// One image, drawn in one mode and then the other.
+		NSImage *key = [[CSKeyStroke keyForCharacter:@"a" modifiers:0] image];
+		void (^draw)(void) = ^{ [key drawInRect:NSMakeRect(0, 0, [key size].width, [key size].height)]; };
+		XCTAssertGreaterThan(DistributionBrightness(NSAppearanceNameAqua, [key size], draw), 0.7);
+		XCTAssertLessThan(DistributionBrightness(NSAppearanceNameDarkAqua, [key size], draw), 0.55);
+	}
 }
 
 @end

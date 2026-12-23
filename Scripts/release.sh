@@ -24,7 +24,7 @@ case "${1:-}" in
 *) sed -n '4,6s/^# \{0,1\}//p' "$0" >&2; exit 2 ;;
 esac
 
-if [ -n "${XEE_BUILD_DIR:-}" ]; then build=$XEE_BUILD_DIR; else build=$(mktemp -d); trap 'rm -rf "$build"' EXIT; fi
+if [ -n "${XEE_BUILD_DIR:-}" ]; then build=$XEE_BUILD_DIR; mkdir -p "$build"; else build=$(mktemp -d); trap 'rm -rf "$build"' EXIT; fi
 
 if [ -z "$test" ]; then
 	[ -z "$(git status --porcelain)" ] || fail "uncommitted changes (use --test for a trial build)"

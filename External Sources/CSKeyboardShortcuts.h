@@ -47,7 +47,6 @@ NS_ASSUME_NONNULL_BEGIN
 	SEL sel;
 	id target;
 	NSMenuItem *item;
-	NSImage *fullimage;
 	int spacing;
 
 	NSMutableArray *shortcuts, *defshortcuts;
@@ -92,7 +91,7 @@ NS_ASSUME_NONNULL_BEGIN
 - (BOOL)perform:(NSEvent *)event;
 
 @property (readonly, retain, nullable) NSImage *shortcutsImage;
-- (void)clearImage;
+- (NSImage *)imageWithSelected:(CSKeyStroke *)selected dropBefore:(CSKeyStroke *)dropbefore dropSize:(NSSize)dropsize;
 
 - (NSSize)imageSizeWithDropSize:(NSSize)dropsize;
 - (void)drawAtPoint:(NSPoint)point

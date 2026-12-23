@@ -110,6 +110,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 
 	CSKeyboardShortcuts *shortcuts = [CSKeyboardShortcuts defaultShortcuts];
 
+	XeeApplyNameToMenu([NSApp mainMenu], XeeApplicationName()); // before its titles are listed
 	[shortcuts addActionsFromMenu:[[NSApplication sharedApplication] mainMenu]];
 	[shortcuts addActions:[NSArray arrayWithObjects:
 									   [CSAction actionWithTitle:NSLocalizedString(@"Cancel Action or Close Window or Drawer", @"Action name for the keyboard shortcut for cancelling the current action, closing the current window, or drawer")
@@ -365,8 +366,6 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 										   action:@selector(showAcknowledgements:)
 									keyEquivalent:@""];
 	[item setTarget:self];
-
-	XeeApplyNameToMenu([NSApp mainMenu], XeeApplicationName());
 }
 
 - (IBAction)showAcknowledgements:(id)sender

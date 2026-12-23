@@ -179,7 +179,6 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 		defshortcuts = [[NSMutableArray alloc] init];
 
 		item = nil;
-		fullimage = nil;
 
 		spacing = 8;
 
@@ -230,21 +229,18 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 	[defshortcuts removeAllObjects];
 	[defshortcuts addObjectsFromArray:shortcutarray];
 	[self updateMenuItem];
-	[self clearImage];
 }
 
 - (void)addDefaultShortcut:(CSKeyStroke *)shortcut
 {
 	[defshortcuts addObject:shortcut];
 	[self updateMenuItem];
-	[self clearImage];
 }
 
 - (void)addDefaultShortcuts:(NSArray<CSKeyStroke *> *)shortcutarray
 {
 	[defshortcuts addObjectsFromArray:shortcutarray];
 	[self updateMenuItem];
-	[self clearImage];
 }
 
 - (void)setShortcuts:(NSArray<CSKeyStroke *> *)shortcutarray
@@ -261,7 +257,6 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 	[[NSUserDefaults standardUserDefaults] removeObjectForKey:identifier]; // also remove old-style
 
 	[self updateMenuItem];
-	[self clearImage];
 }
 
 - (NSArray *)shortcuts
@@ -284,7 +279,6 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 	if (dictionaries) {
 		shortcuts = [[CSKeyStroke keysFromDictionaries:dictionaries] mutableCopy];
 		[self updateMenuItem];
-		[self clearImage];
 	}
 }
 
@@ -352,18 +346,21 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 		return nil;
 	}
 
-	if (!fullimage) {
-		fullimage = [[NSImage alloc] initWithSize:[self imageSizeWithDropSize:NSZeroSize]];
-		[fullimage lockFocus];
-		[self drawAtPoint:NSZeroPoint selected:nil dropBefore:nil dropSize:NSZeroSize];
-		[fullimage unlockFocus];
-	}
-	return fullimage;
+	return [self imageWithSelected:nil dropBefore:nil dropSize:NSZeroSize];
 }
 
-- (void)clearImage
+// Drawn when shown, so that it follows the light or dark appearance. Don't keep it in an
+// instance variable: it keeps the action alive.
+- (NSImage *)imageWithSelected:(CSKeyStroke *)selected dropBefore:(CSKeyStroke *)dropbefore dropSize:(NSSize)dropsize
 {
-	fullimage = nil;
+	NSImage *image = [NSImage imageWithSize:[self imageSizeWithDropSize:dropsize]
+									flipped:NO
+							 drawingHandler:^BOOL(NSRect rect) {
+								 [self drawAtPoint:NSZeroPoint selected:selected dropBefore:dropbefore dropSize:dropsize];
+								 return YES;
+							 }];
+	[image setCacheMode:NSImageCacheNever];
+	return image;
 }
 
 - (NSSize)imageSizeWithDropSize:(NSSize)dropsize
@@ -568,58 +565,40 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 {
 	if (!img) {
 		NSString *text = [self description];
-		NSImage *left = [NSImage imageNamed:@"button_left"];
-		NSImage *mid = [NSImage imageNamed:@"button_mid"];
-		NSImage *right = [NSImage imageNamed:@"button_right"];
 		NSFont *font = [NSFont menuFontOfSize:13];
-		NSDictionary *attrs = [NSDictionary dictionaryWithObjectsAndKeys:font, NSFontAttributeName, nil];
-
-		NSSize textsize = [text sizeWithAttributes:attrs];
+		NSSize textsize = [text sizeWithAttributes:@{ NSFontAttributeName : font }];
 		int textwidth = textsize.width;
 		int textheight = textsize.height;
 
 		int imgwidth = textwidth + 14 + 7;
-		int imgheight = [left size].height;
+		int imgheight = 18;
 		imgwidth -= imgwidth % 8;
 
-		NSSize imgsize = NSMakeSize(imgwidth, imgheight);
-		NSPoint point = NSMakePoint((imgwidth - textwidth) / 2, (imgheight - textheight) / 2 + 1);
+		// Drawn when shown, so that the key follows the light or dark appearance.
+		img = [NSImage imageWithSize:NSMakeSize(imgwidth, imgheight)
+							 flipped:NO
+					  drawingHandler:^BOOL(NSRect rect) {
+						  BOOL dark = NO;
+						  if (@available(macOS 10.14, *))
+							  dark = [[[NSAppearance currentAppearance] bestMatchFromAppearancesWithNames:@[ NSAppearanceNameAqua, NSAppearanceNameDarkAqua ]] isEqual:NSAppearanceNameDarkAqua];
 
-		img = [[NSImage alloc] initWithSize:imgsize];
+						  NSRect key = NSInsetRect(rect, 0.5, 0.5);
+						  [[NSColor colorWithCalibratedWhite:dark ? 0.15 : 0.62 alpha:1] set]; // side of the key
+						  [[NSBezierPath bezierPathWithRoundedRect:key xRadius:3.5 yRadius:3.5] fill];
+						  key.origin.y += 2;
+						  key.size.height -= 2;
+						  NSBezierPath *top = [NSBezierPath bezierPathWithRoundedRect:key xRadius:3.5 yRadius:3.5];
+						  [[NSColor colorWithCalibratedWhite:dark ? 0.38 : 1 alpha:1] set];
+						  [top fill];
+						  [[NSColor colorWithCalibratedWhite:dark ? 0.5 : 0.72 alpha:1] set];
+						  [top stroke];
 
-		[img lockFocus];
-
-		[left drawAtPoint:NSMakePoint(0, 0)
-				 fromRect:NSZeroRect
-				operation:NSCompositingOperationSourceOver
-				 fraction:1];
-		[right drawAtPoint:NSMakePoint(imgsize.width - [right size].width, 0)
-				  fromRect:NSZeroRect
-				 operation:NSCompositingOperationSourceOver
-				  fraction:1];
-
-		int x = [left size].width;
-		int totalwidth = imgsize.width - x - [right size].width;
-		int midwidth = [mid size].width;
-
-		while (totalwidth >= midwidth) {
-			[mid drawAtPoint:NSMakePoint(x, 0)
-					fromRect:NSZeroRect
-				   operation:NSCompositingOperationSourceOver
-					fraction:1];
-			x += midwidth;
-			totalwidth -= midwidth;
-		}
-
-		if (totalwidth) {
-			[mid drawAtPoint:NSMakePoint(x, 0)
-					fromRect:NSMakeRect(0, 0, totalwidth, [mid size].height)
-				   operation:NSCompositingOperationSourceOver
-					fraction:1];
-		}
-
-		[text drawAtPoint:point withAttributes:attrs];
-		[img unlockFocus];
+						  [text drawAtPoint:NSMakePoint((imgwidth - textwidth) / 2, (imgheight - textheight) / 2 + 1)
+							 withAttributes:@{ NSFontAttributeName : font,
+											   NSForegroundColorAttributeName : [NSColor colorWithCalibratedWhite:dark ? 0.95 : 0 alpha:1] }];
+						  return YES;
+					  }];
+		[img setCacheMode:NSImageCacheNever];
 	}
 
 	return img;
@@ -850,20 +829,12 @@ static NSPasteboardType const CSKeyStrokePboardType = @"cx.c3.xee.keystroke";
 		CSAction *action = [[keyboardShortcuts actions] objectAtIndex:row];
 
 		if (action == dropaction) {
-			NSImage *image = [[NSImage alloc] initWithSize:[action imageSizeWithDropSize:dropsize]];
-			[image lockFocus];
-			[action drawAtPoint:NSZeroPoint selected:selected dropBefore:dropbefore dropSize:dropsize];
-			[image unlockFocus];
-			return image;
+			return [action imageWithSelected:selected dropBefore:dropbefore dropSize:dropsize];
 		} else if (row == [self selectedRow] && selected) {
 			if (![[action shortcuts] count]) {
 				return nil;
 			}
-			NSImage *image = [[NSImage alloc] initWithSize:[action imageSizeWithDropSize:NSZeroSize]];
-			[image lockFocus];
-			[action drawAtPoint:NSZeroPoint selected:selected dropBefore:nil dropSize:NSZeroSize];
-			[image unlockFocus];
-			return image;
+			return [action imageWithSelected:selected dropBefore:nil dropSize:NSZeroSize];
 		} else {
 			return [action shortcutsImage];
 		}

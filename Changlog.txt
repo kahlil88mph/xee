@@ -21,4 +21,5 @@
 — Photos open turned the way the camera recorded.
 — The info panel shows readable details and the photo's location.
 — Rename all files in a folder from a pattern.
-— Sharp app and document icons at all sizes.
+— New app icon, and sharp document icons at all sizes.
+— Toolbar, status bar and shortcut keys follow Dark Mode.

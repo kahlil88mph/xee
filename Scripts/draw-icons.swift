@@ -1,13 +1,13 @@
-// Draws the app icon and the document icons at every size, from shapes.
+// Draws the app icon, the document icons and the status bar's symbols at every size.
 //
 // Usage: Scripts/draw-icons.sh (which compiles and runs this)
 //
-// The original artwork by James "Kibo" Parry and Adam Betts stops at 128 pixels. This
-// redraws it. Its hand-made 16 and 32 pixel document icons, in Artwork/, are used as they are.
+// The document icons follow the originals by James "Kibo" Parry and Adam Betts, kept in Artwork/.
 import AppKit
 
 let arguments = CommandLine.arguments
-let artwork = arguments[1], appicon = arguments[2], work = arguments[3]
+let catalog = arguments[1], work = arguments[2], artwork = arguments[3]
+let appicon = "\(catalog)/Xee.appiconset"
 
 func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor {
 	return CGColor(srgbRed: r / 255, green: g / 255, blue: b / 255, alpha: a)
@@ -34,75 +34,79 @@ func shadow(_ c: CGContext, _ dx: CGFloat, _ dy: CGFloat, _ blur: CGFloat, _ col
 	c.setShadow(offset: CGSize(width: dx * s, height: -dy * s), blur: blur * s, color: color)
 }
 
-// The green X with an eye.
-let eye = CGRect(x: 158, y: 38, width: 160, height: 160)
-func arms() -> [CGPath] {
-	let a = CGMutablePath()
-	a.move(to: CGPoint(x: 135, y: 138))
-	a.addCurve(to: CGPoint(x: 235, y: 272), control1: CGPoint(x: 142, y: 190), control2: CGPoint(x: 185, y: 222))
-	a.addCurve(to: CGPoint(x: 338, y: 468), control1: CGPoint(x: 295, y: 335), control2: CGPoint(x: 328, y: 395))
-	let b = CGMutablePath()
-	b.move(to: CGPoint(x: 333, y: 188))
-	b.addCurve(to: CGPoint(x: 235, y: 272), control1: CGPoint(x: 333, y: 232), control2: CGPoint(x: 290, y: 248))
-	b.addCurve(to: CGPoint(x: 132, y: 416), control1: CGPoint(x: 165, y: 302), control2: CGPoint(x: 130, y: 335))
-	return [b, a]
-}
-
-func drawFigure(_ c: CGContext) {
-	// The shadow it casts, leaning to the right.
+// The app: an open ring, which is also a C, around an eye.
+func drawApp(_ c: CGContext) {
+	let tile = CGPath(roundedRect: CGRect(x: 50, y: 50, width: 412, height: 412), cornerWidth: 93, cornerHeight: 93, transform: nil)
 	c.saveGState()
-	let away: CGFloat = 4000
-	shadow(c, away, 0, 30, rgb(0, 0, 0, 0.42))
-	c.concatenate(CGAffineTransform(a: 1, b: 0, c: -0.42, d: 0.81, tx: 0.42 * 470 - away, ty: 470 * 0.19))
-	let silhouette = CGMutablePath()
-	for arm in arms() { silhouette.addPath(arm.copy(strokingWithWidth: 54, lineCap: .round, lineJoin: .round, miterLimit: 1)) }
-	c.beginTransparencyLayer(auxiliaryInfo: nil)
-	c.setFillColor(rgb(0, 0, 0))
-	c.addPath(silhouette); c.fillPath()
-	c.fillEllipse(in: eye)
-	c.endTransparencyLayer()
-	c.restoreGState()
-
-	c.setLineCap(.round)
-	for arm in arms() {
-		let layers: [(CGFloat, CGColor)] = [(60, rgb(0, 70, 0)), (53, rgb(0, 86, 0)), (46, rgb(8, 99, 0)), (38, rgb(28, 107, 0)),
-											(31, rgb(48, 113, 0)), (24, rgb(64, 119, 0)), (17, rgb(56, 127, 0)), (12, rgb(30, 150, 0)), (6, rgb(0, 205, 0))]
-		for (width, color) in layers {
-			c.addPath(arm); c.setLineWidth(width); c.setStrokeColor(color); c.strokePath()
-		}
-	}
-	for p in [CGPoint(x: 133, y: 134), CGPoint(x: 319, y: 184), CGPoint(x: 235, y: 271), CGPoint(x: 152, y: 327)] {
-		c.drawRadialGradient(gradient([(0, rgb(235, 255, 235)), (0.4, rgb(170, 240, 170, 0.8)), (1, rgb(60, 200, 60, 0))]),
-							 startCenter: p, startRadius: 0, endCenter: p, endRadius: 13, options: [])
-	}
-
-	// The eye, glowing.
-	c.saveGState()
-	shadow(c, 0, 0, 34, rgb(200, 255, 40))
-	c.setFillColor(rgb(220, 255, 80)); c.fillEllipse(in: eye)
+	shadow(c, 0, 5, 12, rgb(0, 0, 0, 0.35))
+	c.setFillColor(rgb(40, 80, 160)); c.addPath(tile); c.fillPath()
 	c.restoreGState()
 	c.saveGState()
-	c.addEllipse(in: eye); c.clip()
-	c.drawLinearGradient(gradient([(0, rgb(196, 246, 0)), (0.18, rgb(214, 250, 70)), (0.36, rgb(255, 255, 255)), (0.62, rgb(255, 255, 255)), (1, rgb(150, 214, 110))]),
-						 start: CGPoint(x: 178, y: 62), end: CGPoint(x: 300, y: 178), options: [.drawsBeforeStartLocation, .drawsAfterEndLocation])
+	c.addPath(tile); c.clip()
+	c.drawLinearGradient(gradient([(0, rgb(48, 196, 200)), (0.5, rgb(38, 124, 206)), (1, rgb(58, 62, 168))]),
+						 start: CGPoint(x: 120, y: 50), end: CGPoint(x: 392, y: 462), options: [])
 	c.restoreGState()
-	c.setStrokeColor(rgb(110, 180, 50)); c.setLineWidth(4); c.strokeEllipse(in: eye.insetBy(dx: 2, dy: 2))
+
+	let middle = CGPoint(x: 256, y: 256), gap: CGFloat = 0.72
+	c.saveGState()
+	shadow(c, 0, 5, 12, rgb(10, 20, 70, 0.45))
+	c.setStrokeColor(rgb(255, 255, 255)); c.setLineWidth(46); c.setLineCap(.round)
+	c.addArc(center: middle, radius: 130, startAngle: gap, endAngle: 2 * .pi - gap, clockwise: false)
+	c.strokePath()
+	c.restoreGState()
 
 	func disc(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ color: CGColor) {
 		c.setFillColor(color); c.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
 	}
-	disc(216, 93, 35, rgb(58, 128, 40))
-	disc(216, 93, 28, rgb(100, 176, 72))
-	disc(215, 92, 19, rgb(0, 0, 0))
-	disc(206, 81, 6, rgb(255, 255, 255))
+	c.saveGState()
+	shadow(c, 0, 4, 10, rgb(10, 20, 70, 0.45))
+	disc(256, 256, 72, rgb(255, 196, 40))
+	c.restoreGState()
+	c.drawRadialGradient(gradient([(0, rgb(255, 232, 120)), (0.65, rgb(255, 190, 40)), (1, rgb(236, 130, 20))]),
+						 startCenter: middle, startRadius: 0, endCenter: middle, endRadius: 72, options: [])
+	disc(256, 256, 38, rgb(24, 26, 60))
+	disc(240, 238, 12, rgb(255, 255, 255))
 }
 
-func drawSmallFigure(_ c: CGContext, raisedBy up: CGFloat = 0) {
+// The app's icon in the corner of a document.
+func drawBadge(_ c: CGContext) {
 	c.saveGState()
-	c.translateBy(x: 244, y: 258 - up)
-	c.scaleBy(x: 0.505, y: 0.505)
-	drawFigure(c)
+	c.translateBy(x: 266, y: 262)
+	c.scaleBy(x: 0.5, y: 0.5)
+	drawApp(c)
 	c.restoreGState()
+}
+
+// Status bar symbols, in one color: macOS tints them. Drawn in an 18 x 18 space.
+func drawSymbol(_ c: CGContext, _ name: String) {
+	c.scaleBy(x: 512 / 18, y: 512 / 18)
+	c.setStrokeColor(rgb(0, 0, 0)); c.setFillColor(rgb(0, 0, 0))
+	c.setLineWidth(1.5); c.setLineCap(.round); c.setLineJoin(.round)
+	func lines(_ points: [(CGFloat, CGFloat)], closed: Bool = false) {
+		c.addLines(between: points.map { CGPoint(x: $0.0, y: $0.1) })
+		if closed { c.closePath() }
+	}
+	switch name {
+	case "zoom":
+		c.strokeEllipse(in: CGRect(x: 6.25, y: 2.25, width: 9, height: 9))
+		c.setLineWidth(2.2); lines([(7.3, 10.2), (2.8, 14.9)]); c.strokePath()
+	case "filesize":
+		lines([(10.25, 1.75), (3.75, 1.75), (3.75, 16.25), (14.25, 16.25), (14.25, 5.75)], closed: true); c.strokePath()
+		lines([(10.25, 1.75), (10.25, 5.75), (14.25, 5.75)]); c.strokePath()
+	case "frames":
+		c.addPath(CGPath(roundedRect: CGRect(x: 2.75, y: 1.75, width: 12.5, height: 14.5), cornerWidth: 1.2, cornerHeight: 1.2, transform: nil)); c.strokePath()
+		c.setLineWidth(1); lines([(5.5, 2), (5.5, 16)]); c.strokePath(); lines([(12.5, 2), (12.5, 16)]); c.strokePath()
+		lines([(5.5, 9), (12.5, 9)]); c.strokePath()
+		for y: CGFloat in [4.3, 7.4, 10.6, 13.7] { lines([(3.2, y), (5.2, y)]); c.strokePath(); lines([(12.8, y), (14.8, y)]); c.strokePath() }
+	default: // size
+		for (x, y) in [(2.25, 2.25), (15.75, 2.25), (2.25, 15.75), (15.75, 15.75)] as [(CGFloat, CGFloat)] {
+			let dx: CGFloat = x < 9 ? 3.2 : -3.2, dy: CGFloat = y < 9 ? 3.2 : -3.2
+			lines([(x + dx, y), (x, y), (x, y + dy)]); c.strokePath()
+		}
+		for (dx, dy) in [(0, -1), (0, 1), (-1, 0), (1, 0)] as [(CGFloat, CGFloat)] {
+			lines([(9 + dx * 5.6, 9 + dy * 5.6), (9 + dx * 2.8 + dy * 2.4, 9 + dy * 2.8 + dx * 2.4), (9 + dx * 2.8 - dy * 2.4, 9 + dy * 2.8 - dx * 2.4)], closed: true); c.fillPath()
+		}
+	}
 }
 
 func drawText(_ c: CGContext, _ text: String, in box: CGRect) {
@@ -142,7 +146,7 @@ func drawPicture(_ c: CGContext, _ label: String, _ color: CGColor) {
 	c.setFillColor(color); c.fill(tag)
 	c.restoreGState()
 	drawText(c, label, in: tag.insetBy(dx: 18, dy: 19))
-	drawSmallFigure(c)
+	drawBadge(c)
 }
 
 // The Amiga's bouncing ball, for its picture format.
@@ -223,24 +227,25 @@ func drawBox(_ c: CGContext, _ label: String?) {
 	if let label = label {
 		c.saveGState()
 		shadow(c, 0, 2, 5, rgb(0, 0, 0, 0.5))
-		drawText(c, label, in: CGRect(x: 100, y: 376, width: 190, height: 72))
+		drawText(c, label, in: CGRect(x: 86, y: 380, width: 186, height: 66))
 		c.restoreGState()
 	}
-	drawSmallFigure(c, raisedBy: 22)
+	drawBadge(c)
 }
 
 func write(_ data: Data, _ path: String) { try! data.write(to: URL(fileURLWithPath: path)) }
 
 for (points, scale) in [(16, 1), (16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2), (512, 1), (512, 2)] {
-	write(render(points * scale, drawFigure), "\(appicon)/icon_\(points)x\(points)\(scale == 2 ? "@2x" : "").png")
+	write(render(points * scale, drawApp), "\(appicon)/icon_\(points)x\(points)\(scale == 2 ? "@2x" : "").png")
 }
 
 let brown = rgb(153, 102, 51)
 let colors: [String: CGColor] = ["bmp": rgb(0, 153, 255), "gif": rgb(0, 0, 255), "icns": rgb(230, 214, 0), "ico": rgb(230, 214, 0), "jp2": rgb(255, 0, 153),
 								 "jpeg": rgb(204, 0, 0), "pict": rgb(153, 204, 0), "png": rgb(0, 153, 0), "psd": rgb(153, 0, 204), "tiff": rgb(255, 153, 0)]
-let names = try! FileManager.default.contentsOfDirectory(atPath: artwork).filter { $0.hasSuffix(".iconset") }.sorted()
-for file in names {
-	let name = String(file.dropLast(8)), out = "\(work)/\(file)"
+let names = ["archive", "bmp", "cbr", "cbz", "dng", "exr", "fax", "fpx", "gif", "icns", "ico", "ilbm", "jp2", "jpeg", "pcx", "pic", "pict",
+			 "png", "pntg", "psd", "qtif", "raw", "sgi", "tga", "tiff", "xbm"]
+for name in names {
+	let out = "\(work)/\(name).iconset"
 	try! FileManager.default.createDirectory(atPath: out, withIntermediateDirectories: true)
 	func draw(_ c: CGContext) {
 		switch name {
@@ -249,11 +254,15 @@ for file in names {
 		default: drawPicture(c, name.uppercased(), colors[name] ?? brown)
 		}
 	}
-	// The hand-made small sizes, and drawn ones up to 512 pixels.
-	for (from, to) in [("16x16", "16x16"), ("32x32", "16x16@2x"), ("32x32", "32x32")] {
-		try! FileManager.default.copyItem(atPath: "\(artwork)/\(file)/icon_\(from).png", toPath: "\(out)/icon_\(to).png")
-	}
-	for (points, scale) in [(32, 2), (128, 1), (128, 2), (256, 1), (256, 2)] {
+	// Nothing drawn beats the hand-made original at 16 pixels.
+	try! FileManager.default.copyItem(atPath: "\(artwork)/\(name).iconset/icon_16x16.png", toPath: "\(out)/icon_16x16.png")
+	for (points, scale) in [(16, 2), (32, 1), (32, 2), (128, 1), (128, 2), (256, 1), (256, 2)] {
 		write(render(points * scale, draw), "\(out)/icon_\(points)x\(points)\(scale == 2 ? "@2x" : "").png")
+	}
+}
+
+for name in ["filesize", "frames", "size", "zoom"] {
+	for (pixels, suffix) in [(18, ""), (36, "@2x")] {
+		write(render(pixels) { drawSymbol($0, name) }, "\(catalog)/\(name).imageset/\(name)\(suffix).png")
 	}
 }

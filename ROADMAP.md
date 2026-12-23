@@ -21,8 +21,9 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 
 ## Before any public release
 
-- **Name and bundle ID: still to choose.** MacPaw sells "Xee³", so the continuation needs its own
-  name and identifier. Both are set in `Config/App.xcconfig`; `Scripts/release.sh` refuses to make
+- **Name and bundle ID: still to settle.** MacPaw sells "Xee³", so the continuation needs its own
+  name and identifier. The working name is Cee; it is one letter from Xee and can sound the same,
+  so get it checked before release. The identifier is still Xee's. Both are set in `Config/App.xcconfig`; `Scripts/release.sh` refuses to make
   a public build until they change.
 - **License: found.** The author released Xee 2 into the public domain (its About box says so, and
   the Google Code archive lists it as BSD). XADMaster and UniversalDetector are LGPL 2.1, so the
@@ -221,3 +222,13 @@ Branch `m7-distribution`.
 - [ ] Try a release on macOS 10.13, on an Intel Mac with a current macOS, and on Apple Silicon.
   Only run on an Intel Mac with macOS 13 so far.
 - [ ] Choose the name, then publish the source and the first release.
+
+### M8: Appearance (done)
+Branch `m8-appearance`.
+- [x] Dark Mode: toolbar icons and the status bar's symbols are templates that macOS tints, status
+  bar text uses the system text color (it was always black), and shortcut keys in Preferences are
+  drawn for the current mode. They change when the mode does. Colors chosen in Preferences for
+  the window background stay as chosen.
+- [x] New app icon, an open ring around an eye, also in the corner of document icons in place of
+  Xee's X. Drawn by `Scripts/draw-icons.sh`.
+- [ ] Separate dark and tinted app icons for macOS 26: needs Xcode 26's Icon Composer.
