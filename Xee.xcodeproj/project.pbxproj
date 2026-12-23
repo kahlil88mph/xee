@@ -14,6 +14,7 @@
 		78846F036A5E4FF8B8E7709B /* XeeBrowsingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 10F03CF2A1C74FEEB5A1F2A3 /* XeeBrowsingTests.m */; };
 		E9EB02431A9D48A999DF032B /* XeeFileManagementTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 7FCD9F500016428DBC7C481C /* XeeFileManagementTests.m */; };
 		139FBDAE1E62DAB1ACC62A18 /* XeeEditingTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 061D78353D40EE510A5C2113 /* XeeEditingTests.m */; };
+		3E6EB3DD4182635E8EC1611A /* XeeDistributionTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0D433D6EE0DE59A0D1C7B69F /* XeeDistributionTests.m */; };
 		EAF8A10C0D418F3BBD172C1E /* XeeAppIntegrationTests.m in Sources */ = {isa = PBXBuildFile; fileRef = E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */; };
 		2E22731B6349E0DC294BA0E3 /* XADMaster.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 9FBB1EEFE7506E71E3C89E82 /* XADMaster.framework */; };
 		0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */ = {isa = PBXBuildFile; fileRef = 0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */; };
@@ -41,6 +42,8 @@
 		AA7E78DD1BC143F9BF3016F5 /* XeeBatchRename.m in Sources */ = {isa = PBXBuildFile; fileRef = 4E2386120A614C1C9E62597A /* XeeBatchRename.m */; };
 		A0B6BB4256D7458189D85C3A /* XeeFileOperations.m in Sources */ = {isa = PBXBuildFile; fileRef = E398AC7CEEDC464596583700 /* XeeFileOperations.m */; };
 		D64740B070FFA7C31480C078 /* XeeImageMetadata.m in Sources */ = {isa = PBXBuildFile; fileRef = 448DC4EEE8087FADFF2529F5 /* XeeImageMetadata.m */; };
+		9B94CF13AD85A4AA37F9A3D0 /* XeeApplicationName.m in Sources */ = {isa = PBXBuildFile; fileRef = 3F17C93F18A76C31E9095659 /* XeeApplicationName.m */; };
+		3A4FB745DF5A34326ED6C77E /* XeeUpdater.m in Sources */ = {isa = PBXBuildFile; fileRef = 36C8E410812A28D0A5FF68F9 /* XeeUpdater.m */; };
 		ABF1B74074CE44A88E581EBA /* XeeWebPLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 948BB884BC7747AFAC8F593A /* XeeWebPLoader.m */; };
 		48BB7459C19C4D2AB76CBAB1 /* XeeAVIFLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 8309949F801F4156A5C96D2F /* XeeAVIFLoader.m */; };
 		1B1D4F700B000077009AA7EB /* XeeMayaLoader.m in Sources */ = {isa = PBXBuildFile; fileRef = 1B1D4F6F0B000077009AA7EB /* XeeMayaLoader.m */; };
@@ -103,6 +106,7 @@
 		1BE782AE10A74D5C007EA6F6 /* PasswordPanel.xib in Resources */ = {isa = PBXBuildFile; fileRef = 1BE782AC10A74D5C007EA6F6 /* PasswordPanel.xib */; };
 		1BE782B910A77EE1007EA6F6 /* XeePasswordPanel.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BE782B810A77EE1007EA6F6 /* XeePasswordPanel.m */; };
 		1BE7849210ABA3AE007EA6F6 /* Credits.rtf in Resources */ = {isa = PBXBuildFile; fileRef = 1BDBF88308E9E7E800C83392 /* Credits.rtf */; };
+		7CB1AD573113F1ECC3A379AA /* Acknowledgements.txt in Resources */ = {isa = PBXBuildFile; fileRef = DA0FE26833F7DBC2A53AEF16 /* Acknowledgements.txt */; };
 		1BE7D7BE0B2E4739009166F5 /* XeeTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BE7D7BD0B2E4739009166F5 /* XeeTool.m */; };
 		1BE7D7CC0B2F58F4009166F5 /* XeeMoveTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BE7D7CB0B2F58F4009166F5 /* XeeMoveTool.m */; };
 		1BE7D7D10B2F58FD009166F5 /* XeeCropTool.m in Sources */ = {isa = PBXBuildFile; fileRef = 1BE7D7D00B2F58FD009166F5 /* XeeCropTool.m */; };
@@ -371,6 +375,34 @@
 		6BE726502709479FB6556AA4 /* scale_any.c in Sources */ = {isa = PBXBuildFile; fileRef = C0A931A960BB4336A867D268 /* scale_any.c */; };
 		730D231A12584089AAA4C66B /* scale_common.c in Sources */ = {isa = PBXBuildFile; fileRef = 1CF7EE689E1D4ADD90EB652D /* scale_common.c */; };
 		57F1CCBDF106487696496712 /* libavif.a in Frameworks */ = {isa = PBXBuildFile; fileRef = F9EE17FC43C14A6E876AA4BA /* libavif.a */; };
+		8D9EADDB8574858E44548D3C /* Sparkle.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 357DABC9D9A6E6E0A432EDD1 /* Sparkle.framework */; };
+		A172C2C95D2DA4B198B9E944 /* Sparkle.framework in Copy Frameworks */ = {isa = PBXBuildFile; fileRef = 357DABC9D9A6E6E0A432EDD1 /* Sparkle.framework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		B472B20B716CAC0944400CD2 /* archive.icns in Resources */ = {isa = PBXBuildFile; fileRef = 36726A3CB83E8C75ADAD26FC /* archive.icns */; };
+		0A852D6996173BCF12D65C39 /* bmp.icns in Resources */ = {isa = PBXBuildFile; fileRef = D50AB4765A34C8F03AE6B754 /* bmp.icns */; };
+		A310921DAE1C4529832B29AF /* cbr.icns in Resources */ = {isa = PBXBuildFile; fileRef = 1584882C692508CC611220EE /* cbr.icns */; };
+		FB2DCB70F26BB052C678A033 /* cbz.icns in Resources */ = {isa = PBXBuildFile; fileRef = 10354BF50C8907909FFBA7C2 /* cbz.icns */; };
+		7B96D21FF3FB4A5BC4A07AD9 /* dng.icns in Resources */ = {isa = PBXBuildFile; fileRef = F12B8EE79BB4D74F15718762 /* dng.icns */; };
+		616213812FC9B5514C315FF3 /* exr.icns in Resources */ = {isa = PBXBuildFile; fileRef = E49B6A44029E6766B8B04FEE /* exr.icns */; };
+		4A490DFC46BB84B29AD635BD /* fax.icns in Resources */ = {isa = PBXBuildFile; fileRef = 660C6611FDB7E88DD17AFCA3 /* fax.icns */; };
+		ED98E730C76671F618ADD00A /* fpx.icns in Resources */ = {isa = PBXBuildFile; fileRef = C5D55F9FF2BA42CE0CFC8957 /* fpx.icns */; };
+		14513819D224D34128255EDB /* gif.icns in Resources */ = {isa = PBXBuildFile; fileRef = 84B8F294A9171F239805857C /* gif.icns */; };
+		D231FE0A3E87793A9BE5FEC6 /* icns.icns in Resources */ = {isa = PBXBuildFile; fileRef = B01054BA71E88B60CBA11C00 /* icns.icns */; };
+		8653BCC442B2DD6E36B6B926 /* ico.icns in Resources */ = {isa = PBXBuildFile; fileRef = 0862146078F6550AE17686F5 /* ico.icns */; };
+		5978A7A70D4047E5E96DA374 /* ilbm.icns in Resources */ = {isa = PBXBuildFile; fileRef = E6116BE70924BADCB3686D76 /* ilbm.icns */; };
+		A31B37B2669C43EA8AD103B8 /* jp2.icns in Resources */ = {isa = PBXBuildFile; fileRef = 41EBF364000D2E86500A1AB3 /* jp2.icns */; };
+		EFA8CEF5B4B4CCD4F894FF14 /* jpeg.icns in Resources */ = {isa = PBXBuildFile; fileRef = F99842A5CD9A2497A3AB8CFC /* jpeg.icns */; };
+		81CE30559B1B49F9C47A742B /* pcx.icns in Resources */ = {isa = PBXBuildFile; fileRef = 4888AB6A3C652D25051A16DB /* pcx.icns */; };
+		0D3BD829CFC16B3F65C29CD5 /* pic.icns in Resources */ = {isa = PBXBuildFile; fileRef = 1B4846955E61D743C11A9E3F /* pic.icns */; };
+		9C385A99E81C21CD49A125DB /* pict.icns in Resources */ = {isa = PBXBuildFile; fileRef = 4B3B2BE959E242D01B878B2E /* pict.icns */; };
+		E38A2311EF04BA0DF511B0DD /* png.icns in Resources */ = {isa = PBXBuildFile; fileRef = E3DD0F423ABC49B4BBF99393 /* png.icns */; };
+		7812B030BACE168FA6D905BD /* pntg.icns in Resources */ = {isa = PBXBuildFile; fileRef = 166DF845A24D05E3409B5B25 /* pntg.icns */; };
+		CE01D7A1F399AB7265EC2F0E /* psd.icns in Resources */ = {isa = PBXBuildFile; fileRef = B74D42BFB79BF1C9A23A0F24 /* psd.icns */; };
+		7BD6C454971070B371E21A2E /* qtif.icns in Resources */ = {isa = PBXBuildFile; fileRef = E979FCD88E56EC538AB5AA2C /* qtif.icns */; };
+		C3E5F5EA0F709656DBD566BC /* raw.icns in Resources */ = {isa = PBXBuildFile; fileRef = 15371EA5614E4C8288C87A1E /* raw.icns */; };
+		72790906DBFB0DE30DA74EBA /* sgi.icns in Resources */ = {isa = PBXBuildFile; fileRef = B1B55B9F1D141D8E1C5BBE34 /* sgi.icns */; };
+		E1144B95756D8DCF7EBFA78D /* tga.icns in Resources */ = {isa = PBXBuildFile; fileRef = FB92C67BA994C808C07B4913 /* tga.icns */; };
+		3BA1D4BFC2E9403E65410B3E /* tiff.icns in Resources */ = {isa = PBXBuildFile; fileRef = 8693DD6BBFD4D5A5512623C0 /* tiff.icns */; };
+		F0B66080EEC8EF93FB92F913 /* xbm.icns in Resources */ = {isa = PBXBuildFile; fileRef = 7070794DE9EB7A27DCEF5893 /* xbm.icns */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -467,6 +499,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				A172C2C95D2DA4B198B9E944 /* Sparkle.framework in Copy Frameworks */,
 				1BECC3FF1082A7B7000385AB /* UniversalDetector.framework in Copy Frameworks */,
 				1BECC4001082A7B7000385AB /* XADMaster.framework in Copy Frameworks */,
 			);
@@ -483,6 +516,7 @@
 		10F03CF2A1C74FEEB5A1F2A3 /* XeeBrowsingTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeBrowsingTests.m; sourceTree = "<group>"; };
 		7FCD9F500016428DBC7C481C /* XeeFileManagementTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeFileManagementTests.m; sourceTree = "<group>"; };
 		061D78353D40EE510A5C2113 /* XeeEditingTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeEditingTests.m; sourceTree = "<group>"; };
+		0D433D6EE0DE59A0D1C7B69F /* XeeDistributionTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeDistributionTests.m; sourceTree = "<group>"; };
 		E1FC1CC3B0F65B7FA265C004 /* XeeAppIntegrationTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeAppIntegrationTests.m; sourceTree = "<group>"; };
 		0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeePNGLoaderTests.m; sourceTree = "<group>"; };
 		7A06EB100098AAFEE3A49045 /* pnglibconf.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = pnglibconf.h; sourceTree = "<group>"; };
@@ -510,11 +544,15 @@
 		D67A393942CC4BA4A08CD7C4 /* XeeBatchRename.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeBatchRename.h; sourceTree = "<group>"; };
 		FA2234E724F447F0A4BF0FED /* XeeFileOperations.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeFileOperations.h; sourceTree = "<group>"; };
 		96743D9D67CCC9A5A886DF42 /* XeeImageMetadata.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeImageMetadata.h; sourceTree = "<group>"; };
+		C42DEA8CF191C668F6A2FA8F /* XeeApplicationName.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeApplicationName.h; sourceTree = "<group>"; };
+		CDF86A7696E0B592924A3282 /* XeeUpdater.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeUpdater.h; sourceTree = "<group>"; };
 		B11C49C8D4464C42BFF41D35 /* XeeAnimatedImage.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeAnimatedImage.m; sourceTree = "<group>"; };
 		8DB77B78A5F84DE5BC68717B /* XeeThumbnailStrip.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeThumbnailStrip.m; sourceTree = "<group>"; };
 		4E2386120A614C1C9E62597A /* XeeBatchRename.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeBatchRename.m; sourceTree = "<group>"; };
 		E398AC7CEEDC464596583700 /* XeeFileOperations.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeFileOperations.m; sourceTree = "<group>"; };
 		448DC4EEE8087FADFF2529F5 /* XeeImageMetadata.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeImageMetadata.m; sourceTree = "<group>"; };
+		3F17C93F18A76C31E9095659 /* XeeApplicationName.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeApplicationName.m; sourceTree = "<group>"; };
+		36C8E410812A28D0A5FF68F9 /* XeeUpdater.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeUpdater.m; sourceTree = "<group>"; };
 		FE33D4316D144F49B86A48FD /* XeeWebPLoader.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeWebPLoader.h; sourceTree = "<group>"; };
 		948BB884BC7747AFAC8F593A /* XeeWebPLoader.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeWebPLoader.m; sourceTree = "<group>"; };
 		04C142D2A3A14F58A627C1CB /* XeeAVIFLoader.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeAVIFLoader.h; sourceTree = "<group>"; };
@@ -619,6 +657,7 @@
 		1BCA06960E9C3CDD0016D207 /* XeeListSource.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeListSource.h; sourceTree = "<group>"; };
 		1BCA06970E9C3CDD0016D207 /* XeeListSource.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeListSource.m; sourceTree = "<group>"; };
 		1BDBF88308E9E7E800C83392 /* Credits.rtf */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.rtf; path = Credits.rtf; sourceTree = "<group>"; };
+		DA0FE26833F7DBC2A53AEF16 /* Acknowledgements.txt */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text; path = Acknowledgements.txt; sourceTree = "<group>"; };
 		1BDBF90C08EC663100C83392 /* XeeStatusBar.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeStatusBar.h; sourceTree = "<group>"; };
 		1BDBF90D08EC663100C83392 /* XeeStatusBar.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = XeeStatusBar.m; sourceTree = "<group>"; };
 		1BDC0598087EE3FF005E88BD /* XeeImage.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = XeeImage.h; sourceTree = "<group>"; };
@@ -1002,6 +1041,34 @@
 		C0A931A960BB4336A867D268 /* scale_any.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = third_party/libyuv/source/scale_any.c; sourceTree = "<group>"; };
 		1CF7EE689E1D4ADD90EB652D /* scale_common.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = third_party/libyuv/source/scale_common.c; sourceTree = "<group>"; };
 		F9EE17FC43C14A6E876AA4BA /* libavif.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libavif.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		357DABC9D9A6E6E0A432EDD1 /* Sparkle.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Sparkle.framework; path = Vendor/Sparkle/Sparkle.framework; sourceTree = SOURCE_ROOT; };
+		3941494834AB11B8121583B4 /* App.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = App.xcconfig; path = Config/App.xcconfig; sourceTree = SOURCE_ROOT; };
+		36726A3CB83E8C75ADAD26FC /* archive.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = archive.icns; sourceTree = "<group>"; };
+		D50AB4765A34C8F03AE6B754 /* bmp.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = bmp.icns; sourceTree = "<group>"; };
+		1584882C692508CC611220EE /* cbr.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = cbr.icns; sourceTree = "<group>"; };
+		10354BF50C8907909FFBA7C2 /* cbz.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = cbz.icns; sourceTree = "<group>"; };
+		F12B8EE79BB4D74F15718762 /* dng.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = dng.icns; sourceTree = "<group>"; };
+		E49B6A44029E6766B8B04FEE /* exr.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = exr.icns; sourceTree = "<group>"; };
+		660C6611FDB7E88DD17AFCA3 /* fax.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = fax.icns; sourceTree = "<group>"; };
+		C5D55F9FF2BA42CE0CFC8957 /* fpx.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = fpx.icns; sourceTree = "<group>"; };
+		84B8F294A9171F239805857C /* gif.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = gif.icns; sourceTree = "<group>"; };
+		B01054BA71E88B60CBA11C00 /* icns.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = icns.icns; sourceTree = "<group>"; };
+		0862146078F6550AE17686F5 /* ico.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = ico.icns; sourceTree = "<group>"; };
+		E6116BE70924BADCB3686D76 /* ilbm.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = ilbm.icns; sourceTree = "<group>"; };
+		41EBF364000D2E86500A1AB3 /* jp2.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = jp2.icns; sourceTree = "<group>"; };
+		F99842A5CD9A2497A3AB8CFC /* jpeg.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = jpeg.icns; sourceTree = "<group>"; };
+		4888AB6A3C652D25051A16DB /* pcx.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = pcx.icns; sourceTree = "<group>"; };
+		1B4846955E61D743C11A9E3F /* pic.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = pic.icns; sourceTree = "<group>"; };
+		4B3B2BE959E242D01B878B2E /* pict.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = pict.icns; sourceTree = "<group>"; };
+		E3DD0F423ABC49B4BBF99393 /* png.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = png.icns; sourceTree = "<group>"; };
+		166DF845A24D05E3409B5B25 /* pntg.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = pntg.icns; sourceTree = "<group>"; };
+		B74D42BFB79BF1C9A23A0F24 /* psd.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = psd.icns; sourceTree = "<group>"; };
+		E979FCD88E56EC538AB5AA2C /* qtif.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = qtif.icns; sourceTree = "<group>"; };
+		15371EA5614E4C8288C87A1E /* raw.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = raw.icns; sourceTree = "<group>"; };
+		B1B55B9F1D141D8E1C5BBE34 /* sgi.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = sgi.icns; sourceTree = "<group>"; };
+		FB92C67BA994C808C07B4913 /* tga.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = tga.icns; sourceTree = "<group>"; };
+		8693DD6BBFD4D5A5512623C0 /* tiff.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = tiff.icns; sourceTree = "<group>"; };
+		7070794DE9EB7A27DCEF5893 /* xbm.icns */ = {isa = PBXFileReference; lastKnownFileType = image.icns; path = xbm.icns; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1051,6 +1118,7 @@
 				1B3D30D909351D7A00345FD0 /* Carbon.framework in Frameworks */,
 				1BFF73290B6AF5C500E0900B /* IOKit.framework in Frameworks */,
 				7FC411DE17DC0A8600626F23 /* libz.tbd in Frameworks */,
+				8D9EADDB8574858E44548D3C /* Sparkle.framework in Frameworks */,
 				1BECC3C81082A788000385AB /* UniversalDetector.framework in Frameworks */,
 				1BECC3C91082A788000385AB /* XADMaster.framework in Frameworks */,
 				558A1F6C1E70E74900C41ADA /* libungif.a in Frameworks */,
@@ -1248,11 +1316,15 @@
 				D67A393942CC4BA4A08CD7C4 /* XeeBatchRename.h */,
 				FA2234E724F447F0A4BF0FED /* XeeFileOperations.h */,
 				96743D9D67CCC9A5A886DF42 /* XeeImageMetadata.h */,
+				C42DEA8CF191C668F6A2FA8F /* XeeApplicationName.h */,
+				CDF86A7696E0B592924A3282 /* XeeUpdater.h */,
 				B11C49C8D4464C42BFF41D35 /* XeeAnimatedImage.m */,
 				8DB77B78A5F84DE5BC68717B /* XeeThumbnailStrip.m */,
 				4E2386120A614C1C9E62597A /* XeeBatchRename.m */,
 				E398AC7CEEDC464596583700 /* XeeFileOperations.m */,
 				448DC4EEE8087FADFF2529F5 /* XeeImageMetadata.m */,
+				3F17C93F18A76C31E9095659 /* XeeApplicationName.m */,
+				36C8E410812A28D0A5FF68F9 /* XeeUpdater.m */,
 				FE33D4316D144F49B86A48FD /* XeeWebPLoader.h */,
 				948BB884BC7747AFAC8F593A /* XeeWebPLoader.m */,
 				04C142D2A3A14F58A627C1CB /* XeeAVIFLoader.h */,
@@ -1544,7 +1616,10 @@
 				1BF28B750B5B1A9D00481BED /* SlideshowDelayPanel.xib */,
 				1BE782AC10A74D5C007EA6F6 /* PasswordPanel.xib */,
 				1BDBF88308E9E7E800C83392 /* Credits.rtf */,
+				F5A85D3EF39B7495091265C9 /* DocumentIcons */,
+				DA0FE26833F7DBC2A53AEF16 /* Acknowledgements.txt */,
 				1B262E6508BF97B000648EBC /* Localizable.strings */,
+				3941494834AB11B8121583B4 /* App.xcconfig */,
 				8D15AC360486D014006FF6A4 /* Info.plist */,
 				089C165FFE840EACC02AAC07 /* InfoPlist.strings */,
 				1B2823C60C63F33800AA7D9C /* jpeg_quant.txt */,
@@ -1558,6 +1633,7 @@
 			isa = PBXGroup;
 			children = (
 				1BECC3C41082A779000385AB /* Local frameworks */,
+				357DABC9D9A6E6E0A432EDD1 /* Sparkle.framework */,
 				5571AAA81E70A3DF00697829 /* Security.framework */,
 				7FC411DD17DC0A8600626F23 /* libz.tbd */,
 				1058C7A7FEA54F5311CA2CBB /* Cocoa.framework */,
@@ -1591,6 +1667,7 @@
 				10F03CF2A1C74FEEB5A1F2A3 /* XeeBrowsingTests.m */,
 				7FCD9F500016428DBC7C481C /* XeeFileManagementTests.m */,
 				061D78353D40EE510A5C2113 /* XeeEditingTests.m */,
+				0D433D6EE0DE59A0D1C7B69F /* XeeDistributionTests.m */,
 				0B9425B46856E0E79958DD01 /* XeePNGLoaderTests.m */,
 				557CBAC11E8AC3D4008A96AE /* Info.plist */,
 			);
@@ -1795,6 +1872,39 @@
 				1CF7EE689E1D4ADD90EB652D /* scale_common.c */,
 			);
 			path = libavif;
+			sourceTree = "<group>";
+		};
+		F5A85D3EF39B7495091265C9 /* DocumentIcons */ = {
+			isa = PBXGroup;
+			children = (
+				36726A3CB83E8C75ADAD26FC /* archive.icns */,
+				D50AB4765A34C8F03AE6B754 /* bmp.icns */,
+				1584882C692508CC611220EE /* cbr.icns */,
+				10354BF50C8907909FFBA7C2 /* cbz.icns */,
+				F12B8EE79BB4D74F15718762 /* dng.icns */,
+				E49B6A44029E6766B8B04FEE /* exr.icns */,
+				660C6611FDB7E88DD17AFCA3 /* fax.icns */,
+				C5D55F9FF2BA42CE0CFC8957 /* fpx.icns */,
+				84B8F294A9171F239805857C /* gif.icns */,
+				B01054BA71E88B60CBA11C00 /* icns.icns */,
+				0862146078F6550AE17686F5 /* ico.icns */,
+				E6116BE70924BADCB3686D76 /* ilbm.icns */,
+				41EBF364000D2E86500A1AB3 /* jp2.icns */,
+				F99842A5CD9A2497A3AB8CFC /* jpeg.icns */,
+				4888AB6A3C652D25051A16DB /* pcx.icns */,
+				1B4846955E61D743C11A9E3F /* pic.icns */,
+				4B3B2BE959E242D01B878B2E /* pict.icns */,
+				E3DD0F423ABC49B4BBF99393 /* png.icns */,
+				166DF845A24D05E3409B5B25 /* pntg.icns */,
+				B74D42BFB79BF1C9A23A0F24 /* psd.icns */,
+				E979FCD88E56EC538AB5AA2C /* qtif.icns */,
+				15371EA5614E4C8288C87A1E /* raw.icns */,
+				B1B55B9F1D141D8E1C5BBE34 /* sgi.icns */,
+				FB92C67BA994C808C07B4913 /* tga.icns */,
+				8693DD6BBFD4D5A5512623C0 /* tiff.icns */,
+				7070794DE9EB7A27DCEF5893 /* xbm.icns */,
+			);
+			path = DocumentIcons;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -2123,6 +2233,33 @@
 				1B262DD008BF8CF200648EBC /* BrowserWindow.xib in Resources */,
 				1B262E6608BF97B000648EBC /* Localizable.strings in Resources */,
 				1BE7849210ABA3AE007EA6F6 /* Credits.rtf in Resources */,
+				B472B20B716CAC0944400CD2 /* archive.icns in Resources */,
+				0A852D6996173BCF12D65C39 /* bmp.icns in Resources */,
+				A310921DAE1C4529832B29AF /* cbr.icns in Resources */,
+				FB2DCB70F26BB052C678A033 /* cbz.icns in Resources */,
+				7B96D21FF3FB4A5BC4A07AD9 /* dng.icns in Resources */,
+				616213812FC9B5514C315FF3 /* exr.icns in Resources */,
+				4A490DFC46BB84B29AD635BD /* fax.icns in Resources */,
+				ED98E730C76671F618ADD00A /* fpx.icns in Resources */,
+				14513819D224D34128255EDB /* gif.icns in Resources */,
+				D231FE0A3E87793A9BE5FEC6 /* icns.icns in Resources */,
+				8653BCC442B2DD6E36B6B926 /* ico.icns in Resources */,
+				5978A7A70D4047E5E96DA374 /* ilbm.icns in Resources */,
+				A31B37B2669C43EA8AD103B8 /* jp2.icns in Resources */,
+				EFA8CEF5B4B4CCD4F894FF14 /* jpeg.icns in Resources */,
+				81CE30559B1B49F9C47A742B /* pcx.icns in Resources */,
+				0D3BD829CFC16B3F65C29CD5 /* pic.icns in Resources */,
+				9C385A99E81C21CD49A125DB /* pict.icns in Resources */,
+				E38A2311EF04BA0DF511B0DD /* png.icns in Resources */,
+				7812B030BACE168FA6D905BD /* pntg.icns in Resources */,
+				CE01D7A1F399AB7265EC2F0E /* psd.icns in Resources */,
+				7BD6C454971070B371E21A2E /* qtif.icns in Resources */,
+				C3E5F5EA0F709656DBD566BC /* raw.icns in Resources */,
+				72790906DBFB0DE30DA74EBA /* sgi.icns in Resources */,
+				E1144B95756D8DCF7EBFA78D /* tga.icns in Resources */,
+				3BA1D4BFC2E9403E65410B3E /* tiff.icns in Resources */,
+				F0B66080EEC8EF93FB92F913 /* xbm.icns in Resources */,
+				7CB1AD573113F1ECC3A379AA /* Acknowledgements.txt in Resources */,
 				5571AAB31E70AE9200697829 /* Icons.xcassets in Resources */,
 				1BF144930B0B83D3003A8D57 /* PropertyPanel.xib in Resources */,
 				1BF28B700B5B1A7A00481BED /* CollisionPanel.xib in Resources */,
@@ -2149,6 +2286,7 @@
 				78846F036A5E4FF8B8E7709B /* XeeBrowsingTests.m in Sources */,
 				E9EB02431A9D48A999DF032B /* XeeFileManagementTests.m in Sources */,
 				139FBDAE1E62DAB1ACC62A18 /* XeeEditingTests.m in Sources */,
+				3E6EB3DD4182635E8EC1611A /* XeeDistributionTests.m in Sources */,
 				0C39C73C8AAABA6F859CDE2A /* XeePNGLoaderTests.m in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -2303,6 +2441,8 @@
 				AA7E78DD1BC143F9BF3016F5 /* XeeBatchRename.m in Sources */,
 				A0B6BB4256D7458189D85C3A /* XeeFileOperations.m in Sources */,
 				D64740B070FFA7C31480C078 /* XeeImageMetadata.m in Sources */,
+				9B94CF13AD85A4AA37F9A3D0 /* XeeApplicationName.m in Sources */,
+				3A4FB745DF5A34326ED6C77E /* XeeUpdater.m in Sources */,
 				ABF1B74074CE44A88E581EBA /* XeeWebPLoader.m in Sources */,
 				48BB7459C19C4D2AB76CBAB1 /* XeeAVIFLoader.m in Sources */,
 				1B1D4F700B000077009AA7EB /* XeeMayaLoader.m in Sources */,
@@ -2726,6 +2866,7 @@
 /* Begin XCBuildConfiguration section */
 		1B74976E08D33EA2003CCA48 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3941494834AB11B8121583B4 /* App.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_ARC = YES;
 				OTHER_CFLAGS = (
@@ -2733,6 +2874,7 @@
 					"-fobjc-arc-exceptions",
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = Xee;
+				FRAMEWORK_SEARCH_PATHS = "\"$(SRCROOT)/Vendor/Sparkle\"";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
@@ -2749,14 +2891,15 @@
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				OTHER_LDFLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = cx.c3.xee;
-				PRODUCT_NAME = Xee;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
 				WRAPPER_EXTENSION = app;
 			};
 			name = Debug;
 		};
 		1B74976F08D33EA2003CCA48 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3941494834AB11B8121583B4 /* App.xcconfig */;
 			buildSettings = {
 				CLANG_ENABLE_OBJC_ARC = YES;
 				OTHER_CFLAGS = (
@@ -2764,6 +2907,7 @@
 					"-fobjc-arc-exceptions",
 				);
 				ASSETCATALOG_COMPILER_APPICON_NAME = Xee;
+				FRAMEWORK_SEARCH_PATHS = "\"$(SRCROOT)/Vendor/Sparkle\"";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_WEAK = YES;
 				CODE_SIGN_IDENTITY = "-";
@@ -2779,8 +2923,8 @@
 				INFOPLIST_FILE = Info.plist;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				OTHER_LDFLAGS = "";
-				PRODUCT_BUNDLE_IDENTIFIER = cx.c3.xee;
-				PRODUCT_NAME = Xee;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(APP_BUNDLE_ID)";
+				PRODUCT_NAME = "$(APP_NAME)";
 				WRAPPER_EXTENSION = app;
 			};
 			name = Release;
@@ -2886,6 +3030,7 @@
 		};
 		557CBAC41E8AC3D4008A96AE /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3941494834AB11B8121583B4 /* App.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = YES;
@@ -2903,12 +3048,13 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.github.maddthesane.XeeTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Xee.app/Contents/MacOS/Xee";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/$(APP_NAME).app/Contents/MacOS/$(APP_NAME)";
 			};
 			name = Debug;
 		};
 		557CBAC51E8AC3D4008A96AE /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 3941494834AB11B8121583B4 /* App.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CLANG_ENABLE_OBJC_WEAK = YES;
@@ -2922,7 +3068,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks @loader_path/../Frameworks";
 				PRODUCT_BUNDLE_IDENTIFIER = com.github.maddthesane.XeeTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Xee.app/Contents/MacOS/Xee";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/$(APP_NAME).app/Contents/MacOS/$(APP_NAME)";
 			};
 			name = Release;
 		};

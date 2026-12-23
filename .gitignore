@@ -19,3 +19,5 @@ DerivedData
 Crap
 # Code coverage output written when running Debug builds from the project folder
 *.profraw
+# Packaged releases, from Scripts/release.sh
+dist/

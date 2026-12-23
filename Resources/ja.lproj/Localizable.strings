@@ -801,3 +801,8 @@
 /* Zoom Out toolbar button label */
 "Zoom Out" = "Zoom Out";
 
+/* Application menu item */
+"Check for Updates…" = "アップデートを確認…";
+
+/* Help menu item showing library licenses */
+"Acknowledgements" = "謝辞";

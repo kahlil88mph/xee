@@ -19,13 +19,14 @@ Base: [MaddTheSane/xee-1](https://github.com/MaddTheSane/xee-1), branch `madds`,
 
 Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 
-## Open questions before any public release
+## Before any public release
 
-- **Name and bundle ID.** MacPaw sells "Xee³", so the continuation needs its own name and bundle
-  identifier. That keeps it from clashing with the Xee³ app installed here, including its preferences.
-- **License.** The repo has no LICENSE file. Confirm the license of the original Xee 2.x sources
-  before distributing. XADMaster and UniversalDetector are LGPL; the vendored libjpeg, libpng,
-  giflib and exiftags each have their own licenses.
+- **Name and bundle ID: still to choose.** MacPaw sells "Xee³", so the continuation needs its own
+  name and identifier. Both are set in `Config/App.xcconfig`; `Scripts/release.sh` refuses to make
+  a public build until they change.
+- **License: found.** The author released Xee 2 into the public domain (its About box says so, and
+  the Google Code archive lists it as BSD). XADMaster and UniversalDetector are LGPL 2.1, so the
+  source has to be published along with the app.
 
 ## Milestones
 
@@ -201,12 +202,22 @@ Branch `m6-editing`.
   argument list, which ARC (M2) turned into a retain of garbage.
 - Not done: editing metadata, or lossless crops for formats other than JPEG.
 
-### M7: Distribution
-- Developer ID signing and notarization; Sparkle 2 for updates (supports 10.13).
-- Release builds tested on 10.13, an Intel Mac on a current macOS, and Apple Silicon.
-- Ship the full license texts of the bundled libraries (libpng, libjpeg, libungif, exiftags,
-  XADMaster, UniversalDetector, libwebp, libavif with its libyuv copy, dav1d) in the app;
-  Credits.rtf only names them.
-- New app and document icon artwork up to 1024 pixels. The original artwork stops at 128 pixels
-  (the app icon has no other size), so Finder and the Dock enlarge it; the status bar's
-  CMYK-with-alpha depth image also lacks a Retina version.
+### M7: Distribution (tooling done, not released)
+Branch `m7-distribution`.
+- [x] No Apple Developer membership, so releases are signed ad hoc and not notarized; people
+  approve the app by hand once (README). `Scripts/release.sh` builds, checks (both processors,
+  minimum macOS of every binary, signature, licenses) and packages into `dist/`.
+- [x] Name, identifier, version, update feed and web addresses are in `Config/App.xcconfig`. Menus
+  and Preferences take the name at launch, so the translations needn't change.
+- [x] Sparkle 2.9.6, the last series for macOS 10.13 (2.10 needs 12). Off until a feed address
+  and key are set. Tried with a local feed: a good update installs, an altered one is refused.
+- [x] Full license texts in the app (Help > Acknowledgements), built by
+  `Scripts/make-acknowledgements.sh`.
+- [x] Icons redrawn from shapes by `Scripts/draw-icons.sh`: the app's up to 1024 pixels,
+  documents' up to 512, after the originals in `Artwork/`. Document icons are `.icns` files
+  again; since they moved to the asset catalog Finder had no file to find.
+- [x] Help menu links to the old forum, bug tracker and home page (now MacPaw's) removed or
+  hidden until new addresses are set.
+- [ ] Try a release on macOS 10.13, on an Intel Mac with a current macOS, and on Apple Silicon.
+  Only run on an Intel Mac with macOS 13 so far.
+- [ ] Choose the name, then publish the source and the first release.

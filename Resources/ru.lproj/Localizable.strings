@@ -801,3 +801,8 @@
 /* Zoom Out toolbar button label */
 "Zoom Out" = "Уменьшить";
 
+/* Application menu item */
+"Check for Updates…" = "Проверить обновления…";
+
+/* Help menu item showing library licenses */
+"Acknowledgements" = "Благодарности";

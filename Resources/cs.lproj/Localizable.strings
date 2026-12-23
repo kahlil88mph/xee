@@ -801,3 +801,8 @@
 /* Zoom Out toolbar button label */
 "Zoom Out" = "Oddálit";
 
+/* Application menu item */
+"Check for Updates…" = "Zkontrolovat aktualizace…";
+
+/* Help menu item showing library licenses */
+"Acknowledgements" = "Poděkování";

@@ -13,6 +13,7 @@
 #import "XeeSegmentedItem.h"
 #import "XeeClipboardSource.h"
 #import "XeePropertiesController.h"
+#import "XeeApplicationName.h"
 #import "XeeMoveTool.h"
 #import "XeeCropTool.h"
 #import "XeePasswordPanel.h"
@@ -315,7 +316,7 @@ static NSMutableArray *controllers = nil;
 	if (title) {
 		[window setTitle:title];
 	} else {
-		[window setTitle:@"Xee"];
+		[window setTitle:XeeApplicationName()];
 	}
 
 	NSString *filename = [source windowRepresentedFilename];
@@ -370,7 +371,7 @@ static NSMutableArray *controllers = nil;
 	if (title) {
 		[window setTitle:title];
 	} else {
-		[window setTitle:@"Xee"];
+		[window setTitle:XeeApplicationName()];
 	}
 
 	NSString *filename = [source windowRepresentedFilename];

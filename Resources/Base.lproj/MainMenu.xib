@@ -690,11 +690,6 @@ CA
                             <menuItem isSeparatorItem="YES" id="578">
                                 <modifierMask key="keyEquivalentModifierMask" command="YES"/>
                             </menuItem>
-                            <menuItem title="Support BBS…" id="561">
-                                <connections>
-                                    <action selector="openSupportThread:" target="-1" id="563"/>
-                                </connections>
-                            </menuItem>
                             <menuItem title="Report a Bug..." id="1060">
                                 <connections>
                                     <action selector="openBugReport:" target="-1" id="1061"/>

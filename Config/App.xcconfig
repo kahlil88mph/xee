@@ -1,0 +1,24 @@
+// Everything that identifies the app, in one place. Used by the Xee and XeeTests targets.
+//
+// BEFORE A PUBLIC RELEASE: choose a name and a bundle identifier of your own. "Xee" is
+// MacPaw's product name now, and an identifier can't change later without every user
+// losing their preferences and automatic updates.
+
+APP_NAME = Xee
+APP_BUNDLE_ID = cx.c3.xee
+
+// What people see, and a number that must grow with every release (updates compare it).
+MARKETING_VERSION = 2.4
+CURRENT_PROJECT_VERSION = 240
+
+// Automatic updates (Sparkle). The updater and its menu item stay off until both are set.
+// "//" starts a comment here, so write the address as https:/$()/example.com/appcast.xml
+// The key is the public one that Vendor/Sparkle/bin/generate_keys prints.
+UPDATE_FEED_URL =
+UPDATE_PUBLIC_KEY =
+
+// Your own pages for Help > Home Page and Help > Report a Bug (written like the feed address).
+// While empty, the items are hidden: the addresses in Xee 2 lead to MacPaw's Xee³ page and to
+// a bug tracker that no longer exists.
+HOME_PAGE_URL =
+BUG_REPORT_URL =

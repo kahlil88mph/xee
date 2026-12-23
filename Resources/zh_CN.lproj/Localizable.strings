@@ -813,3 +813,9 @@
 
 /* Zoom Out toolbar button label */
 "Zoom Out" = "缩小";
+
+/* Application menu item */
+"Check for Updates…" = "检查更新…";
+
+/* Help menu item showing library licenses */
+"Acknowledgements" = "致谢";

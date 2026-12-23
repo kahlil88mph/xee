@@ -13,3 +13,12 @@
 — App termination after window closing is now optional.
 — Added a basic printing support.
 — Dropped PPC support.
+
+2.4
+— Runs natively on Apple Silicon and Intel; needs macOS 10.13 or later.
+— Opens WebP and AVIF on every supported macOS.
+— Turned and flipped photos can be saved without loss, also PNG, TIFF, HEIC and Photoshop files.
+— Photos open turned the way the camera recorded.
+— The info panel shows readable details and the photo's location.
+— Rename all files in a folder from a pattern.
+— Sharp app and document icons at all sizes.

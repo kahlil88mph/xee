@@ -2,10 +2,10 @@
 # Refresh the vendored copies of third-party libraries under Vendor/.
 #
 # Usage: Scripts/update-vendor.sh <library> [ref]
-#   library: xadmaster | universaldetector | libpng | libwebp | dav1d | libavif
+#   library: xadmaster | universaldetector | libpng | libwebp | dav1d | libavif | sparkle
 #   ref:     a commit, branch or tag; defaults to the tip of the default branch
 #            for MacPaw's repositories and to the newest v1.6.* tag for libpng.
-#            libwebp, dav1d and libavif are pinned release tarballs (version and
+#            libwebp, dav1d, libavif and sparkle are pinned release tarballs (version and
 #            SHA-256 below) and take no ref: edit the pins to update them.
 #
 # Tarballs are downloaded unless XEE_VENDOR_CACHE names a folder that already
@@ -22,6 +22,8 @@
 #   tests or tools), plus scripts/pnglibconf.h.prebuilt as pnglibconf.h. The
 #   arm/ and intel/ files are included; they compile to nothing unless that
 #   architecture's optimizations are enabled.
+# - sparkle: the prebuilt framework and the tools that make update keys and
+#   feeds. 2.9 is the last series that runs on macOS 10.13; 2.10 needs 12.
 # - libwebp: the decoder and demuxer only (src/dec, src/demux, and the decoding
 #   parts of src/dsp and src/utils). SSE2 and NEON code is used where the
 #   compiler targets it; SSE4.1/AVX2 files compile to nothing without those
@@ -255,6 +257,24 @@ vendor_libpng() {
 	write_upstream "$dest" "$url ($ref)" "library sources only; pnglibconf.h is scripts/pnglibconf.h.prebuilt"
 }
 
+vendor_sparkle() {
+	version=2.9.6
+	url=https://github.com/sparkle-project/Sparkle/releases/download/$version/Sparkle-$version.tar.xz
+	dest="$ROOT/Vendor/Sparkle"
+	fetch_tarball "$url" 52bf9e88cdd972fc0c81501377a880e90d47031bd8ca5462488f843e2609e192
+
+	src="$WORK/sparkle"
+	mkdir -p "$src"
+	tar -xJf "$tarball" -C "$src"
+	rm -rf "$dest"
+	mkdir -p "$dest/bin"
+	cp -R "$src/Sparkle.framework" "$dest/"
+	cp "$src/LICENSE" "$dest/"
+	cp "$src/bin/generate_keys" "$src/bin/generate_appcast" "$dest/bin/"
+
+	write_upstream "$dest" "$url" "prebuilt framework, generate_keys and generate_appcast only"
+}
+
 case "${1:-}" in
 xadmaster) vendor_xcode_lib XADMaster https://github.com/MacPaw/XADMaster.git "${2:-HEAD}" XADMaster.xcodeproj ;;
 universaldetector) vendor_xcode_lib UniversalDetector https://github.com/MacPaw/universal-detector.git "${2:-HEAD}" UniversalDetector.xcodeproj ;;
@@ -262,8 +282,9 @@ libpng) vendor_libpng "${2:-}" ;;
 libwebp) vendor_libwebp ;;
 dav1d) vendor_dav1d ;;
 libavif) vendor_libavif ;;
+sparkle) vendor_sparkle ;;
 *)
-	echo "usage: $0 xadmaster|universaldetector|libpng|libwebp|dav1d|libavif [ref]" >&2
+	echo "usage: $0 xadmaster|universaldetector|libpng|libwebp|dav1d|libavif|sparkle [ref]" >&2
 	exit 2
 	;;
 esac

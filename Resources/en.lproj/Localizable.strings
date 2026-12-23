@@ -806,3 +806,9 @@
 
 /* could not locate app to open document with */
 "Unable to locate an application named \"%@\"" = "Unable to locate an application named “%@”.";
+
+/* Application menu item */
+"Check for Updates…" = "Check for Updates…";
+
+/* Help menu item showing library licenses */
+"Acknowledgements" = "Acknowledgements";

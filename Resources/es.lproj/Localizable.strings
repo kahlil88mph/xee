@@ -814,3 +814,9 @@
 
 /* Zoom Out toolbar button label */
 "Zoom Out" = "Aumentar";
+
+/* Application menu item */
+"Check for Updates…" = "Buscar actualizaciones…";
+
+/* Help menu item showing library licenses */
+"Acknowledgements" = "Agradecimientos";

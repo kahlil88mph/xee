@@ -4,7 +4,10 @@
 extern NSString *XeeRefreshImageNotification;
 @class XeeController, XeeKeyboardShortcuts, XeePropertiesController, CSAction;
 
+@class XeeUpdater;
+
 @interface XeeDelegate : NSObject <NSApplicationDelegate> {
+	XeeUpdater *updater; // nil unless this build is configured for updates
 	NSMutableArray *nibobjects; // top-level objects of the Preferences and Properties nibs
 
 	NSNib *browsernib;
@@ -78,7 +81,6 @@ extern NSString *XeeRefreshImageNotification;
 - (IBAction)paste:(id)sender;
 - (IBAction)getInfo:(id)sender;
 - (IBAction)keyboardShortcuts:(id)sender;
-- (IBAction)openSupportThread:(id)sender;
 - (IBAction)openBugReport:(id)sender;
 - (IBAction)openHomePage:(id)sender;
 

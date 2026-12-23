@@ -1230,14 +1230,22 @@
 	<string>6.0</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
+	<key>CFBundleName</key>
+	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundleShortVersionString</key>
-	<string>2.3</string>
+	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleSignature</key>
 	<string>xee!</string>
 	<key>CFBundleVersion</key>
-	<string>2.3</string>
-	<key>CFShortVersion</key>
-	<string>2.3</string>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>SUFeedURL</key>
+	<string>$(UPDATE_FEED_URL)</string>
+	<key>SUPublicEDKey</key>
+	<string>$(UPDATE_PUBLIC_KEY)</string>
+	<key>XeeBugReportURL</key>
+	<string>$(BUG_REPORT_URL)</string>
+	<key>XeeHomePageURL</key>
+	<string>$(HOME_PAGE_URL)</string>
 	<key>CSHiddenDocumentTypes</key>
 	<array>
 		<string>public.zip-archive</string>

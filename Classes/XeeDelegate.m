@@ -5,6 +5,8 @@
 #import "XeeImage.h"
 #import "XeeNSImage.h"
 #import "XeePropertiesController.h"
+#import "XeeApplicationName.h"
+#import "XeeUpdater.h"
 
 #import "CSKeyboardShortcuts.h"
 
@@ -348,6 +350,30 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 - (void)applicationDidFinishLaunching:(NSNotification *)notification
 {
 	//	if(!filesopened&&finderlaunch) [self openDocument:self];
+	NSMenu *appmenu = [[[NSApp mainMenu] itemAtIndex:0] submenu];
+	NSMenu *helpmenu = [[[[NSApp mainMenu] itemArray] lastObject] submenu];
+	updater = [XeeUpdater updaterWithApplicationMenu:appmenu];
+
+	for (NSMenuItem *link in [helpmenu itemArray]) {
+		if ([link action] == @selector(openBugReport:))
+			[link setHidden:![self configuredURL:@"XeeBugReportURL"]];
+		else if ([link action] == @selector(openHomePage:))
+			[link setHidden:![self configuredURL:@"XeeHomePageURL"]];
+	}
+
+	NSMenuItem *item = [helpmenu addItemWithTitle:NSLocalizedString(@"Acknowledgements", @"Help menu item showing library licenses")
+										   action:@selector(showAcknowledgements:)
+									keyEquivalent:@""];
+	[item setTarget:self];
+
+	XeeApplyNameToMenu([NSApp mainMenu], XeeApplicationName());
+}
+
+- (IBAction)showAcknowledgements:(id)sender
+{
+	NSURL *url = [[NSBundle mainBundle] URLForResource:@"Acknowledgements" withExtension:@"txt"];
+	if (!url || ![[NSWorkspace sharedWorkspace] openURL:url])
+		NSBeep();
 }
 
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication *)theApplication
@@ -681,6 +707,7 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	if (!prefswindow) {
 		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil];
 		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
+		XeeApplyNameToWindow(prefswindow, XeeApplicationName());
 	}
 	[prefswindow makeKeyAndOrderFront:nil];
 }
@@ -708,24 +735,27 @@ NSString *XeeRefreshImageNotification = @"XeeRefreshImageNotification";
 	if (!prefswindow) {
 		NSNib *nib = [[NSNib alloc] initWithNibNamed:@"PrefsWindow" bundle:nil];
 		[nib instantiateWithOwner:self keepingTopLevelObjectsIn:nibobjects];
+		XeeApplyNameToWindow(prefswindow, XeeApplicationName());
 	}
 	[prefstabs selectTabViewItemAtIndex:1];
 	[prefswindow makeKeyAndOrderFront:self];
 }
 
-- (IBAction)openSupportThread:(id)sender
+// An address from Config/App.xcconfig, or nil if this build has none.
+- (NSURL *)configuredURL:(NSString *)key
 {
-	[[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"http://wakaba.c3.cx/sup/kareha.pl/1132091963/"]];
+	NSURL *url = [NSURL URLWithString:[[NSBundle mainBundle] objectForInfoDictionaryKey:key] ?: @""];
+	return [[url host] length] ? url : nil;
 }
 
 - (IBAction)openBugReport:(id)sender
 {
-	[[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"http://code.google.com/p/xee/issues/entry"]];
+	[[NSWorkspace sharedWorkspace] openURL:[self configuredURL:@"XeeBugReportURL"]];
 }
 
 - (IBAction)openHomePage:(id)sender
 {
-	[[NSWorkspace sharedWorkspace] openURL:[NSURL URLWithString:@"http://wakaba.c3.cx/s/apps/xee.html"]];
+	[[NSWorkspace sharedWorkspace] openURL:[self configuredURL:@"XeeHomePageURL"]];
 }
 
 - (IBAction)installIconSet:(id)sender
