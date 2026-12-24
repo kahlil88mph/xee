@@ -1,10 +1,10 @@
 // Everything that identifies the app, in one place. Used by the Xee and XeeTests targets.
 //
 // BEFORE A PUBLIC RELEASE: choose a bundle identifier of your own,
-// such as com.example.ambereye. It can't change later without every user losing their
+// such as com.example.cii. It can't change later without every user losing their
 // preferences and automatic updates. "Xee" is MacPaw's product name now.
 
-APP_NAME = Ambereye
+APP_NAME = Cii
 APP_BUNDLE_ID = cx.c3.xee
 
 // What people see, and a number that must grow with every release (updates compare it).

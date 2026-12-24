@@ -21,9 +21,10 @@ Remotes: `maddthesane`, `vit9696`, `cocoabob`.
 
 ## Before any public release
 
-- **Name: Ambereye.** MacPaw sells "Xee³", so the continuation needs its own name. No app of this
-  name turned up in the US App Store in December 2026; trademark registers and web domains are
-  still to be checked.
+- **Name: Cii.** MacPaw sells "Xee³", so the continuation needs its own name. A quick search in
+  December 2026 found insurance and business apps called CII, and a company named CII Technology
+  Solutions that appears to make image editing software. The trademark registers still need a
+  proper search before a public release.
 - **Bundle ID: still to choose.** It is still Xee's. Both are set in `Config/App.xcconfig`;
   `Scripts/release.sh` refuses to make a public build until the identifier changes.
 - **License: found.** The author released Xee 2 into the public domain (its About box says so, and
@@ -230,6 +231,6 @@ Branch `m8-appearance`.
   bar text uses the system text color (it was always black), and shortcut keys in Preferences are
   drawn for the current mode. They change when the mode does. Colors chosen in Preferences for
   the window background stay as chosen.
-- [x] New app icon, an open ring around an eye, also in the corner of document icons in place of
+- [x] New app icon, a purple C around a green cat's eye, also in the corner of document icons in place of
   Xee's X. Drawn by `Scripts/draw-icons.sh`.
 - [ ] Separate dark and tinted app icons for macOS 26: needs Xcode 26's Icon Composer.

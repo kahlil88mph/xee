@@ -34,38 +34,44 @@ func shadow(_ c: CGContext, _ dx: CGFloat, _ dy: CGFloat, _ blur: CGFloat, _ col
 	c.setShadow(offset: CGSize(width: dx * s, height: -dy * s), blur: blur * s, color: color)
 }
 
-// The app: an open ring around an amber eye.
+// The app: a purple C around a green cat's eye.
 func drawApp(_ c: CGContext) {
-	let tile = CGPath(roundedRect: CGRect(x: 50, y: 50, width: 412, height: 412), cornerWidth: 93, cornerHeight: 93, transform: nil)
-	c.saveGState()
-	shadow(c, 0, 5, 12, rgb(0, 0, 0, 0.35))
-	c.setFillColor(rgb(40, 80, 160)); c.addPath(tile); c.fillPath()
-	c.restoreGState()
-	c.saveGState()
-	c.addPath(tile); c.clip()
-	c.drawLinearGradient(gradient([(0, rgb(48, 196, 200)), (0.5, rgb(38, 124, 206)), (1, rgb(58, 62, 168))]),
-						 start: CGPoint(x: 120, y: 50), end: CGPoint(x: 392, y: 462), options: [])
-	c.restoreGState()
-
-	let middle = CGPoint(x: 256, y: 256), gap: CGFloat = 0.72
-	c.saveGState()
-	shadow(c, 0, 5, 12, rgb(10, 20, 70, 0.45))
-	c.setStrokeColor(rgb(255, 255, 255)); c.setLineWidth(46); c.setLineCap(.round)
-	c.addArc(center: middle, radius: 130, startAngle: gap, endAngle: 2 * .pi - gap, clockwise: false)
-	c.strokePath()
-	c.restoreGState()
-
-	func disc(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat, _ color: CGColor) {
-		c.setFillColor(color); c.fillEllipse(in: CGRect(x: x - r, y: y - r, width: 2 * r, height: 2 * r))
+	let everywhere: CGGradientDrawingOptions = [.drawsBeforeStartLocation, .drawsAfterEndLocation]
+	// A shape with a shadow, shaded from its top to its bottom (or between the points given).
+	func fill(_ path: CGPath, _ top: CGColor, _ bottom: CGColor, _ shade: CGColor, from: CGPoint? = nil, to: CGPoint? = nil) {
+		let box = path.boundingBoxOfPath
+		c.saveGState()
+		shadow(c, 0, 5, 12, shade)
+		c.setFillColor(bottom); c.addPath(path); c.fillPath()
+		c.restoreGState()
+		c.saveGState()
+		c.addPath(path); c.clip()
+		c.drawLinearGradient(gradient([(0, top), (1, bottom)]), start: from ?? CGPoint(x: box.midX, y: box.minY),
+							 end: to ?? CGPoint(x: box.midX, y: box.maxY), options: everywhere)
+		c.restoreGState()
 	}
+
+	let tile = CGPath(roundedRect: CGRect(x: 50, y: 50, width: 412, height: 412), cornerWidth: 93, cornerHeight: 93, transform: nil)
+	fill(tile, rgb(255, 255, 255), rgb(226, 218, 244), rgb(0, 0, 0, 0.35), from: CGPoint(x: 160, y: 50), to: CGPoint(x: 352, y: 462))
+
+	let arc = CGMutablePath(), gap: CGFloat = 0.75
+	arc.addArc(center: CGPoint(x: 256, y: 256), radius: 135, startAngle: gap, endAngle: 2 * .pi - gap, clockwise: false)
+	fill(arc.copy(strokingWithWidth: 54, lineCap: .round, lineJoin: .round, miterLimit: 1),
+		 rgb(168, 85, 247), rgb(98, 30, 190), rgb(30, 0, 60, 0.35))
+
+	let middle = CGPoint(x: 262, y: 256), lid = CGMutablePath()
+	lid.move(to: CGPoint(x: 176, y: 256))
+	lid.addCurve(to: CGPoint(x: 348, y: 256), control1: CGPoint(x: 224, y: 169), control2: CGPoint(x: 300, y: 169))
+	lid.addCurve(to: CGPoint(x: 176, y: 256), control1: CGPoint(x: 300, y: 343), control2: CGPoint(x: 224, y: 343))
+	lid.closeSubpath()
+	fill(lid, rgb(20, 150, 70), rgb(20, 150, 70), rgb(0, 40, 20, 0.45))
 	c.saveGState()
-	shadow(c, 0, 4, 10, rgb(10, 20, 70, 0.45))
-	disc(256, 256, 72, rgb(255, 196, 40))
+	c.addPath(lid); c.clip()
+	c.drawRadialGradient(gradient([(0, rgb(200, 255, 110)), (0.5, rgb(80, 215, 80)), (1, rgb(8, 130, 70))]),
+						 startCenter: middle, startRadius: 0, endCenter: middle, endRadius: 86, options: everywhere)
+	c.setFillColor(rgb(16, 20, 34)); c.fillEllipse(in: CGRect(x: 243, y: 201, width: 38, height: 110))
 	c.restoreGState()
-	c.drawRadialGradient(gradient([(0, rgb(255, 232, 120)), (0.65, rgb(255, 190, 40)), (1, rgb(236, 130, 20))]),
-						 startCenter: middle, startRadius: 0, endCenter: middle, endRadius: 72, options: [])
-	disc(256, 256, 38, rgb(24, 26, 60))
-	disc(240, 238, 12, rgb(255, 255, 255))
+	c.setFillColor(rgb(255, 255, 255)); c.fillEllipse(in: CGRect(x: 230, y: 221, width: 22, height: 22))
 }
 
 // The app's icon in the corner of a document.

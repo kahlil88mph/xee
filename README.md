@@ -1,5 +1,5 @@
-Ambereye
-========
+Cii
+===
 
 An image viewer for macOS, continuing the public domain Xee 2 by Dag Ågren. It runs on
 macOS 10.13 and later, on Intel and Apple Silicon. [ROADMAP.md](ROADMAP.md) has the plan
